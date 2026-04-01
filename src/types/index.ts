@@ -5,6 +5,7 @@ export interface Profile {
   level: number
   conversations_used: number
   created_at: string
+
 }
 
 export interface Scenario {

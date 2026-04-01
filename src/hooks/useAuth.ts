@@ -16,26 +16,22 @@ export function useAuthInit() {
       return
     }
 
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
-      setUser(session?.user ?? null)
-      if (session?.user) {
-        fetchProfile(session.user.id)
-      } else {
-        setLoading(false)
-      }
-    })
-
-    // Listen for auth changes
+    // onAuthStateChange fires INITIAL_SESSION immediately with the current
+    // session, so there is no need for a separate getSession() call.
+    // Calling both concurrently causes a lock contention bug in @supabase/auth-js.
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
+      async (event, session) => {
         setSession(session)
         setUser(session?.user ?? null)
         if (session?.user) {
           await fetchProfile(session.user.id)
         } else {
-          reset()
+          if (event === 'INITIAL_SESSION') {
+            // No session on first load — just stop the loading spinner
+            setLoading(false)
+          } else {
+            reset()
+          }
         }
       }
     )

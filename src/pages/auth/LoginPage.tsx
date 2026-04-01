@@ -261,7 +261,10 @@ export function LoginPage() {
       if (error) {
         setError(error.message)
       } else {
-        navigate('/dashboard')
+        // Supabase sends the OTP email automatically.
+        // Store the email so the verify page knows where the code was sent.
+        sessionStorage.setItem('pendingVerificationEmail', data.email)
+        navigate('/verify-email')
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({
