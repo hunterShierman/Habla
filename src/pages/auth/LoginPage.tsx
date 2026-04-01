@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { supabase } from '@/lib/supabase'
+import { useAuthStore } from '@/store/authStore'
 
 const authSchema = z.object({
   email: z.string().email('Enter a valid email'),
@@ -244,6 +245,14 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+  const { user } = useAuthStore()
+
+  // Redirect once the auth store confirms the user is signed in.
+  // This avoids the race condition where navigate() fires before
+  // onAuthStateChange has updated the store.
+  useEffect(() => {
+    if (user) navigate('/dashboard', { replace: true })
+  }, [user])
 
   const { register, handleSubmit, formState: { errors } } = useForm<AuthFormData>({
     resolver: zodResolver(authSchema),
@@ -273,8 +282,6 @@ export function LoginPage() {
       })
       if (error) {
         setError(error.message)
-      } else {
-        navigate('/dashboard')
       }
     }
 

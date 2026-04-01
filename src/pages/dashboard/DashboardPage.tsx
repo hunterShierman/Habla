@@ -371,7 +371,7 @@ export function DashboardPage() {
       })
   }, [])
 
-  if (!profile) return null
+  if (!profile) return <div className="dash-loading">Loading profile…</div>
 
   const xpInCurrentLevel = profile.total_xp % XP_PER_LEVEL
   const xpProgress = (xpInCurrentLevel / XP_PER_LEVEL) * 100

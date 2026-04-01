@@ -27,3 +27,4 @@ dist-ssr
 PROJECT_INFO.txt
 PROJECT_PLAN.txt
 PROJECT_PLAN.txt
+.claude/settings.local.json
