@@ -208,10 +208,21 @@ const STYLES = `
   }
 `
 
+/**
+ * Renders the subscription offer and checkout status.
+ *
+ * @remarks Accepts no props.
+ * @returns The subscription page with loading and error feedback.
+ */
 export function SubscribePage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  /**
+   * Starts checkout through the Supabase function, or reports the mock preview state.
+   *
+   * @returns A promise that resolves after checkout starts or an error is displayed.
+   */
   async function handleSubscribe() {
     setLoading(true)
     setError(null)

@@ -301,6 +301,12 @@ const STYLES = `
   }
 `
 
+/**
+ * Loads feedback for the route's conversation and renders its scores and coaching notes.
+ *
+ * @remarks Accepts no props; reads the conversation ID from the route.
+ * @returns A loading state, unavailable message, or feedback summary.
+ */
 export function FeedbackPage() {
   const { conversationId } = useParams<{ conversationId: string }>()
   const [feedback, setFeedback] = useState<Feedback | null>(null)

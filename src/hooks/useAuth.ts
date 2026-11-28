@@ -5,9 +5,20 @@ import { useAuthStore } from '@/store/authStore'
 import { MOCK_PROFILE } from '@/lib/mockData'
 import type { Profile } from '@/types'
 
+/**
+ * Initializes mock or Supabase authentication and subscribes to auth changes.
+ *
+ * @returns Nothing; the hook updates the auth store and removes its subscription on unmount.
+ */
 export function useAuthInit() {
   const { setUser, setSession, setProfile, setLoading, reset } = useAuthStore()
 
+  /**
+   * Retrieves one profile, reports request failures, and clears the loading state.
+   *
+   * @param userId Supabase Auth ID for the profile to retrieve.
+   * @returns A promise that resolves after the request and store update.
+   */
   const fetchProfile = useCallback(async (userId: string) => {
     const { data, error } = await supabase
       .from('profiles')

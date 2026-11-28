@@ -240,6 +240,12 @@ const STYLES = `
   }
 `
 
+/**
+ * Renders the sign-in/sign-up form and redirects authenticated users.
+ *
+ * @remarks Accepts no props; reads form data and current auth state.
+ * @returns The authentication form and its current status or error message.
+ */
 export function LoginPage() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
   const [error, setError] = useState<string | null>(null)
@@ -258,6 +264,12 @@ export function LoginPage() {
     resolver: zodResolver(authSchema),
   })
 
+  /**
+   * Sends the form to Supabase sign-up or password sign-in based on the selected mode.
+   *
+   * @param data Validated email and password values from the auth form.
+   * @returns A promise that resolves after the request and navigation handling.
+   */
   async function onSubmit(data: AuthFormData) {
     setLoading(true)
     setError(null)

@@ -349,6 +349,12 @@ const BADGE_CLASS: Record<string, string> = {
   advanced:     'dash-badge dash-badge-advanced',
 }
 
+/**
+ * Loads active scenarios and renders learner progress and scenario choices.
+ *
+ * @remarks Accepts no props; reads the learner profile from the auth store.
+ * @returns The dashboard with loading, profile, trial, and scenario content.
+ */
 export function DashboardPage() {
   const { profile } = useAuthStore()
   const [scenarios, setScenarios] = useState<Scenario[]>([])

@@ -12,6 +12,12 @@ import { FeedbackPage } from '@/pages/feedback/FeedbackPage'
 import { ProfilePage } from '@/pages/profile/ProfilePage'
 import { SubscribePage } from '@/pages/subscribe/SubscribePage'
 
+/**
+ * Initializes authentication and declares public and protected application routes.
+ *
+ * @remarks Accepts no props; authentication state comes from the auth hook.
+ * @returns The route tree for the application.
+ */
 function AppRoutes() {
   useAuthInit()
 
@@ -44,6 +50,12 @@ function AppRoutes() {
   )
 }
 
+/**
+ * Wraps the application routes in browser navigation and mounts global notifications.
+ *
+ * @remarks Accepts no props.
+ * @returns The top-level application tree.
+ */
 export default function App() {
   return (
     <BrowserRouter>

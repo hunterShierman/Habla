@@ -4,10 +4,21 @@ import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 
+/**
+ * Renders the authenticated app shell and navigation.
+ *
+ * @remarks Accepts no props; reads the current user and profile from the auth store.
+ * @returns The header and nested route outlet for protected pages.
+ */
 export function AppLayout() {
   const { user, profile, reset } = useAuthStore()
   const navigate = useNavigate()
 
+  /**
+   * Signs out of Supabase (or clears mock auth) and returns to the login page.
+   *
+   * @returns A promise that resolves after sign-out handling completes.
+   */
   async function handleSignOut() {
     if (MOCK_MODE) {
       reset()

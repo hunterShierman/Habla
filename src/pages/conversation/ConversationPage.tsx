@@ -222,6 +222,12 @@ const STYLES = `
   }
 `
 
+/**
+ * Loads a scenario and renders the timed roleplay session interface.
+ *
+ * @remarks Accepts no props; reads the scenario ID from the route and session state from the store.
+ * @returns The scenario, transcript, timer, and session controls.
+ */
 export function ConversationPage() {
   const { id: scenarioId } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -259,6 +265,11 @@ export function ConversationPage() {
     return () => { if (timerRef.current) clearInterval(timerRef.current) }
   }, [status, elapsedSeconds])
 
+  /**
+   * Starts a mock or Supabase-backed conversation and initializes its first reply.
+   *
+   * @returns A promise that resolves after the session starts or a start error is handled.
+   */
   async function startSession() {
     if (!scenarioId) return
     setStatus('connecting')
@@ -311,6 +322,11 @@ export function ConversationPage() {
     }
   }
 
+  /**
+   * Ends the current session, persists its transcript, requests feedback, and navigates.
+   *
+   * @returns A promise that resolves after session completion handling.
+   */
   async function endSession() {
     if (timerRef.current) clearInterval(timerRef.current)
     setStatus('ending')
@@ -338,6 +354,12 @@ export function ConversationPage() {
     }
   }
 
+  /**
+   * Formats remaining session time as a zero-padded minute:second string.
+   *
+   * @param seconds Elapsed session time in seconds.
+   * @returns Remaining time in `MM:SS` format.
+   */
   const formatTime = (seconds: number) => {
     const remaining = SESSION_DURATION_SECONDS - seconds
     const m = Math.floor(remaining / 60).toString().padStart(2, '0')

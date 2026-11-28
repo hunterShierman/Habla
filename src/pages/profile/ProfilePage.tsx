@@ -246,6 +246,12 @@ const STYLES = `
   }
 `
 
+/**
+ * Loads account sessions and renders profile progress and practice preferences.
+ *
+ * @remarks Accepts no props; reads the current user and profile from the auth store.
+ * @returns The profile screen, or nothing while the profile is unavailable.
+ */
 export function ProfilePage() {
   const { user, profile, setProfile } = useAuthStore()
   const [sessions, setSessions] = useState<Session[]>([])
@@ -296,6 +302,11 @@ export function ProfilePage() {
   const xpInCurrentLevel = profile.total_xp % XP_PER_LEVEL
   const xpProgress = (xpInCurrentLevel / XP_PER_LEVEL) * 100
 
+  /**
+   * Persists CEFR and coaching preferences, updating the local auth profile on success.
+   *
+   * @returns A promise that resolves after persistence and user feedback.
+   */
   async function savePreferences() {
     setSavingPreferences(true)
     try {

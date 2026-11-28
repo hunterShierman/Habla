@@ -251,6 +251,12 @@ const STYLES = `
 
 const CODE_LENGTH = 6
 
+/**
+ * Renders six-digit email verification, resend controls, and their status states.
+ *
+ * @remarks Accepts no props; reads the pending signup email from session storage.
+ * @returns The verification screen or a notice when no signup email is pending.
+ */
 export function VerifyEmailPage() {
   const navigate = useNavigate()
 
@@ -266,6 +272,13 @@ export function VerifyEmailPage() {
 
   const code = digits.join('')
 
+  /**
+   * Sanitizes one OTP field to a digit and advances focus when appropriate.
+   *
+   * @param index Zero-based OTP field index.
+   * @param value Raw text entered into that field.
+   * @returns Nothing; updates the digits and field focus.
+   */
   function handleDigitChange(index: number, value: string) {
     const char = value.replace(/\D/g, '').slice(-1)
     const next = [...digits]
@@ -276,6 +289,13 @@ export function VerifyEmailPage() {
     }
   }
 
+  /**
+   * Moves OTP input focus for backspace and arrow-key navigation.
+   *
+   * @param index Zero-based OTP field index.
+   * @param e Keyboard event from the field.
+   * @returns Nothing; may move focus to an adjacent field.
+   */
   function handleKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'Backspace' && !digits[index] && index > 0) {
       inputRefs.current[index - 1]?.focus()
@@ -284,6 +304,12 @@ export function VerifyEmailPage() {
     if (e.key === 'ArrowRight' && index < CODE_LENGTH - 1) inputRefs.current[index + 1]?.focus()
   }
 
+  /**
+   * Distributes pasted digits across the OTP fields and moves focus.
+   *
+   * @param e Clipboard event from the OTP input row.
+   * @returns Nothing; updates digits and focus when the clipboard contains digits.
+   */
   function handlePaste(e: React.ClipboardEvent) {
     const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, CODE_LENGTH)
     if (!pasted) return
@@ -295,6 +321,11 @@ export function VerifyEmailPage() {
     inputRefs.current[focusIdx]?.focus()
   }
 
+  /**
+   * Verifies the complete OTP with Supabase, or accepts it in mock mode.
+   *
+   * @returns A promise that resolves after verification and status updates.
+   */
   async function handleVerify() {
     if (code.length < CODE_LENGTH) {
       setError('Please enter all 6 digits.')
@@ -331,6 +362,11 @@ export function VerifyEmailPage() {
     setLoading(false)
   }
 
+  /**
+   * Requests another signup OTP and starts the resend cooldown.
+   *
+   * @returns A promise that resolves after the resend request and cooldown setup.
+   */
   async function handleResend() {
     if (resendCooldown > 0 || !pendingEmail) return
 

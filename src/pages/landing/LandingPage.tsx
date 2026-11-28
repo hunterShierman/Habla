@@ -158,6 +158,12 @@ const STYLES = `
 `
 
 // ── Sub-components ────────────────────────────────────────────────
+/**
+ * Renders the decorative animated bars used to suggest an audio waveform.
+ *
+ * @remarks Accepts no props.
+ * @returns The waveform bar elements.
+ */
 function WaveformBars() {
   const scales = [.42,.68,1,.88,.58,.95,.7,.45,.82,.62,1,.72,.52,.9,.76,.38,.85,.58,.74,.48]
   return (
@@ -179,6 +185,12 @@ function WaveformBars() {
   )
 }
 
+/**
+ * Renders a row of decorative stars.
+ *
+ * @param n Number of stars to display; defaults to five.
+ * @returns The requested number of star elements.
+ */
 function Stars({ n = 5 }: { n?: number }) {
   return (
     <div style={{ display:'flex', gap:3 }}>
@@ -230,6 +242,12 @@ const STEPS = [
 const MUTED = 'rgba(58,15,100,.58)'
 
 // ── Page ──────────────────────────────────────────────────────────
+/**
+ * Renders the public marketing landing page and its product sections.
+ *
+ * @remarks Accepts no props.
+ * @returns The landing page content.
+ */
 export function LandingPage() {
   return (
     <>

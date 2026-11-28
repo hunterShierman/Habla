@@ -10,15 +10,27 @@ interface ConversationState {
   transcript: TranscriptMessage[]
   elapsedSeconds: number
   isMicActive: boolean
+  /** @param status Current conversation lifecycle state. @returns Nothing. */
   setStatus: (status: ConversationStatus) => void
+  /** @param id Persisted conversation ID, or null before a session is created. @returns Nothing. */
   setConversationId: (id: string | null) => void
+  /** @param id Selected scenario ID, or null when no scenario is selected. @returns Nothing. */
   setScenarioId: (id: string | null) => void
+  /** @param message Transcript message to append. @returns Nothing. */
   appendMessage: (message: TranscriptMessage) => void
+  /** @param seconds Elapsed session time in seconds. @returns Nothing. */
   setElapsedSeconds: (seconds: number) => void
+  /** @param active Whether the microphone is active. @returns Nothing. */
   setMicActive: (active: boolean) => void
+  /** @returns Nothing; restores all conversation state to its initial values. */
   reset: () => void
 }
 
+/**
+ * Zustand hook for managing the active conversation and its transcript.
+ *
+ * @returns The selected conversation state values and their update actions.
+ */
 export const useConversationStore = create<ConversationState>((set) => ({
   status: 'idle',
   conversationId: null,
