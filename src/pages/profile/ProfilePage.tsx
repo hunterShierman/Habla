@@ -145,7 +145,6 @@ const STYLES = `
     text-transform: uppercase;
   }
 
-  /* Subscription */
   .prof-btn-primary {
     display: inline-block;
     padding: 8px 20px;

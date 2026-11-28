@@ -38,7 +38,6 @@ function AppRoutes() {
       >
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/scenarios/:id" element={<ConversationPage />} />
-        <Route path="/conversation/:id" element={<ConversationPage />} />
         <Route path="/feedback/:conversationId" element={<FeedbackPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/subscribe" element={<SubscribePage />} />

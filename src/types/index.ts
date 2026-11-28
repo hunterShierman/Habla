@@ -71,15 +71,6 @@ export interface Phrase {
   example: string
 }
 
-export interface Subscription {
-  id: string
-  user_id: string
-  stripe_customer_id: string
-  stripe_subscription_id: string
-  status: 'active' | 'canceled' | 'past_due' | 'trialing'
-  current_period_end: string
-}
-
 export const FREE_TRIAL_LIMIT = 10
 export const XP_PER_LEVEL = 200
 export const SESSION_DURATION_SECONDS = 300 // 5 minutes
