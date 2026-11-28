@@ -4,7 +4,7 @@ import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { MOCK_SCENARIOS } from '@/lib/mockData'
 import { useAuthStore } from '@/store/authStore'
 import type { Scenario } from '@/types'
-import { FREE_TRIAL_LIMIT, XP_PER_LEVEL } from '@/types'
+import { XP_PER_LEVEL } from '@/types'
 
 const STYLES = `
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
@@ -139,69 +139,6 @@ const STYLES = `
     text-transform: uppercase;
   }
 
-  .dash-trial-info {
-    margin-left: auto;
-    text-align: right;
-  }
-  .dash-trial-count {
-    font-size: 13px;
-    font-weight: 600;
-    color: #3c096c;
-  }
-  .dash-trial-link {
-    font-size: 12px;
-    color: rgba(58,15,100,.45);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    font-family: 'DM Sans', sans-serif;
-    transition: color .15s;
-  }
-  .dash-trial-link:hover { color: #7b2cbf; }
-
-  /* ── Warning banner ────────────────────────────── */
-  .dash-banner-warn {
-    background: rgba(255,248,220,0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(234,179,8,.28);
-    border-radius: 16px;
-    padding: 16px 22px;
-    font-size: 13.5px;
-    color: #713f12;
-    font-family: 'DM Sans', sans-serif;
-  }
-  .dash-banner-warn a {
-    color: #92400e;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  /* ── Locked-out card ───────────────────────────── */
-  .dash-locked {
-    background: rgba(255,255,255,0.72);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    border: 1px solid rgba(123,44,191,.1);
-    border-radius: 20px;
-    box-shadow: 0 2px 24px rgba(90,24,154,.06);
-    padding: 40px 28px;
-    text-align: center;
-  }
-  .dash-locked h3 {
-    font-size: 18px;
-    font-weight: 700;
-    color: #240046;
-    margin: 0 0 8px;
-    letter-spacing: -.3px;
-  }
-  .dash-locked p {
-    font-size: 14px;
-    color: rgba(58,15,100,.5);
-    margin: 0 0 24px;
-    font-family: 'DM Sans', sans-serif;
-  }
-
   /* ── Scenarios section ─────────────────────────── */
   .dash-section-title {
     font-size: 17px;
@@ -242,11 +179,6 @@ const STYLES = `
     box-shadow: 0 8px 40px rgba(90,24,154,.12);
     border-color: rgba(157,78,221,.22);
   }
-  .dash-card-locked {
-    opacity: .45;
-    pointer-events: none;
-  }
-
   .dash-card-header {
     display: flex;
     align-items: flex-start;
@@ -330,11 +262,6 @@ const STYLES = `
     transform: translateY(-2px);
     box-shadow: 0 8px 32px rgba(157,78,221,.44);
   }
-  .dash-btn-lg {
-    padding: 13px 32px;
-    font-size: 15px;
-  }
-
   .dash-loading {
     font-size: 14px;
     color: rgba(58,15,100,.45);
@@ -353,7 +280,7 @@ const BADGE_CLASS: Record<string, string> = {
  * Loads active scenarios and renders learner progress and scenario choices.
  *
  * @remarks Accepts no props; reads the learner profile from the auth store.
- * @returns The dashboard with loading, profile, trial, and scenario content.
+ * @returns The dashboard with learner progress and available scenarios.
  */
 export function DashboardPage() {
   const { profile } = useAuthStore()
@@ -381,8 +308,6 @@ export function DashboardPage() {
 
   const xpInCurrentLevel = profile.total_xp % XP_PER_LEVEL
   const xpProgress = (xpInCurrentLevel / XP_PER_LEVEL) * 100
-  const conversationsLeft = Math.max(0, FREE_TRIAL_LIMIT - profile.conversations_used)
-  const isOnFreeTrial = conversationsLeft > 0
 
   return (
     <>
@@ -414,32 +339,7 @@ export function DashboardPage() {
               <div className="dash-stat-num">{profile.conversations_used}</div>
               <div className="dash-stat-label">Sessions</div>
             </div>
-
-            {isOnFreeTrial && (
-              <div className="dash-trial-info">
-                <div className="dash-trial-count">{conversationsLeft} free left</div>
-                <Link to="/subscribe" className="dash-trial-link">Upgrade for unlimited</Link>
-              </div>
-            )}
           </div>
-
-          {/* Upsell when near limit */}
-          {profile.conversations_used >= FREE_TRIAL_LIMIT - 3 && isOnFreeTrial && (
-            <div className="dash-banner-warn">
-              <strong>You're almost out of free conversations.</strong>{' '}
-              <Link to="/subscribe">Subscribe for $15/month</Link>{' '}
-              to keep practicing without limits.
-            </div>
-          )}
-
-          {/* Locked out */}
-          {!isOnFreeTrial && (
-            <div className="dash-locked">
-              <h3>Free trial complete</h3>
-              <p>You've used all 10 free conversations. Subscribe to keep practicing.</p>
-              <Link to="/subscribe" className="dash-btn dash-btn-lg">Subscribe — $15/month</Link>
-            </div>
-          )}
 
           {/* Scenarios */}
           <div>
@@ -451,7 +351,7 @@ export function DashboardPage() {
                 {scenarios.map((scenario) => (
                   <div
                     key={scenario.id}
-                    className={`dash-card${!isOnFreeTrial ? ' dash-card-locked' : ''}`}
+                    className="dash-card"
                   >
                     <div className="dash-card-header">
                       <span className="dash-card-title">{scenario.title}</span>

@@ -10,7 +10,6 @@ import { DashboardPage } from '@/pages/dashboard/DashboardPage'
 import { ConversationPage } from '@/pages/conversation/ConversationPage'
 import { FeedbackPage } from '@/pages/feedback/FeedbackPage'
 import { ProfilePage } from '@/pages/profile/ProfilePage'
-import { SubscribePage } from '@/pages/subscribe/SubscribePage'
 
 /**
  * Initializes authentication and declares public and protected application routes.
@@ -40,7 +39,6 @@ function AppRoutes() {
         <Route path="/scenarios/:id" element={<ConversationPage />} />
         <Route path="/feedback/:conversationId" element={<FeedbackPage />} />
         <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/subscribe" element={<SubscribePage />} />
       </Route>
 
       {/* Fallback */}

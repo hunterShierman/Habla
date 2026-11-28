@@ -321,7 +321,7 @@ export function LoginPage() {
             <p className="auth-card-desc">
               {mode === 'signin'
                 ? 'Sign in to continue your practice'
-                : 'Start your free trial — 10 conversations included'}
+                : 'Create your account to start practicing'}
             </p>
             <div className="auth-divider" />
 

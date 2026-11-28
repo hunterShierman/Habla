@@ -71,6 +71,5 @@ export interface Phrase {
   example: string
 }
 
-export const FREE_TRIAL_LIMIT = 10
 export const XP_PER_LEVEL = 200
 export const SESSION_DURATION_SECONDS = 300 // 5 minutes

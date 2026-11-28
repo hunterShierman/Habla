@@ -146,7 +146,6 @@ const STYLES = `
     .lp-mockup-wrap  { display:none !important; }
     .lp-feat-grid    { grid-template-columns:repeat(2,1fr) !important; }
     .lp-testi-grid   { grid-template-columns:1fr !important; }
-    .lp-price-grid   { grid-template-columns:1fr !important; max-width:420px !important; }
     .lp-steps-grid   { grid-template-columns:1fr !important; }
     .lp-nav-links    { display:none !important; }
     .lp-footer-inner { flex-direction:column !important; align-items:flex-start !important; }
@@ -289,12 +288,11 @@ export function LandingPage() {
             <a href="#how-it-works" className="lp-nav-link">How it works</a>
             <a href="#features"     className="lp-nav-link">Features</a>
             <a href="#testimonials" className="lp-nav-link">Reviews</a>
-            <a href="#pricing"      className="lp-nav-link">Pricing</a>
           </div>
 
           <div style={{ display:'flex', gap:14, alignItems:'center' }}>
             <Link to="/login" className="lp-nav-link">Sign in</Link>
-            <Link to="/login" className="lp-btn-primary" style={{ padding:'10px 22px', fontSize:14 }}>Start free</Link>
+            <Link to="/login" className="lp-btn-primary" style={{ padding:'10px 22px', fontSize:14 }}>Get started</Link>
           </div>
         </nav>
 
@@ -347,7 +345,7 @@ export function LandingPage() {
               </p>
 
               <div className="lp-fade-up" style={{ animationDelay:'.48s', display:'flex', gap:16, flexWrap:'wrap', alignItems:'center' }}>
-                <Link to="/login" className="lp-btn-primary">Start speaking free →</Link>
+                <Link to="/login" className="lp-btn-primary">Start speaking →</Link>
                 <a href="#how-it-works" className="lp-btn-ghost">See how it works</a>
               </div>
 
@@ -511,68 +509,6 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* ════════ PRICING ════════ */}
-        <section id="pricing" style={{ position:'relative', zIndex:1, padding:'80px clamp(20px,4vw,48px) 120px' }}>
-          <div style={{ maxWidth:820, margin:'0 auto' }}>
-            <div style={{ textAlign:'center', marginBottom:64 }}>
-              <div style={{ fontSize:11, fontWeight:600, textTransform:'uppercase', letterSpacing:'3.5px', color:C.vivid, marginBottom:16 }}>Simple pricing</div>
-              <h2 style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'clamp(36px,5vw,58px)', fontWeight:700, color:C.void, margin:0, letterSpacing:'-1.5px' }}>
-                Start free. <em className="lp-glow-text">Go further.</em>
-              </h2>
-            </div>
-
-            <div className="lp-price-grid" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:24, margin:'0 auto' }}>
-
-              {/* Free */}
-              <div className="lp-glass" style={{ padding:36 }}>
-                <div style={{ fontSize:13, fontWeight:600, color:MUTED, textTransform:'uppercase', letterSpacing:'1.5px', marginBottom:14 }}>Free</div>
-                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:56, fontWeight:700, color:C.void, lineHeight:1, marginBottom:6 }}>$0</div>
-                <div style={{ fontSize:13, color:MUTED, marginBottom:36 }}>No credit card needed</div>
-                <ul style={{ listStyle:'none', padding:0, margin:'0 0 36px', display:'flex', flexDirection:'column', gap:13 }}>
-                  {['10 conversation sessions','All beginner scenarios','Basic feedback scores','XP & level tracking'].map(item => (
-                    <li key={item} style={{ display:'flex', gap:10, fontSize:14, color:'rgba(58,15,100,.68)', alignItems:'flex-start' }}>
-                      <span style={{ color:C.vivid, flexShrink:0, lineHeight:'22px' }}>✓</span> {item}
-                    </li>
-                  ))}
-                </ul>
-                <Link to="/login" className="lp-btn-ghost" style={{ width:'100%', textAlign:'center', display:'block', boxSizing:'border-box' }}>
-                  Get started
-                </Link>
-              </div>
-
-              {/* Pro */}
-              <div style={{
-                position:'relative', padding:36, borderRadius:20, overflow:'hidden',
-                background:`linear-gradient(145deg,${C.deep} 0%,${C.core} 100%)`,
-                border:`1px solid rgba(199,125,255,.2)`,
-                boxShadow:`0 8px 60px rgba(90,24,154,.2)`,
-              }}>
-                <div style={{ position:'absolute', top:-60, right:-60, width:200, height:200, borderRadius:'50%', background:`radial-gradient(circle,${C.rich}55,transparent)`, pointerEvents:'none' }} />
-                <div style={{ position:'absolute', top:18, right:18, background:`linear-gradient(135deg,${C.rich},${C.vivid})`, borderRadius:50, padding:'4px 12px', fontSize:11, fontWeight:600, color:'#fff' }}>POPULAR</div>
-
-                <div style={{ position:'relative' }}>
-                  <div style={{ fontSize:13, fontWeight:600, color:C.bright, textTransform:'uppercase', letterSpacing:'1.5px', marginBottom:14 }}>Pro</div>
-                  <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:56, fontWeight:700, color:'#fff', lineHeight:1, marginBottom:6 }}>
-                    $12<span style={{ fontSize:22, fontWeight:400, opacity:.7 }}>/mo</span>
-                  </div>
-                  <div style={{ fontSize:13, color:'rgba(224,170,255,.5)', marginBottom:36 }}>Cancel anytime</div>
-                  <ul style={{ listStyle:'none', padding:0, margin:'0 0 36px', display:'flex', flexDirection:'column', gap:13 }}>
-                    {['Unlimited conversations','All 50+ scenarios','Detailed AI feedback','XP & level tracking','Vocabulary builder','Priority AI response'].map(item => (
-                      <li key={item} style={{ display:'flex', gap:10, fontSize:14, color:'rgba(224,170,255,.85)', alignItems:'flex-start' }}>
-                        <span style={{ color:C.bright, flexShrink:0, lineHeight:'22px' }}>✓</span> {item}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link to="/login" className="lp-btn-primary" style={{ width:'100%', textAlign:'center', display:'block', boxSizing:'border-box' }}>
-                    Start 7-day free trial
-                  </Link>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
         {/* ════════ FINAL CTA ════════ */}
         <section style={{ position:'relative', zIndex:1, padding:'0 clamp(20px,4vw,48px) 120px' }}>
           <div style={{
@@ -594,7 +530,7 @@ export function LandingPage() {
                 Just you, the AI, and real Spanish.
               </p>
               <Link to="/login" className="lp-btn-primary" style={{ fontSize:17, padding:'17px 44px' }}>
-                Begin speaking for free →
+                Begin speaking →
               </Link>
             </div>
           </div>

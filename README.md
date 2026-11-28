@@ -22,7 +22,7 @@ are planned for after the core spoken experience is working well.
 
 The repository currently contains a React UI prototype, including a landing
 page, authentication screens, dashboard, conversation screen, feedback screen,
-profile, and subscription page.
+and profile.
 
 When Supabase isn't configured, the app uses mock profile, scenario, conversation,
 and feedback data so the screens can be explored locally. The conversation and
