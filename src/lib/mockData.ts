@@ -6,6 +6,9 @@ export const MOCK_PROFILE: Profile = {
   total_xp: 450,
   level: 3,
   conversations_used: 5,
+  cefr_level: 'A1',
+  dialect_preference: null,
+  coaching_mode: 'balanced',
   created_at: new Date().toISOString(),
 }
 
@@ -17,7 +20,6 @@ export const MOCK_SCENARIOS: Scenario[] = [
     setting: 'You walk into a busy restaurant in Madrid. A waiter approaches your table.',
     difficulty: 'beginner',
     xp_reward: 80,
-    system_prompt: '',
     is_active: true,
   },
   {
@@ -27,7 +29,6 @@ export const MOCK_SCENARIOS: Scenario[] = [
     setting: 'You arrive at a house party in Barcelona. Someone walks over to say hello.',
     difficulty: 'beginner',
     xp_reward: 80,
-    system_prompt: '',
     is_active: true,
   },
   {
@@ -37,7 +38,6 @@ export const MOCK_SCENARIOS: Scenario[] = [
     setting: 'You are lost in Seville and need to find the nearest metro station.',
     difficulty: 'beginner',
     xp_reward: 80,
-    system_prompt: '',
     is_active: true,
   },
   {
@@ -47,7 +47,6 @@ export const MOCK_SCENARIOS: Scenario[] = [
     setting: 'You are at a busy market in Valencia looking for fresh produce.',
     difficulty: 'intermediate',
     xp_reward: 100,
-    system_prompt: '',
     is_active: true,
   },
   {
@@ -57,7 +56,6 @@ export const MOCK_SCENARIOS: Scenario[] = [
     setting: 'You run into a coworker from Spain in the office kitchen.',
     difficulty: 'intermediate',
     xp_reward: 100,
-    system_prompt: '',
     is_active: true,
   },
 ]

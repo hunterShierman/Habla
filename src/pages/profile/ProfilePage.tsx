@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { toast } from 'sonner'
 import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { MOCK_CONVERSATIONS } from '@/lib/mockData'
 import { useAuthStore } from '@/store/authStore'
-import { ButtonLink } from '@/components/ui/button-link'
-import type { Conversation, Subscription } from '@/types'
+import type { Session } from '@/types'
 import { XP_PER_LEVEL } from '@/types'
 
 const STYLES = `
@@ -147,57 +146,6 @@ const STYLES = `
   }
 
   /* Subscription */
-  .prof-sub-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .prof-sub-badge {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 99px;
-    font-size: 11px;
-    font-weight: 600;
-    background: rgba(134,239,172,.28);
-    color: #14532d;
-    border: 1px solid rgba(134,239,172,.5);
-    margin-bottom: 4px;
-    font-family: 'DM Sans', sans-serif;
-  }
-  .prof-sub-renew {
-    font-size: 12.5px;
-    color: rgba(58,15,100,.45);
-    margin: 0;
-  }
-  .prof-sub-free {
-    font-size: 13px;
-    color: rgba(58,15,100,.5);
-    margin: 0;
-  }
-
-  .prof-btn-outline {
-    display: inline-block;
-    padding: 8px 20px;
-    background: rgba(255,255,255,0.82);
-    backdrop-filter: blur(12px);
-    color: #7b2cbf;
-    border: 1.5px solid rgba(123,44,191,.22);
-    border-radius: 50px;
-    font-family: 'DM Sans', sans-serif;
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
-    text-decoration: none;
-    transition: transform .18s, box-shadow .18s;
-    box-shadow: 0 2px 12px rgba(90,24,154,.08);
-    white-space: nowrap;
-  }
-  .prof-btn-outline:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(90,24,154,.14);
-  }
-
   .prof-btn-primary {
     display: inline-block;
     padding: 8px 20px;
@@ -259,53 +207,115 @@ const STYLES = `
     color: #3c096c;
     font-family: 'DM Sans', sans-serif;
   }
-  .prof-session-link {
-    font-size: 12px;
-    color: #7b2cbf;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    font-weight: 500;
-    font-family: 'DM Sans', sans-serif;
-    transition: color .15s;
+  .prof-preference-form {
+    display: grid;
+    gap: 18px;
   }
-  .prof-session-link:hover { color: #5a189a; }
+  .prof-preference-field {
+    display: grid;
+    gap: 7px;
+  }
+  .prof-preference-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #3c096c;
+  }
+  .prof-preference-select,
+  .prof-preference-static {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid rgba(123,44,191,.2);
+    border-radius: 10px;
+    background: rgba(255,255,255,.9);
+    color: #240046;
+    font: inherit;
+  }
+  .prof-preference-help {
+    margin: 0;
+    font-size: 12px;
+    color: rgba(58,15,100,.55);
+  }
+  .prof-preference-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .prof-preference-status {
+    font-size: 12px;
+    color: rgba(58,15,100,.5);
+  }
 `
 
 export function ProfilePage() {
-  const { user, profile } = useAuthStore()
-  const [conversations, setConversations] = useState<Conversation[]>([])
-  const [subscription, setSubscription] = useState<Subscription | null>(null)
+  const { user, profile, setProfile } = useAuthStore()
+  const [sessions, setSessions] = useState<Session[]>([])
+  const [cefrLevel, setCefrLevel] = useState(profile?.cefr_level ?? 'A1')
+  const [coachingMode, setCoachingMode] = useState(profile?.coaching_mode ?? 'balanced')
+  const [savingPreferences, setSavingPreferences] = useState(false)
+
+  useEffect(() => {
+    if (!profile) return
+    setCefrLevel(profile.cefr_level)
+    setCoachingMode(profile.coaching_mode)
+  }, [profile])
 
   useEffect(() => {
     if (!user) return
 
     if (MOCK_MODE) {
-      setConversations(MOCK_CONVERSATIONS)
-      setSubscription(null)
+      setSessions(MOCK_CONVERSATIONS.map((conversation) => ({
+        id: conversation.id,
+        user_id: conversation.user_id,
+        scenario_id: conversation.scenario_id,
+        status: conversation.ended_at ? 'completed' : 'active',
+        started_at: conversation.started_at,
+        ended_at: conversation.ended_at,
+        duration_seconds: conversation.duration_seconds,
+      })))
       return
     }
 
     supabase
-      .from('conversations')
-      .select('*')
+      .from('sessions')
+      .select('id, user_id, scenario_id, status, started_at, ended_at, duration_seconds')
       .eq('user_id', user.id)
       .order('started_at', { ascending: false })
       .limit(10)
-      .then(({ data }) => setConversations((data as Conversation[]) ?? []))
-
-    supabase
-      .from('subscriptions')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('status', 'active')
-      .single()
-      .then(({ data }) => setSubscription(data as Subscription | null))
+      .then(({ data, error }) => {
+        if (error) {
+          toast.error(`Could not load sessions: ${error.message}`)
+          return
+        }
+        setSessions((data as Session[]) ?? [])
+      })
   }, [user])
 
   if (!profile) return null
+  const currentProfile = profile
 
   const xpInCurrentLevel = profile.total_xp % XP_PER_LEVEL
   const xpProgress = (xpInCurrentLevel / XP_PER_LEVEL) * 100
+
+  async function savePreferences() {
+    setSavingPreferences(true)
+    try {
+      if (!MOCK_MODE) {
+        const { error } = await supabase
+          .from('profiles')
+          .update({ cefr_level: cefrLevel, coaching_mode: coachingMode })
+          .eq('id', currentProfile.id)
+        if (error) throw error
+      }
+
+      setProfile({ ...currentProfile, cefr_level: cefrLevel, coaching_mode: coachingMode })
+      toast.success('Preferences saved.')
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unexpected error.'
+      toast.error(`Could not save preferences: ${message}`)
+    } finally {
+      setSavingPreferences(false)
+    }
+  }
 
   return (
     <>
@@ -316,6 +326,62 @@ export function ProfilePage() {
 
         <div className="prof-content">
           <h1 className="prof-page-title">Profile</h1>
+
+          <div className="prof-card">
+            <div className="prof-card-header">
+              <h2 className="prof-card-title">Practice preferences</h2>
+            </div>
+            <div className="prof-card-body">
+              <div className="prof-preference-form">
+                <label className="prof-preference-field">
+                  <span className="prof-preference-label">CEFR level</span>
+                  <select
+                    className="prof-preference-select"
+                    value={cefrLevel}
+                    onChange={(event) => setCefrLevel(event.target.value as typeof cefrLevel)}
+                  >
+                    {['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((level) => (
+                      <option key={level} value={level}>{level}</option>
+                    ))}
+                  </select>
+                </label>
+                <div className="prof-preference-field">
+                  <span className="prof-preference-label">Dialect</span>
+                  <div className="prof-preference-static">
+                    {profile.dialect_preference ?? 'General Spanish · no regional preference'}
+                  </div>
+                  <p className="prof-preference-help">
+                    Regional dialect choices are not available yet.
+                  </p>
+                </div>
+                <label className="prof-preference-field">
+                  <span className="prof-preference-label">Coaching style</span>
+                  <select
+                    className="prof-preference-select"
+                    value={coachingMode}
+                    onChange={(event) => setCoachingMode(event.target.value as typeof coachingMode)}
+                  >
+                    <option value="balanced">Balanced</option>
+                    <option value="gentle">Gentle</option>
+                    <option value="correction-focused">Correction-focused</option>
+                  </select>
+                </label>
+                <div className="prof-preference-actions">
+                  <button
+                    type="button"
+                    className="prof-btn-primary"
+                    disabled={savingPreferences}
+                    onClick={savePreferences}
+                  >
+                    {savingPreferences ? 'Saving…' : 'Save preferences'}
+                  </button>
+                  {MOCK_MODE && (
+                    <span className="prof-preference-status">Changes are local to this demo.</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
 
           {/* Progress */}
           <div className="prof-card">
@@ -347,54 +413,27 @@ export function ProfilePage() {
             </div>
           </div>
 
-          {/* Subscription */}
-          <div className="prof-card">
-            <div className="prof-card-header">
-              <h2 className="prof-card-title">Subscription</h2>
-            </div>
-            <div className="prof-card-body">
-              {subscription ? (
-                <div className="prof-sub-row">
-                  <div>
-                    <span className="prof-sub-badge">Active</span>
-                    <p className="prof-sub-renew">
-                      Renews {new Date(subscription.current_period_end).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <button className="prof-btn-outline">Manage</button>
-                </div>
-              ) : (
-                <div className="prof-sub-row">
-                  <p className="prof-sub-free">
-                    Free trial · {Math.max(0, 10 - profile.conversations_used)} conversations remaining
-                  </p>
-                  <ButtonLink size="sm" to="/subscribe" className="prof-btn-primary">Upgrade</ButtonLink>
-                </div>
-              )}
-            </div>
-          </div>
-
           {/* Recent sessions */}
           <div className="prof-card">
             <div className="prof-card-header">
               <h2 className="prof-card-title">Recent sessions</h2>
             </div>
             <div className="prof-card-body">
-              {conversations.length === 0 ? (
-                <p className="prof-sessions-empty">No conversations yet.</p>
+              {sessions.length === 0 ? (
+                <p className="prof-sessions-empty">No sessions yet.</p>
               ) : (
                 <ul className="prof-session-list">
-                  {conversations.map((c) => (
-                    <li key={c.id} className="prof-session-item">
+                  {sessions.map((session) => (
+                    <li key={session.id} className="prof-session-item">
                       <span className="prof-session-date">
-                        {new Date(c.started_at).toLocaleDateString()}
+                        {new Date(session.started_at).toLocaleDateString()}
                       </span>
                       <span className="prof-session-duration">
-                        {c.duration_seconds ? `${Math.round(c.duration_seconds / 60)}m` : '—'}
+                        {session.duration_seconds !== null
+                          ? `${Math.round(session.duration_seconds / 60)}m`
+                          : '—'}
                       </span>
-                      <Link to={`/feedback/${c.id}`} className="prof-session-link">
-                        View feedback
-                      </Link>
+                      <span className="prof-session-date">{session.status}</span>
                     </li>
                   ))}
                 </ul>

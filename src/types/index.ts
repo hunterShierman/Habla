@@ -4,8 +4,10 @@ export interface Profile {
   total_xp: number
   level: number
   conversations_used: number
+  cefr_level: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
+  dialect_preference: string | null
+  coaching_mode: 'balanced' | 'gentle' | 'correction-focused'
   created_at: string
-
 }
 
 export interface Scenario {
@@ -15,8 +17,17 @@ export interface Scenario {
   setting: string
   difficulty: 'beginner' | 'intermediate' | 'advanced'
   xp_reward: number
-  system_prompt: string
   is_active: boolean
+}
+
+export interface Session {
+  id: string
+  user_id: string
+  scenario_id: string | null
+  status: 'active' | 'completed' | 'abandoned'
+  started_at: string
+  ended_at: string | null
+  duration_seconds: number | null
 }
 
 export interface Conversation {

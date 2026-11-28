@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
+import { toast } from 'sonner'
 import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
 import { MOCK_PROFILE } from '@/lib/mockData'
@@ -6,6 +7,22 @@ import type { Profile } from '@/types'
 
 export function useAuthInit() {
   const { setUser, setSession, setProfile, setLoading, reset } = useAuthStore()
+
+  const fetchProfile = useCallback(async (userId: string) => {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single()
+
+    if (error) {
+      setProfile(null)
+      toast.error(`Could not load your profile: ${error.message}`)
+    } else {
+      setProfile(data as Profile)
+    }
+    setLoading(false)
+  }, [setLoading, setProfile])
 
   useEffect(() => {
     // MOCK_MODE: skip Supabase and inject a fake logged-in user
@@ -37,16 +54,5 @@ export function useAuthInit() {
     )
 
     return () => subscription.unsubscribe()
-  }, [])
-
-  async function fetchProfile(userId: string) {
-    const { data } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single()
-
-    setProfile(data as Profile | null)
-    setLoading(false)
-  }
+  }, [fetchProfile, reset, setLoading, setProfile, setSession, setUser])
 }

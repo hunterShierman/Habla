@@ -1,14 +1,25 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom'
-import { supabase } from '@/lib/supabase'
+import { toast } from 'sonner'
+import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 
 export function AppLayout() {
-  const { user, profile } = useAuthStore()
+  const { user, profile, reset } = useAuthStore()
   const navigate = useNavigate()
 
   async function handleSignOut() {
-    await supabase.auth.signOut()
+    if (MOCK_MODE) {
+      reset()
+      navigate('/login')
+      return
+    }
+
+    const { error } = await supabase.auth.signOut()
+    if (error) {
+      toast.error(`Could not sign out: ${error.message}`)
+      return
+    }
     navigate('/login')
   }
 
