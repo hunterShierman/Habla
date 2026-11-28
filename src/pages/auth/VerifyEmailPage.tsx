@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { supabase, MOCK_MODE } from '@/lib/supabase'
 import './VerifyEmailPage.css'
@@ -20,12 +20,30 @@ export function VerifyEmailPage() {
   const [digits, setDigits]   = useState<string[]>(Array(CODE_LENGTH).fill(''))
   const [error, setError]     = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [resending, setResending] = useState(false)
   const [success, setSuccess] = useState(false)
   const [resendCooldown, setResendCooldown] = useState(0)
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([])
 
   const code = digits.join('')
+
+  useEffect(() => {
+    if (resendCooldown === 0) return
+
+    const timer = window.setTimeout(() => {
+      setResendCooldown((remaining) => Math.max(remaining - 1, 0))
+    }, 1000)
+
+    return () => window.clearTimeout(timer)
+  }, [resendCooldown])
+
+  useEffect(() => {
+    if (!success) return
+
+    const timer = window.setTimeout(() => navigate('/dashboard'), 1200)
+    return () => window.clearTimeout(timer)
+  }, [navigate, success])
 
   /**
    * Sanitizes one OTP field to a digit and advances focus when appropriate.
@@ -39,6 +57,7 @@ export function VerifyEmailPage() {
     const next = [...digits]
     next[index] = char
     setDigits(next)
+    setError(null)
     if (char && index < CODE_LENGTH - 1) {
       inputRefs.current[index + 1]?.focus()
     }
@@ -72,6 +91,7 @@ export function VerifyEmailPage() {
     const next = [...digits]
     for (let i = 0; i < pasted.length; i++) next[i] = pasted[i]
     setDigits(next)
+    setError(null)
     const focusIdx = Math.min(pasted.length, CODE_LENGTH - 1)
     inputRefs.current[focusIdx]?.focus()
   }
@@ -82,39 +102,36 @@ export function VerifyEmailPage() {
    * @returns A promise that resolves after verification and status updates.
    */
   async function handleVerify() {
-    if (code.length < CODE_LENGTH) {
+    if (code.length !== CODE_LENGTH) {
       setError('Please enter all 6 digits.')
       return
     }
     setLoading(true)
     setError(null)
 
-    if (MOCK_MODE) {
-      // In mock mode accept any 6-digit code
-      await new Promise(r => setTimeout(r, 600))
+    try {
+      if (MOCK_MODE) {
+        await new Promise((resolve) => window.setTimeout(resolve, 600))
+      } else {
+        const { error: otpError } = await supabase.auth.verifyOtp({
+          email: pendingEmail,
+          token: code,
+          type: 'signup',
+        })
+        if (otpError) throw otpError
+      }
+
       sessionStorage.removeItem('pendingVerificationEmail')
       setSuccess(true)
-      setTimeout(() => navigate('/dashboard'), 1200)
+    } catch (verificationError) {
+      setError(
+        verificationError instanceof Error
+          ? verificationError.message
+          : 'Could not verify your email. Please try again.',
+      )
+    } finally {
       setLoading(false)
-      return
     }
-
-    const { error: otpError } = await supabase.auth.verifyOtp({
-      email: pendingEmail,
-      token: code,
-      type: 'signup',
-    })
-
-    if (otpError) {
-      setError('Invalid or expired code. Please try again.')
-      setLoading(false)
-      return
-    }
-
-    sessionStorage.removeItem('pendingVerificationEmail')
-    setSuccess(true)
-    setTimeout(() => navigate('/dashboard'), 1200)
-    setLoading(false)
   }
 
   /**
@@ -123,21 +140,29 @@ export function VerifyEmailPage() {
    * @returns A promise that resolves after the resend request and cooldown setup.
    */
   async function handleResend() {
-    if (resendCooldown > 0 || !pendingEmail) return
+    if (resendCooldown > 0 || resending || (!pendingEmail && !MOCK_MODE)) return
 
-    if (MOCK_MODE) {
+    setResending(true)
+    setError(null)
+    try {
+      if (!MOCK_MODE) {
+        const { error: resendError } = await supabase.auth.resend({
+          type: 'signup',
+          email: pendingEmail,
+        })
+        if (resendError) throw resendError
+      }
+
       setResendCooldown(30)
-      const iv = setInterval(() => setResendCooldown(c => { if (c <= 1) { clearInterval(iv); return 0 } return c - 1 }), 1000)
-      return
+    } catch (resendError) {
+      setError(
+        resendError instanceof Error
+          ? resendError.message
+          : 'Could not resend the code. Please try again.',
+      )
+    } finally {
+      setResending(false)
     }
-
-    await supabase.auth.resend({ type: 'signup', email: pendingEmail })
-
-    setResendCooldown(30)
-    const iv = setInterval(
-      () => setResendCooldown(c => { if (c <= 1) { clearInterval(iv); return 0 } return c - 1 }),
-      1000,
-    )
   }
 
   if (!pendingEmail && !MOCK_MODE) {
@@ -195,41 +220,55 @@ export function VerifyEmailPage() {
                 </p>
                 <div className="verify-divider" />
 
-                <div className="verify-otp-row" onPaste={handlePaste}>
-                  {digits.map((d, i) => (
-                    <input
-                      key={i}
-                      ref={el => { inputRefs.current[i] = el }}
-                      className={`verify-otp-input${d ? ' filled' : ''}`}
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={1}
-                      value={d}
-                      onChange={e => handleDigitChange(i, e.target.value)}
-                      onKeyDown={e => handleKeyDown(i, e)}
-                      autoFocus={i === 0}
-                    />
-                  ))}
-                </div>
-
-                {error && <p className="verify-form-error">{error}</p>}
-
-                <button
-                  className="verify-btn"
-                  onClick={handleVerify}
-                  disabled={loading || code.length < CODE_LENGTH}
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    void handleVerify()
+                  }}
                 >
-                  {loading ? 'Verifying…' : 'Verify email'}
-                </button>
+                  <div className="verify-otp-row" onPaste={handlePaste}>
+                    {digits.map((digit, index) => (
+                      <input
+                        key={index}
+                        ref={element => { inputRefs.current[index] = element }}
+                        className={`verify-otp-input${digit ? ' filled' : ''}`}
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                        aria-label={`Verification code digit ${index + 1} of ${CODE_LENGTH}`}
+                        aria-invalid={Boolean(error)}
+                        maxLength={1}
+                        value={digit}
+                        disabled={loading}
+                        onChange={event => handleDigitChange(index, event.target.value)}
+                        onKeyDown={event => handleKeyDown(index, event)}
+                        autoFocus={index === 0}
+                      />
+                    ))}
+                  </div>
+
+                  {error && <p className="verify-form-error" role="alert">{error}</p>}
+
+                  <button
+                    type="submit"
+                    className="verify-btn"
+                    disabled={loading || code.length !== CODE_LENGTH}
+                  >
+                    {loading ? 'Verifying…' : 'Verify email'}
+                  </button>
+                </form>
 
                 <p className="verify-resend">
                   Didn't receive it?{' '}
                   <button
+                    type="button"
                     className="verify-resend-btn"
                     onClick={handleResend}
-                    disabled={resendCooldown > 0}
+                    disabled={resendCooldown > 0 || resending}
                   >
-                    {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend code'}
+                    {resending
+                      ? 'Sending…'
+                      : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend code'}
                   </button>
                 </p>
               </>

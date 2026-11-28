@@ -20,19 +20,30 @@ export function useAuthInit() {
    * @returns A promise that resolves after the request and store update.
    */
   const fetchProfile = useCallback(async (userId: string) => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single()
+    setLoading(true)
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single()
+      if (error) throw error
+      if (!data) throw new Error('Profile record was not found.')
 
-    if (error) {
-      setProfile(null)
-      toast.error(`Could not load your profile: ${error.message}`)
-    } else {
-      setProfile(data as Profile)
+      if (useAuthStore.getState().user?.id === userId) {
+        setProfile(data as Profile)
+      }
+    } catch (error) {
+      if (useAuthStore.getState().user?.id === userId) {
+        setProfile(null)
+        const message = error instanceof Error ? error.message : 'Unexpected error.'
+        toast.error(`Could not load your profile: ${message}`)
+      }
+    } finally {
+      if (useAuthStore.getState().user?.id === userId) {
+        setLoading(false)
+      }
     }
-    setLoading(false)
   }, [setLoading, setProfile])
 
   useEffect(() => {
@@ -48,14 +59,15 @@ export function useAuthInit() {
     // session, so there is no need for a separate getSession() call.
     // Calling both concurrently causes a lock contention bug in @supabase/auth-js.
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      (event, session) => {
         setSession(session)
         setUser(session?.user ?? null)
         if (session?.user) {
-          await fetchProfile(session.user.id)
+          void fetchProfile(session.user.id)
         } else {
           if (event === 'INITIAL_SESSION') {
             // No session on first load — just stop the loading spinner
+            setProfile(null)
             setLoading(false)
           } else {
             reset()

@@ -8,7 +8,7 @@ import { useAuthStore } from '@/store/authStore'
 import './LoginPage.css'
 
 const authSchema = z.object({
-  email: z.string().email('Enter a valid email'),
+  email: z.string().trim().email('Enter a valid email'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
 })
 
@@ -33,9 +33,9 @@ export function LoginPage() {
   // onAuthStateChange has updated the store.
   useEffect(() => {
     if (user) navigate('/dashboard', { replace: true })
-  }, [user])
+  }, [navigate, user])
 
-  const { register, handleSubmit, formState: { errors } } = useForm<AuthFormData>({
+  const { register, handleSubmit, clearErrors, formState: { errors } } = useForm<AuthFormData>({
     resolver: zodResolver(authSchema),
   })
 
@@ -49,30 +49,34 @@ export function LoginPage() {
     setLoading(true)
     setError(null)
 
-    if (mode === 'signup') {
-      const { error } = await supabase.auth.signUp({
-        email: data.email,
-        password: data.password,
-      })
-      if (error) {
-        setError(error.message)
+    try {
+      if (mode === 'signup') {
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+          email: data.email,
+          password: data.password,
+        })
+        if (signUpError) {
+          setError(signUpError.message)
+        } else if (!signUpData.session) {
+          sessionStorage.setItem('pendingVerificationEmail', data.email)
+          navigate('/verify-email')
+        }
       } else {
-        // Supabase sends the OTP email automatically.
-        // Store the email so the verify page knows where the code was sent.
-        sessionStorage.setItem('pendingVerificationEmail', data.email)
-        navigate('/verify-email')
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: data.email,
+          password: data.password,
+        })
+        if (signInError) setError(signInError.message)
       }
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: data.email,
-        password: data.password,
-      })
-      if (error) {
-        setError(error.message)
-      }
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Something went wrong. Please try again.',
+      )
+    } finally {
+      setLoading(false)
     }
-
-    setLoading(false)
   }
 
   return (
@@ -99,7 +103,7 @@ export function LoginPage() {
             </p>
             <div className="auth-divider" />
 
-            <form onSubmit={handleSubmit(onSubmit)}>
+            <form noValidate onSubmit={handleSubmit(onSubmit)}>
               <div className="auth-field">
                 <label htmlFor="email" className="auth-label">Email</label>
                 <input
@@ -107,10 +111,13 @@ export function LoginPage() {
                   type="email"
                   placeholder="you@example.com"
                   className="auth-input"
+                  autoComplete="email"
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? 'email-error' : undefined}
                   {...register('email')}
                 />
                 {errors.email && (
-                  <p className="auth-field-error">{errors.email.message}</p>
+                  <p id="email-error" className="auth-field-error">{errors.email.message}</p>
                 )}
               </div>
 
@@ -121,19 +128,24 @@ export function LoginPage() {
                   type="password"
                   placeholder="••••••••"
                   className="auth-input"
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={errors.password ? 'password-error' : undefined}
                   {...register('password')}
                 />
                 {errors.password && (
-                  <p className="auth-field-error">{errors.password.message}</p>
+                  <p id="password-error" className="auth-field-error">{errors.password.message}</p>
                 )}
               </div>
 
               {error && (
-                <p className="auth-form-error">{error}</p>
+                <p className="auth-form-error" role="alert">{error}</p>
               )}
 
               <button type="submit" className="auth-btn" disabled={loading}>
-                {loading ? 'Loading…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+                {loading
+                  ? mode === 'signin' ? 'Signing in…' : 'Creating account…'
+                  : mode === 'signin' ? 'Sign in' : 'Create account'}
               </button>
             </form>
 
@@ -142,7 +154,12 @@ export function LoginPage() {
               <button
                 type="button"
                 className="auth-toggle-btn"
-                onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError(null) }}
+                disabled={loading}
+                onClick={() => {
+                  setMode(mode === 'signin' ? 'signup' : 'signin')
+                  setError(null)
+                  clearErrors()
+                }}
               >
                 {mode === 'signin' ? 'Sign up' : 'Sign in'}
               </button>
