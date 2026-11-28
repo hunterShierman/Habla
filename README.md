@@ -1,21 +1,22 @@
 # Habla
 
-Habla is a Spanish practice app focused on realistic, personalized roleplay and
-clear language coaching. Learners will choose a proficiency level, regional
-dialect, and coaching style, then practice in context and review targeted
-feedback after a session.
+Habla is a Spanish practice app focused on realistic, personalized spoken
+roleplay and clear language coaching. Learners choose a proficiency level,
+dialect preference, and coaching style, then speak with an AI character in
+context and review targeted feedback afterward.
 
 ## Product scope
 
-The first release is focused on a complete text-based learning loop:
+The first release is focused on a complete spoken learning loop:
 
 1. Set a CEFR level, dialect preference, and coaching mode.
-2. Practice through a scenario-based Spanish conversation.
+2. Have a live spoken Spanish conversation in a roleplay scenario.
 3. Review feedback on natural phrasing, grammar, register, and vocabulary.
 4. Save useful phrases for later review.
 
-Voice input and playback, payments, streaks, and other gamification are planned
-for after the text-based experience is working well.
+The user-facing conversation is spoken. Text transcripts may support session
+history and post-session coaching. Payments, streaks, and other gamification
+are planned for after the core spoken experience is working well.
 
 ## Current status
 
@@ -25,12 +26,14 @@ profile, and subscription page.
 
 When Supabase isn't configured, the app uses mock profile, scenario, conversation,
 and feedback data so the screens can be explored locally. The conversation and
-feedback shown in this mode are demonstrations, not live AI features.
+feedback shown in this mode are demonstrations, not live AI features. The
+current conversation screen does not yet capture or stream live audio.
 
-The planned Supabase schema and FastAPI service are not yet implemented in this
-repository. In particular, real AI roleplay, generated coaching, and persistent
-saved phrases are still to be built. See the project phases below for the
-intended direction.
+The initial Supabase schema migration is in the repository and has been applied
+to the new development project. Real-time spoken AI roleplay, generated
+coaching, and persistent saved phrases are still to be built. The existing
+conversation screen also contains legacy Supabase Edge Function calls that
+will be replaced by the planned backend. See the project phases below.
 
 ## Planned architecture
 
@@ -38,13 +41,22 @@ intended direction.
 - **Authentication and database:** Supabase Auth and Postgres with Row Level
   Security (RLS).
 - **Custom backend:** FastAPI service for authenticated session APIs, AI
-  orchestration, response validation, and session persistence.
-- **AI flow:** One call for the in-character roleplay response and a separate
-  coaching pass after the session.
+  orchestration, session authorization, and session persistence.
+- **Live conversation:** The browser captures the learner's speech and plays
+  the AI's spoken replies. We will evaluate speech-to-speech and speech
+  recognition + language model + speech synthesis approaches before selecting
+  a provider and transport.
+- **Session and coaching flow:** The backend verifies the Supabase access
+  token and safely authorizes the session. Provider credentials remain
+  server-side; if the selected provider supports it, the browser receives a
+  short-lived session credential. Session transcripts support persistence and
+  a separate post-session coaching pass.
 
-The browser will authenticate with Supabase and send the user's access token to
-the API. AI provider credentials must remain on the server and must never be
-exposed through frontend environment variables.
+The browser authenticates with Supabase and sends the user's access token to
+the API. Audio may stream directly between the browser and the AI provider or
+through the backend, depending on the selected architecture. Long-lived AI
+provider credentials must remain on the server and must never be exposed
+through frontend environment variables.
 
 ## Development setup
 
@@ -104,10 +116,11 @@ npm run preview   # Preview the production build locally
 
 ## Project phases
 
-1. Define the MVP and retain the existing landing page.
+1. Define the spoken MVP and retain the existing landing page.
 2. Create the Supabase schema, RLS policies, profile defaults, and real auth flow.
 3. Build the FastAPI service and authenticated API foundation.
-4. Implement text roleplay, session persistence, structured coaching, and saved
-   phrases.
+4. Implement live spoken roleplay, session persistence, structured coaching,
+   and saved phrases.
 5. Test authorization and AI behavior, then deploy the MVP.
-6. Add voice and additional retention features after the core learning loop.
+6. Add optional speech controls and additional retention features after the
+   core learning loop.
