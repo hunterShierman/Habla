@@ -24,6 +24,5 @@ dist-ssr
 *.sw?
 
 .mcp.json
-PROJECT_INFO.txt
-PROJECT_PLAN.txt
 .claude/settings.local.json
+PROJECT_PLAN.md
