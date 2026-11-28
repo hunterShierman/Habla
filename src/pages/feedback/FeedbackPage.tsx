@@ -112,32 +112,6 @@ const STYLES = `
     padding: 20px 24px;
   }
 
-  /* XP award */
-  .fb-xp-card {
-    background: linear-gradient(135deg, rgba(90,24,154,.08) 0%, rgba(157,78,221,.06) 100%);
-    border: 1px solid rgba(157,78,221,.18);
-    border-radius: 20px;
-    padding: 32px 24px;
-    text-align: center;
-    box-shadow: 0 2px 24px rgba(90,24,154,.07);
-  }
-  .fb-xp-num {
-    font-size: 48px;
-    font-weight: 700;
-    letter-spacing: -2px;
-    line-height: 1;
-    background: linear-gradient(135deg, #5a189a 0%, #7b2cbf 45%, #9d4edd 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .fb-xp-label {
-    font-size: 13px;
-    color: rgba(58,15,100,.45);
-    margin-top: 6px;
-    font-weight: 500;
-  }
-
   /* Score bars */
   .fb-score-row {
     display: flex;
@@ -390,12 +364,6 @@ export function FeedbackPage() {
         <div className="fb-orb2" />
 
         <div className="fb-content">
-          {/* XP award */}
-          <div className="fb-xp-card">
-            <div className="fb-xp-num">+{feedback.xp_awarded} XP</div>
-            <div className="fb-xp-label">Earned this session</div>
-          </div>
-
           {/* Scores */}
           <div className="fb-card">
             <div className="fb-card-header">

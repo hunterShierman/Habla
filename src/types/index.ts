@@ -71,5 +71,4 @@ export interface Phrase {
   example: string
 }
 
-export const XP_PER_LEVEL = 200
 export const SESSION_DURATION_SECONDS = 300 // 5 minutes

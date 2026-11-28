@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
  * @returns The header and nested route outlet for protected pages.
  */
 export function AppLayout() {
-  const { user, profile, reset } = useAuthStore()
+  const { user, reset } = useAuthStore()
   const navigate = useNavigate()
 
   /**
@@ -56,11 +56,6 @@ export function AppLayout() {
             >
               Profile
             </Link>
-            {profile && (
-              <span className="text-sm font-medium text-primary">
-                Lv.{profile.level}
-              </span>
-            )}
             <Avatar className="size-8 cursor-pointer" onClick={handleSignOut}>
               <AvatarFallback className="text-xs">{initials}</AvatarFallback>
             </Avatar>

@@ -205,7 +205,6 @@ const FEATURES = [
   { icon:'🎙️', title:'Real-time Voice AI',   desc:'Speak naturally and get instant responses. No typing, no delays — just live conversation.' },
   { icon:'📊', title:'Instant Feedback',       desc:'Grammar, fluency, and vocabulary scores after every session. See exactly what to work on.' },
   { icon:'🌍', title:'50+ Real Scenarios',     desc:'Ordering tapas, navigating Madrid, job interviews in Seville — situations from real life.' },
-  { icon:'⚡', title:'XP & Levels',            desc:'Earn experience points, level up, and track your journey from absolute beginner to fluent.' },
   { icon:'🕐', title:'Always Available',       desc:'Practice at 3am in your pajamas. The AI is patient, available, and never makes you feel silly.' },
   { icon:'🧠', title:'Smart Corrections',      desc:"Not just what's wrong — why it's wrong. Natural alternatives you'll actually remember." },
 ]
@@ -234,7 +233,7 @@ const TESTIMONIALS = [
 const STEPS = [
   { n:'01', title:'Pick a scenario',  desc:'Choose from 50+ real-life situations — restaurants, airports, parties, job interviews, and more.' },
   { n:'02', title:'Start speaking',   desc:'The AI voices the other person. You respond naturally. No scripts, no pressure, no judgment.' },
-  { n:'03', title:'See your scores',  desc:'Detailed feedback breaks down grammar, fluency, and vocabulary. Earn XP and watch your level rise.' },
+  { n:'03', title:'Review your feedback', desc:'Get targeted feedback on grammar, fluency, and vocabulary, with corrections and useful phrases to review.' },
 ]
 
 // Muted text colour for body copy
@@ -424,10 +423,6 @@ export function LandingPage() {
                 ))}
               </div>
 
-              {/* XP badge */}
-              <div className="lp-glass-sm" style={{ position:'absolute', top:-14, left:-24, padding:'9px 14px' }}>
-                <div style={{ fontSize:12, color:C.rich, fontWeight:600 }}>⚡ +85 XP earned</div>
-              </div>
             </div>
           </div>
         </section>

@@ -4,7 +4,6 @@ import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { MOCK_CONVERSATIONS } from '@/lib/mockData'
 import { useAuthStore } from '@/store/authStore'
 import type { Session } from '@/types'
-import { XP_PER_LEVEL } from '@/types'
 
 const STYLES = `
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
@@ -90,38 +89,9 @@ const STYLES = `
     padding: 20px 24px;
   }
 
-  /* XP progress */
-  .prof-xp-label-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-  }
-  .prof-level-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #3c096c;
-  }
-  .prof-xp-fraction {
-    font-size: 12px;
-    color: rgba(58,15,100,.45);
-  }
-  .prof-progress-track {
-    height: 7px;
-    background: rgba(157,78,221,.1);
-    border-radius: 99px;
-    overflow: hidden;
-    margin-bottom: 20px;
-  }
-  .prof-progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #7b2cbf, #9d4edd);
-    border-radius: 99px;
-    transition: width .8s cubic-bezier(.16,1,.3,1);
-  }
-
   .prof-stats-row {
     display: flex;
+    justify-content: center;
     gap: 24px;
   }
   .prof-stat {
@@ -246,7 +216,7 @@ const STYLES = `
 `
 
 /**
- * Loads account sessions and renders profile progress and practice preferences.
+ * Loads account sessions and renders practice preferences and session summary.
  *
  * @remarks Accepts no props; reads the current user and profile from the auth store.
  * @returns The profile screen, or nothing while the profile is unavailable.
@@ -297,9 +267,6 @@ export function ProfilePage() {
 
   if (!profile) return null
   const currentProfile = profile
-
-  const xpInCurrentLevel = profile.total_xp % XP_PER_LEVEL
-  const xpProgress = (xpInCurrentLevel / XP_PER_LEVEL) * 100
 
   /**
    * Persists CEFR and coaching preferences, updating the local auth profile on success.
@@ -393,31 +360,16 @@ export function ProfilePage() {
             </div>
           </div>
 
-          {/* Progress */}
+          {/* Practice summary */}
           <div className="prof-card">
             <div className="prof-card-header">
-              <h2 className="prof-card-title">Progress</h2>
+              <h2 className="prof-card-title">Practice summary</h2>
             </div>
             <div className="prof-card-body">
-              <div className="prof-xp-label-row">
-                <span className="prof-level-label">Level {profile.level}</span>
-                <span className="prof-xp-fraction">{xpInCurrentLevel} / {XP_PER_LEVEL} XP</span>
-              </div>
-              <div className="prof-progress-track">
-                <div className="prof-progress-fill" style={{ width: `${xpProgress}%` }} />
-              </div>
               <div className="prof-stats-row">
-                <div className="prof-stat">
-                  <div className="prof-stat-num">{profile.total_xp}</div>
-                  <div className="prof-stat-label">Total XP</div>
-                </div>
                 <div className="prof-stat">
                   <div className="prof-stat-num">{profile.conversations_used}</div>
                   <div className="prof-stat-label">Conversations</div>
-                </div>
-                <div className="prof-stat">
-                  <div className="prof-stat-num">{profile.level}</div>
-                  <div className="prof-stat-label">Level</div>
                 </div>
               </div>
             </div>

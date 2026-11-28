@@ -4,7 +4,6 @@ import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { MOCK_SCENARIOS } from '@/lib/mockData'
 import { useAuthStore } from '@/store/authStore'
 import type { Scenario } from '@/types'
-import { XP_PER_LEVEL } from '@/types'
 
 const STYLES = `
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
@@ -74,6 +73,7 @@ const STYLES = `
   .dash-stats {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
     gap: 24px;
     background: rgba(255,255,255,0.72);
@@ -83,39 +83,6 @@ const STYLES = `
     border-radius: 20px;
     box-shadow: 0 2px 24px rgba(90,24,154,.06);
     padding: 22px 28px;
-  }
-
-  .dash-xp-block {
-    flex: 1;
-    min-width: 180px;
-  }
-  .dash-xp-label-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-  }
-  .dash-level-label {
-    font-size: 13px;
-    font-weight: 700;
-    color: #3c096c;
-    letter-spacing: .2px;
-  }
-  .dash-xp-fraction {
-    font-size: 12px;
-    color: rgba(58,15,100,.45);
-  }
-  .dash-progress-track {
-    height: 7px;
-    background: rgba(157,78,221,.12);
-    border-radius: 99px;
-    overflow: hidden;
-  }
-  .dash-progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #7b2cbf, #9d4edd);
-    border-radius: 99px;
-    transition: width .6s cubic-bezier(.16,1,.3,1);
   }
 
   .dash-stat {
@@ -206,13 +173,6 @@ const STYLES = `
     justify-content: space-between;
     margin-top: auto;
   }
-  .dash-xp-reward {
-    font-size: 12px;
-    font-weight: 600;
-    color: rgba(58,15,100,.4);
-    letter-spacing: .3px;
-  }
-
   /* Difficulty badges */
   .dash-badge {
     display: inline-block;
@@ -306,9 +266,6 @@ export function DashboardPage() {
 
   if (!profile) return <div className="dash-loading">Loading profile…</div>
 
-  const xpInCurrentLevel = profile.total_xp % XP_PER_LEVEL
-  const xpProgress = (xpInCurrentLevel / XP_PER_LEVEL) * 100
-
   return (
     <>
       <style>{STYLES}</style>
@@ -320,21 +277,6 @@ export function DashboardPage() {
         <div className="dash-content">
           {/* Stats bar */}
           <div className="dash-stats">
-            <div className="dash-xp-block">
-              <div className="dash-xp-label-row">
-                <span className="dash-level-label">Level {profile.level}</span>
-                <span className="dash-xp-fraction">{xpInCurrentLevel} / {XP_PER_LEVEL} XP</span>
-              </div>
-              <div className="dash-progress-track">
-                <div className="dash-progress-fill" style={{ width: `${xpProgress}%` }} />
-              </div>
-            </div>
-
-            <div className="dash-stat">
-              <div className="dash-stat-num">{profile.total_xp}</div>
-              <div className="dash-stat-label">Total XP</div>
-            </div>
-
             <div className="dash-stat">
               <div className="dash-stat-num">{profile.conversations_used}</div>
               <div className="dash-stat-label">Sessions</div>
@@ -361,7 +303,6 @@ export function DashboardPage() {
                     </div>
                     <p className="dash-card-desc">{scenario.description}</p>
                     <div className="dash-card-footer">
-                      <span className="dash-xp-reward">+{scenario.xp_reward} XP</span>
                       <Link to={`/scenarios/${scenario.id}`} className="dash-btn">Start</Link>
                     </div>
                   </div>

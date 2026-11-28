@@ -15,8 +15,9 @@ The first release is focused on a complete spoken learning loop:
 4. Save useful phrases for later review.
 
 The user-facing conversation is spoken. Text transcripts may support session
-history and post-session coaching. Payments, streaks, and other gamification
-are planned for after the core spoken experience is working well.
+history and post-session coaching. Payments, XP and level tracking, streaks,
+and other gamification are deferred until after the core spoken experience is
+working well.
 
 ## Current status
 
