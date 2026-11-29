@@ -25,6 +25,7 @@ export function LoginPage() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [confirmationSent, setConfirmationSent] = useState(false)
   const navigate = useNavigate()
   const { user } = useAuthStore()
 
@@ -54,12 +55,14 @@ export function LoginPage() {
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email: data.email,
           password: data.password,
+          options: {
+            emailRedirectTo: new URL('/login', window.location.origin).toString(),
+          },
         })
         if (signUpError) {
           setError(signUpError.message)
         } else if (!signUpData.session) {
-          sessionStorage.setItem('pendingVerificationEmail', data.email)
-          navigate('/verify-email')
+          setConfirmationSent(true)
         }
       } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -103,6 +106,12 @@ export function LoginPage() {
             </p>
             <div className="auth-divider" />
 
+            {confirmationSent ? (
+              <p className="auth-form-success" role="status">
+                Check your email for a confirmation link. Click it to verify your account and
+                return to Habla.
+              </p>
+            ) : (
             <form noValidate onSubmit={handleSubmit(onSubmit)}>
               <div className="auth-field">
                 <label htmlFor="email" className="auth-label">Email</label>
@@ -156,6 +165,7 @@ export function LoginPage() {
                   : mode === 'signin' ? 'Sign in' : 'Create account'}
               </button>
             </form>
+            )}
 
             <p className="auth-toggle">
               {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
@@ -166,6 +176,7 @@ export function LoginPage() {
                 onClick={() => {
                   setMode(mode === 'signin' ? 'signup' : 'signin')
                   setError(null)
+                  setConfirmationSent(false)
                   clearErrors()
                 }}
               >

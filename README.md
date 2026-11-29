@@ -99,12 +99,15 @@ regional dialect preference whenever a user signs up. The profile screen lets
 users change their CEFR level and coaching style; dialect selection is
 intentionally unavailable until the app offers reliable regional options.
 
-For local authentication, enable email confirmations in Supabase Auth and
-configure the confirmation email template to include the six-digit `{{ .Token }}`
-code used by the app. Configure the Password Recovery email template to link
-through Supabase's `{{ .ConfirmationURL }}`. Add both
-`http://localhost:5173` and `http://localhost:5173/reset-password` to the
-project's allowed redirect URLs. Add the equivalent reset URL for the deployed
+For local authentication, enable email confirmations in Supabase Auth and use
+the default Confirm signup email template, which sends a confirmation link.
+The app returns users to `/login` after they click it; the auth listener then
+signs them in and redirects them to the dashboard. No custom SMTP or email
+template is required for this flow. Configure the Password Recovery email
+template to link through Supabase's `{{ .ConfirmationURL }}`. Set the Supabase
+Site URL to `http://localhost:5173` and add
+`http://localhost:5173/login` and `http://localhost:5173/reset-password` to the
+project's allowed redirect URLs. Add the equivalent URLs for the deployed
 frontend before production. Then set the project URL and publishable key in
 `.env.local` as shown above. Real auth and RLS behavior must be verified
 against the new project before considering Phase 1 complete.
