@@ -72,6 +72,10 @@ npm --prefix frontend run dev
 
 Vite prints the local URL when the development server starts.
 
+To run the FastAPI service, follow the setup instructions in
+[`backend/README.md`](./backend/README.md). It can run independently from the
+frontend and does not yet require Supabase or AI-provider credentials.
+
 To explore the UI without a backend, leave Supabase unconfigured. The app enters
 mock mode when `VITE_SUPABASE_URL` or `VITE_SUPABASE_PUBLISHABLE_KEY` is missing or the
 URL is the placeholder value.
