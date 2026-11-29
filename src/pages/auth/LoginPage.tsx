@@ -138,6 +138,14 @@ export function LoginPage() {
                 )}
               </div>
 
+              {mode === 'signin' && (
+                <p className="auth-forgot">
+                  <Link to="/forgot-password" className="auth-inline-link">
+                    Forgot your password?
+                  </Link>
+                </p>
+              )}
+
               {error && (
                 <p className="auth-form-error" role="alert">{error}</p>
               )}

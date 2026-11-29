@@ -101,10 +101,13 @@ intentionally unavailable until the app offers reliable regional options.
 
 For local authentication, enable email confirmations in Supabase Auth and
 configure the confirmation email template to include the six-digit `{{ .Token }}`
-code used by the app. Add the local frontend URL (`http://localhost:5173`) to
-the project's allowed redirect URLs, then set the project's URL and
-publishable key in `.env.local` as shown above. Real auth and RLS behavior
-must be verified against the new project before considering Phase 1 complete.
+code used by the app. Configure the Password Recovery email template to link
+through Supabase's `{{ .ConfirmationURL }}`. Add both
+`http://localhost:5173` and `http://localhost:5173/reset-password` to the
+project's allowed redirect URLs. Add the equivalent reset URL for the deployed
+frontend before production. Then set the project URL and publishable key in
+`.env.local` as shown above. Real auth and RLS behavior must be verified
+against the new project before considering Phase 1 complete.
 
 ## Available scripts
 
