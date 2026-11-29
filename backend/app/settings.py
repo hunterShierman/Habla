@@ -3,7 +3,7 @@
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,6 +14,7 @@ class Settings(BaseSettings):
         env_prefix="HABLA_",
         env_file=".env",
         env_file_encoding="utf-8",
+        env_ignore_empty=True,
         extra="ignore",
     )
 
@@ -21,6 +22,39 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     cors_origins: list[str] = ["http://localhost:5173"]
+    supabase_url: str | None = None
+    supabase_publishable_key: SecretStr | None = None
+
+    @model_validator(mode="after")
+    def validate_supabase_configuration(self) -> "Settings":
+        """Require Supabase URL and publishable key together when configured."""
+        if bool(self.supabase_url) != (self.supabase_publishable_key is not None):
+            raise ValueError(
+                "HABLA_SUPABASE_URL and HABLA_SUPABASE_PUBLISHABLE_KEY "
+                "must be configured together."
+            )
+
+        if self.supabase_url:
+            parsed = urlsplit(self.supabase_url)
+            if (
+                parsed.scheme not in {"http", "https"}
+                or not parsed.hostname
+                or parsed.path != ""
+                or parsed.query
+                or parsed.fragment
+                or parsed.username
+                or parsed.password
+            ):
+                raise ValueError(
+                    "HABLA_SUPABASE_URL must be an HTTP(S) project origin."
+                )
+            try:
+                parsed.port
+            except ValueError as error:
+                raise ValueError(
+                    "HABLA_SUPABASE_URL must contain a valid port."
+                ) from error
+        return self
 
     @field_validator("cors_origins")
     @classmethod

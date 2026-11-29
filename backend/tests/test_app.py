@@ -1,7 +1,11 @@
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from uuid import uuid4
 
 import httpx
 import pytest
+from fastapi import FastAPI
 from pydantic import ValidationError
 
 from app.main import create_app
@@ -11,6 +15,24 @@ from app.settings import Settings
 @pytest.fixture
 def anyio_backend() -> str:
     return "asyncio"
+
+
+@asynccontextmanager
+async def api_client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
+            base_url="http://test",
+        ) as client:
+            yield client
+
+
+def configured_settings() -> Settings:
+    return Settings(
+        _env_file=None,
+        supabase_url="https://project.supabase.co",
+        supabase_publishable_key="test-publishable-key",
+    )
 
 
 @pytest.mark.anyio
@@ -79,6 +101,146 @@ def test_settings_read_environment_variables(monkeypatch: pytest.MonkeyPatch) ->
 
     assert settings.app_name == "Habla Test API"
     assert settings.cors_origins == ["https://app.example.com"]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "authorization",
+    [None, "Basic dXNlcjpwYXNz", "Bearer"],
+)
+async def test_current_user_rejects_missing_or_non_bearer_tokens(
+    authorization: str | None,
+) -> None:
+    app = create_app(configured_settings())
+    headers = {"Authorization": authorization} if authorization else {}
+
+    async with api_client(app) as client:
+        response = await client.get("/api/me", headers=headers)
+
+    assert response.status_code == 401
+    assert response.headers["www-authenticate"] == "Bearer"
+
+
+@pytest.mark.anyio
+async def test_current_user_uses_supabase_to_validate_token_and_returns_identity() -> None:
+    user_id = uuid4()
+    observed_headers: dict[str, str] = {}
+    request_count = 0
+
+    def auth_response(request: httpx.Request) -> httpx.Response:
+        nonlocal request_count
+        request_count += 1
+        observed_headers["url"] = str(request.url)
+        observed_headers["apikey"] = request.headers["apikey"]
+        observed_headers["authorization"] = request.headers["authorization"]
+        return httpx.Response(
+            200,
+            json={"id": str(user_id), "email": "learner@example.com"},
+        )
+
+    app = create_app(
+        configured_settings(),
+        auth_transport=httpx.MockTransport(auth_response),
+    )
+
+    async with api_client(app) as client:
+        response = await client.get(
+            "/api/me",
+            headers={"Authorization": "Bearer valid-user-access-token"},
+        )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "id": str(user_id),
+        "email": "learner@example.com",
+    }
+    assert observed_headers == {
+        "url": "https://project.supabase.co/auth/v1/user",
+        "apikey": "test-publishable-key",
+        "authorization": "Bearer valid-user-access-token",
+    }
+    assert request_count == 1
+
+
+@pytest.mark.anyio
+async def test_current_user_rejects_token_supabase_does_not_accept() -> None:
+    app = create_app(
+        configured_settings(),
+        auth_transport=httpx.MockTransport(
+            lambda _: httpx.Response(401, json={"message": "invalid token"})
+        ),
+    )
+
+    async with api_client(app) as client:
+        response = await client.get(
+            "/api/me",
+            headers={"Authorization": "Bearer invalid-user-access-token"},
+        )
+
+    assert response.status_code == 401
+    assert response.headers["www-authenticate"] == "Bearer"
+
+
+@pytest.mark.anyio
+async def test_current_user_reports_auth_provider_outage_as_unavailable() -> None:
+    app = create_app(
+        configured_settings(),
+        auth_transport=httpx.MockTransport(
+            lambda _: httpx.Response(503, json={"message": "provider unavailable"})
+        ),
+    )
+
+    async with api_client(app) as client:
+        response = await client.get(
+            "/api/me",
+            headers={"Authorization": "Bearer user-access-token"},
+        )
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Authentication service is unavailable."}
+
+
+@pytest.mark.anyio
+async def test_current_user_reports_auth_network_failure_as_unavailable() -> None:
+    def fail_request(_: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("private connection detail")
+
+    app = create_app(
+        configured_settings(),
+        auth_transport=httpx.MockTransport(fail_request),
+    )
+
+    async with api_client(app) as client:
+        response = await client.get(
+            "/api/me",
+            headers={"Authorization": "Bearer user-access-token"},
+        )
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Authentication service is unavailable."}
+    assert "private connection detail" not in response.text
+
+
+@pytest.mark.anyio
+async def test_current_user_returns_unavailable_when_supabase_is_not_configured() -> None:
+    app = create_app(Settings(_env_file=None))
+
+    async with api_client(app) as client:
+        response = await client.get(
+            "/api/me",
+            headers={"Authorization": "Bearer user-access-token"},
+        )
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Authentication is not configured."}
+
+
+def test_supabase_url_and_publishable_key_must_be_configured_together() -> None:
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            supabase_url="https://project.supabase.co",
+        )
 
 
 @pytest.mark.parametrize(

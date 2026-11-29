@@ -1,9 +1,9 @@
 # Habla API
 
 The FastAPI service lives here. It currently provides validated configuration,
-a health endpoint, explicit CORS configuration, and generic handling for
-unexpected server errors. Supabase authentication and database access are
-separate follow-up tickets.
+a health endpoint, explicit CORS configuration, Supabase token authentication,
+and generic handling for unexpected server errors. Database access is a
+separate follow-up ticket.
 
 ## Requirements
 
@@ -32,6 +32,22 @@ the `HABLA_` prefix. `HABLA_CORS_ORIGINS` is a JSON array of explicit HTTP(S)
 origins, for example `["http://localhost:5173"]`. Wildcard origins, paths,
 credentials, query strings, and fragments are rejected.
 
+## Supabase authentication
+
+Set `HABLA_SUPABASE_URL` and `HABLA_SUPABASE_PUBLISHABLE_KEY` in `backend/.env`
+to enable protected routes. The API key is the Supabase publishable (or legacy
+anon) key; never use a service-role key here.
+
+Every route registered under `/api/` requires a Supabase access token in the
+`Authorization: Bearer <access-token>` header. The API validates it with
+Supabase Auth's `/auth/v1/user` endpoint and returns `401` for missing or
+invalid tokens. If Supabase is not configured or unavailable, protected routes
+return `503`; `/health` remains available without Supabase.
+
+`GET /api/me` is a small protected example that returns only the authenticated
+user's ID and email. This verifies identity; routes that read or change user
+data must still enforce ownership and authorization.
+
 ## Tests
 
 With the development dependencies installed, run:
@@ -41,4 +57,5 @@ python -m pytest
 ```
 
 The tests cover the health response, configured CORS access, configuration
-validation, and safe handling of unexpected server errors.
+validation, protected-route authentication, and safe handling of unexpected
+server errors.

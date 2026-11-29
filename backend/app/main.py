@@ -4,32 +4,49 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+import httpx
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.auth import AuthenticatedUser, get_current_user
 from app.settings import Settings
 
 logger = logging.getLogger(__name__)
+api_router = APIRouter(
+    prefix="/api",
+    dependencies=[Depends(get_current_user)],
+    tags=["api"],
+)
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    auth_transport: httpx.AsyncBaseTransport | None = None,
+) -> FastAPI:
     """Create the API application using validated runtime settings."""
     app_settings = settings or Settings()
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         logging.basicConfig(
             level=app_settings.log_level,
             format="%(asctime)s %(levelname)s %(name)s %(message)s",
         )
-        yield
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(5.0),
+            transport=auth_transport,
+        ) as auth_client:
+            application.state.supabase_auth_client = auth_client
+            yield
 
     app = FastAPI(
         title=app_settings.app_name,
         version="0.1.0",
         lifespan=lifespan,
     )
+    app.state.settings = app_settings
     app.state.environment = app_settings.app_env
     app.add_middleware(
         CORSMiddleware,
@@ -43,6 +60,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def health() -> dict[str, str]:
         """Report that the API process is responsive."""
         return {"status": "ok"}
+
+    @api_router.get("/me", response_model=AuthenticatedUser, tags=["auth"])
+    async def current_user(
+        user: AuthenticatedUser = Depends(get_current_user),
+    ) -> AuthenticatedUser:
+        """Return the identity associated with a verified Supabase token."""
+        return user
+
+    app.include_router(api_router)
 
     @app.exception_handler(Exception)
     async def handle_unexpected_error(
