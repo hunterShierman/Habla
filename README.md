@@ -38,11 +38,13 @@ will be replaced by the planned backend. See the project phases below.
 
 ## Planned architecture
 
-- **Frontend:** React, TypeScript, Vite, and Tailwind CSS.
+- **Frontend (`frontend/`):** React, TypeScript, Vite, and Tailwind CSS.
 - **Authentication and database:** Supabase Auth and Postgres with Row Level
   Security (RLS).
-- **Custom backend:** FastAPI service for authenticated session APIs, AI
+- **Custom backend (`backend/`):** FastAPI service for authenticated session APIs, AI
   orchestration, session authorization, and session persistence.
+- **Supabase (`supabase/`):** Shared database migrations and security tests,
+  kept at the repository root.
 - **Live conversation:** The browser captures the learner's speech and plays
   the AI's spoken replies. We will evaluate speech-to-speech and speech
   recognition + language model + speech synthesis approaches before selecting
@@ -64,8 +66,8 @@ through frontend environment variables.
 Requirements: Node.js and npm.
 
 ```bash
-npm install
-npm run dev
+npm --prefix frontend install
+npm --prefix frontend run dev
 ```
 
 Vite prints the local URL when the development server starts.
@@ -74,8 +76,8 @@ To explore the UI without a backend, leave Supabase unconfigured. The app enters
 mock mode when `VITE_SUPABASE_URL` or `VITE_SUPABASE_PUBLISHABLE_KEY` is missing or the
 URL is the placeholder value.
 
-The frontend Supabase variables, when needed, belong in `.env.local` at the
-repository root:
+The frontend Supabase variables, when needed, belong in
+`frontend/.env.local`:
 
 ```dotenv
 VITE_SUPABASE_URL=
@@ -109,16 +111,16 @@ Site URL to `http://localhost:5173` and add
 `http://localhost:5173/login` and `http://localhost:5173/reset-password` to the
 project's allowed redirect URLs. Add the equivalent URLs for the deployed
 frontend before production. Then set the project URL and publishable key in
-`.env.local` as shown above. Real auth and RLS behavior must be verified
+`frontend/.env.local` as shown above. Real auth and RLS behavior must be verified
 against the new project before considering Phase 1 complete.
 
 ## Available scripts
 
 ```bash
-npm run dev       # Start the Vite development server
-npm run build     # Type-check and create a production build
-npm run lint      # Run ESLint
-npm run preview   # Preview the production build locally
+npm --prefix frontend run dev       # Start the Vite development server
+npm --prefix frontend run build     # Type-check and create a production build
+npm --prefix frontend run lint      # Run ESLint
+npm --prefix frontend run preview   # Preview the production build locally
 ```
 
 ## Project phases
