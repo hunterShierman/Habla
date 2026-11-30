@@ -3,16 +3,16 @@ import './LandingPage.css'
 
 // ── Colour palette ────────────────────────────────────────────────
 const C = {
-  void:   '#10002b',
-  abyss:  '#240046',
-  deep:   '#3c096c',
-  core:   '#5a189a',
-  rich:   '#7b2cbf',
-  vivid:  '#9d4edd',
-  bright: '#c77dff',
-  glow:   '#e0aaff',
+  void:   'var(--atlas-ink)',
+  abyss:  'var(--atlas-ink-soft)',
+  deep:   'var(--atlas-petrol-dark)',
+  core:   'var(--atlas-petrol)',
+  rich:   'var(--atlas-petrol)',
+  vivid:  'var(--atlas-petrol-light)',
+  bright: 'var(--atlas-mist)',
+  glow:   'var(--atlas-glow)',
   // Light-mode surfaces
-  bg:     '#faf7ff',
+  bg:     'var(--atlas-paper)',
   bgCard: 'rgba(255,255,255,0.72)',
   bgCardSm: 'rgba(255,255,255,0.62)',
 }
@@ -100,7 +100,7 @@ const STEPS = [
 ]
 
 // Muted text colour for body copy
-const MUTED = 'rgba(58,15,100,.58)'
+const MUTED = 'color-mix(in srgb, var(--atlas-ink-soft) 58%, transparent)'
 
 // ── Page ──────────────────────────────────────────────────────────
 /**
@@ -115,14 +115,14 @@ export function LandingPage() {
 
       <div style={{ fontFamily:"'DM Sans',sans-serif", background:C.bg, color:C.void, minHeight:'100vh', overflowX:'hidden' }}>
 
-        {/* ── Background: soft lavender blobs + noise texture ── */}
+        {/* ── Background: soft blue-green glows + noise texture ── */}
         <div aria-hidden style={{ position:'fixed', inset:0, pointerEvents:'none', zIndex:0, overflow:'hidden' }}>
           <div style={{ position:'absolute', top:-240, left:-240, width:750, height:750, borderRadius:'50%',
-            background:`radial-gradient(circle,${C.glow}55 0%,transparent 68%)` }} />
+            background:`radial-gradient(circle,color-mix(in srgb,${C.glow} 33.33%,transparent) 0%,transparent 68%)` }} />
           <div style={{ position:'absolute', top:'38%', right:-320, width:820, height:820, borderRadius:'50%',
-            background:`radial-gradient(circle,${C.bright}30 0%,transparent 68%)` }} />
+            background:`radial-gradient(circle,color-mix(in srgb,${C.bright} 18.82%,transparent) 0%,transparent 68%)` }} />
           <div style={{ position:'absolute', bottom:-180, left:'28%', width:640, height:640, borderRadius:'50%',
-            background:`radial-gradient(circle,${C.glow}44 0%,transparent 68%)` }} />
+            background:`radial-gradient(circle,color-mix(in srgb,${C.glow} 26.67%,transparent) 0%,transparent 68%)` }} />
           {/* noise texture */}
           <div style={{
             position:'absolute', inset:0,
@@ -137,8 +137,8 @@ export function LandingPage() {
           padding:'0 clamp(20px,4vw,48px)', height:70,
           display:'flex', alignItems:'center', justifyContent:'space-between',
           backdropFilter:'blur(24px)', WebkitBackdropFilter:'blur(24px)',
-          background:'rgba(250,247,255,.82)',
-          borderBottom:`1px solid rgba(123,44,191,.08)`,
+          background:'color-mix(in srgb, var(--atlas-paper) 82%, transparent)',
+          borderBottom:`1px solid color-mix(in srgb, var(--atlas-petrol) 8%, transparent)`,
         }}>
           <div style={{ display:'flex', alignItems:'center', gap:10 }}>
             <div style={{ width:36, height:36, borderRadius:10, background:`linear-gradient(135deg,${C.rich},${C.vivid})`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:18 }}>💬</div>
@@ -166,12 +166,12 @@ export function LandingPage() {
               <div className="lp-fade-up" style={{
                 animationDelay:'.08s',
                 display:'inline-flex', alignItems:'center', gap:8,
-                background:`rgba(157,78,221,.1)`,
-                border:`1px solid rgba(157,78,221,.22)`,
+                background:`color-mix(in srgb, var(--atlas-petrol-light) 10%, transparent)`,
+                border:`1px solid color-mix(in srgb, var(--atlas-petrol-light) 22%, transparent)`,
                 borderRadius:50, padding:'6px 16px',
                 marginBottom:32, fontSize:13, fontWeight:500, color:C.rich,
               }}>
-                <span style={{ width:7, height:7, borderRadius:'50%', background:C.vivid, boxShadow:`0 0 8px ${C.vivid}55`, display:'inline-block', flexShrink:0 }} />
+                <span style={{ width:7, height:7, borderRadius:'50%', background:C.vivid, boxShadow:`0 0 8px color-mix(in srgb,${C.vivid} 33.33%,transparent)`, display:'inline-block', flexShrink:0 }} />
                 Powered by real-time AI voice
               </div>
 
@@ -225,7 +225,7 @@ export function LandingPage() {
 
             {/* Right mockup */}
             <div className="lp-mockup-wrap lp-float" style={{ flex:'0 0 420px', position:'relative', paddingBottom:40 }}>
-              <div className="lp-orb-glow" style={{ position:'absolute', inset:-50, borderRadius:'50%', background:`radial-gradient(circle,${C.bright}28 0%,transparent 70%)`, zIndex:-1 }} />
+              <div className="lp-orb-glow" style={{ position:'absolute', inset:-50, borderRadius:'50%', background:`radial-gradient(circle,color-mix(in srgb,${C.bright} 15.69%,transparent) 0%,transparent 70%)`, zIndex:-1 }} />
 
               {/* Main card */}
               <div className="lp-glass" style={{ padding:28, maxWidth:420, position:'relative', overflow:'hidden' }}>
@@ -235,7 +235,7 @@ export function LandingPage() {
                     <div style={{ fontSize:11, color:MUTED, textTransform:'uppercase', letterSpacing:'1.5px', marginBottom:5 }}>Active session</div>
                     <div style={{ fontSize:15, fontWeight:600, color:C.void }}>Ordering at a Restaurant</div>
                   </div>
-                  <div style={{ background:`rgba(157,78,221,.1)`, border:`1px solid rgba(157,78,221,.2)`, borderRadius:8, padding:'4px 10px', fontSize:12, color:C.rich, whiteSpace:'nowrap', marginLeft:12 }}>4:23</div>
+                  <div style={{ background:`color-mix(in srgb, var(--atlas-petrol-light) 10%, transparent)`, border:`1px solid color-mix(in srgb, var(--atlas-petrol-light) 20%, transparent)`, borderRadius:8, padding:'4px 10px', fontSize:12, color:C.rich, whiteSpace:'nowrap', marginLeft:12 }}>4:23</div>
                 </div>
 
                 {/* Chat */}
@@ -243,28 +243,28 @@ export function LandingPage() {
 
                   <div style={{ display:'flex', gap:10, alignItems:'flex-end' }}>
                     <div style={{ width:30, height:30, borderRadius:'50%', flexShrink:0, background:`linear-gradient(135deg,${C.rich},${C.vivid})`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:14 }}>🤖</div>
-                    <div style={{ background:`rgba(157,78,221,.09)`, border:`1px solid rgba(157,78,221,.12)`, borderRadius:'4px 16px 16px 16px', padding:'10px 14px', fontSize:14, color:C.void, lineHeight:1.5, maxWidth:'78%' }}>
+                    <div style={{ background:`color-mix(in srgb, var(--atlas-petrol-light) 9%, transparent)`, border:`1px solid color-mix(in srgb, var(--atlas-petrol-light) 12%, transparent)`, borderRadius:'4px 16px 16px 16px', padding:'10px 14px', fontSize:14, color:C.void, lineHeight:1.5, maxWidth:'78%' }}>
                       ¡Buenos días! ¿Qué le apetece tomar hoy?
                     </div>
                   </div>
 
                   <div style={{ display:'flex', gap:10, alignItems:'flex-end', justifyContent:'flex-end' }}>
-                    <div style={{ background:`rgba(123,44,191,.1)`, border:`1px solid rgba(123,44,191,.14)`, borderRadius:'16px 4px 16px 16px', padding:'10px 14px', fontSize:14, color:C.void, lineHeight:1.5, maxWidth:'78%' }}>
+                    <div style={{ background:`color-mix(in srgb, var(--atlas-petrol) 10%, transparent)`, border:`1px solid color-mix(in srgb, var(--atlas-petrol) 14%, transparent)`, borderRadius:'16px 4px 16px 16px', padding:'10px 14px', fontSize:14, color:C.void, lineHeight:1.5, maxWidth:'78%' }}>
                       Um… quiero un café, por favor.
                     </div>
-                    <div style={{ width:30, height:30, borderRadius:'50%', flexShrink:0, background:`rgba(224,170,255,.4)`, border:`1px solid rgba(123,44,191,.15)`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:13 }}>👤</div>
+                    <div style={{ width:30, height:30, borderRadius:'50%', flexShrink:0, background:`color-mix(in srgb, var(--atlas-glow) 40%, transparent)`, border:`1px solid color-mix(in srgb, var(--atlas-petrol) 15%, transparent)`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:13 }}>👤</div>
                   </div>
 
                   <div style={{ display:'flex', gap:10, alignItems:'flex-end' }}>
                     <div style={{ width:30, height:30, borderRadius:'50%', flexShrink:0, background:`linear-gradient(135deg,${C.rich},${C.vivid})`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:14 }}>🤖</div>
-                    <div style={{ background:`rgba(157,78,221,.09)`, border:`1px solid rgba(157,78,221,.12)`, borderRadius:'4px 16px 16px 16px', padding:'10px 14px', fontSize:14, color:C.void, lineHeight:1.5, maxWidth:'78%' }}>
+                    <div style={{ background:`color-mix(in srgb, var(--atlas-petrol-light) 9%, transparent)`, border:`1px solid color-mix(in srgb, var(--atlas-petrol-light) 12%, transparent)`, borderRadius:'4px 16px 16px 16px', padding:'10px 14px', fontSize:14, color:C.void, lineHeight:1.5, maxWidth:'78%' }}>
                       ¡Claro! ¿Solo o con leche?
                     </div>
                   </div>
                 </div>
 
                 {/* Waveform */}
-                <div style={{ background:`rgba(123,44,191,.06)`, borderRadius:12, padding:'10px 16px', display:'flex', alignItems:'center', gap:12 }}>
+                <div style={{ background:`color-mix(in srgb, var(--atlas-petrol) 6%, transparent)`, borderRadius:12, padding:'10px 16px', display:'flex', alignItems:'center', gap:12 }}>
                   <div className="lp-rec-dot" style={{ width:8, height:8, borderRadius:'50%', background:'#e63b5c', boxShadow:'0 0 8px rgba(230,59,92,.45)', flexShrink:0 }} />
                   <WaveformBars />
                   <div style={{ fontSize:12, color:MUTED, flexShrink:0 }}>0:12</div>
@@ -277,7 +277,7 @@ export function LandingPage() {
                 {([['Grammar',82],['Fluency',74],['Vocab',89]] as [string,number][]).map(([label, val]) => (
                   <div key={label} style={{ display:'flex', alignItems:'center', gap:7, marginBottom:6 }}>
                     <div style={{ fontSize:11, color:MUTED, width:46 }}>{label}</div>
-                    <div style={{ flex:1, height:4, background:'rgba(123,44,191,.1)', borderRadius:2, overflow:'hidden' }}>
+                    <div style={{ flex:1, height:4, background:'color-mix(in srgb, var(--atlas-petrol) 10%, transparent)', borderRadius:2, overflow:'hidden' }}>
                       <div style={{ height:'100%', width:`${val}%`, background:`linear-gradient(to right,${C.rich},${C.vivid})`, borderRadius:2 }} />
                     </div>
                     <div style={{ fontSize:11, color:C.rich, width:24, textAlign:'right' }}>{val}</div>
@@ -302,7 +302,7 @@ export function LandingPage() {
             <div className="lp-steps-grid" style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:28 }}>
               {STEPS.map((step) => (
                 <div key={step.n} className="lp-glass" style={{ padding:36 }}>
-                  <div style={{ fontFamily:"var(--habla-heading-font)", fontSize:76, fontWeight:700, color:`rgba(157,78,221,.12)`, lineHeight:1, marginBottom:4, userSelect:'none' }}>{step.n}</div>
+                  <div style={{ fontFamily:"var(--habla-heading-font)", fontSize:76, fontWeight:700, color:`color-mix(in srgb, var(--atlas-petrol-light) 12%, transparent)`, lineHeight:1, marginBottom:4, userSelect:'none' }}>{step.n}</div>
                   <h3 style={{ fontSize:20, fontWeight:600, color:C.void, margin:'0 0 12px' }}>{step.title}</h3>
                   <p style={{ fontSize:15, lineHeight:1.75, color:MUTED, margin:0 }}>{step.desc}</p>
                 </div>
@@ -347,10 +347,10 @@ export function LandingPage() {
               {TESTIMONIALS.map((t) => (
                 <div key={t.name} className="lp-glass lp-testi-card" style={{ padding:32, display:'flex', flexDirection:'column' }}>
                   <Stars />
-                  <p style={{ fontSize:15, lineHeight:1.85, color:'rgba(58,15,100,.72)', margin:'18px 0 24px', fontStyle:'italic', flex:1 }}>
+                  <p style={{ fontSize:15, lineHeight:1.85, color:'color-mix(in srgb, var(--atlas-ink-soft) 72%, transparent)', margin:'18px 0 24px', fontStyle:'italic', flex:1 }}>
                     "{t.quote}"
                   </p>
-                  <div style={{ borderTop:`1px solid rgba(123,44,191,.1)`, paddingTop:20, display:'flex', alignItems:'center', gap:14 }}>
+                  <div style={{ borderTop:`1px solid color-mix(in srgb, var(--atlas-petrol) 10%, transparent)`, paddingTop:20, display:'flex', alignItems:'center', gap:14 }}>
                     <div style={{ width:44, height:44, borderRadius:'50%', flexShrink:0, background:`linear-gradient(135deg,${t.accentColor},${C.vivid})`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:14, fontWeight:700, color:'#fff' }}>
                       {t.initials}
                     </div>
@@ -358,7 +358,7 @@ export function LandingPage() {
                       <div style={{ fontSize:14, fontWeight:600, color:C.void }}>{t.name}</div>
                       <div style={{ fontSize:11, color:MUTED, marginTop:2 }}>{t.location} · {t.months} with Habla</div>
                     </div>
-                    <div style={{ background:`rgba(157,78,221,.09)`, border:`1px solid rgba(157,78,221,.15)`, borderRadius:7, padding:'4px 10px', fontSize:10, color:C.rich, whiteSpace:'nowrap', flexShrink:0 }}>{t.level}</div>
+                    <div style={{ background:`color-mix(in srgb, var(--atlas-petrol-light) 9%, transparent)`, border:`1px solid color-mix(in srgb, var(--atlas-petrol-light) 15%, transparent)`, borderRadius:7, padding:'4px 10px', fontSize:10, color:C.rich, whiteSpace:'nowrap', flexShrink:0 }}>{t.level}</div>
                   </div>
                 </div>
               ))}
@@ -372,12 +372,12 @@ export function LandingPage() {
             maxWidth:820, margin:'0 auto', textAlign:'center',
             padding:'80px clamp(28px,5vw,64px)',
             borderRadius:28,
-            background:`linear-gradient(145deg,rgba(224,170,255,.22) 0%,rgba(199,125,255,.14) 100%)`,
-            border:`1px solid rgba(123,44,191,.12)`,
+            background:`linear-gradient(145deg,color-mix(in srgb, var(--atlas-glow) 22%, transparent) 0%,color-mix(in srgb, var(--atlas-mist) 14%, transparent) 100%)`,
+            border:`1px solid color-mix(in srgb, var(--atlas-petrol) 12%, transparent)`,
             position:'relative', overflow:'hidden',
-            boxShadow:`0 4px 60px rgba(123,44,191,.08)`,
+            boxShadow:`0 4px 60px color-mix(in srgb, var(--atlas-petrol) 8%, transparent)`,
           }}>
-            <div style={{ position:'absolute', top:-100, left:'50%', transform:'translateX(-50%)', width:480, height:300, background:`radial-gradient(ellipse,${C.bright}28 0%,transparent 70%)`, pointerEvents:'none' }} />
+            <div style={{ position:'absolute', top:-100, left:'50%', transform:'translateX(-50%)', width:480, height:300, background:`radial-gradient(ellipse,color-mix(in srgb,${C.bright} 15.69%,transparent) 0%,transparent 70%)`, pointerEvents:'none' }} />
             <div style={{ position:'relative' }}>
               <h2 style={{ fontFamily:"var(--habla-heading-font)", fontSize:'clamp(38px,5.5vw,68px)', fontWeight:700, color:C.void, margin:'0 0 20px', letterSpacing:'-2px' }}>
                 Your next conversation<br />starts <em className="lp-glow-text">now.</em>
@@ -394,7 +394,7 @@ export function LandingPage() {
         </section>
 
         {/* ════════ FOOTER ════════ */}
-        <footer style={{ position:'relative', zIndex:1, borderTop:`1px solid rgba(123,44,191,.08)` }}>
+        <footer style={{ position:'relative', zIndex:1, borderTop:`1px solid color-mix(in srgb, var(--atlas-petrol) 8%, transparent)` }}>
           <div className="lp-footer-inner" style={{ maxWidth:1100, margin:'0 auto', padding:'44px clamp(20px,4vw,48px)', display:'flex', justifyContent:'space-between', alignItems:'center', gap:24 }}>
             <div style={{ display:'flex', alignItems:'center', gap:10 }}>
               <div style={{ width:30, height:30, borderRadius:8, background:`linear-gradient(135deg,${C.rich},${C.vivid})`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:14 }}>💬</div>
@@ -405,7 +405,7 @@ export function LandingPage() {
                 <a key={l} href="#" className="lp-nav-link" style={{ fontSize:13 }}>{l}</a>
               ))}
             </div>
-            <div style={{ fontSize:12, color:'rgba(58,15,100,.3)' }}>© 2025 Habla. All rights reserved.</div>
+            <div style={{ fontSize:12, color:'color-mix(in srgb, var(--atlas-ink-soft) 30%, transparent)' }}>© 2025 Habla. All rights reserved.</div>
           </div>
         </footer>
 

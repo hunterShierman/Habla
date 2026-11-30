@@ -51,24 +51,20 @@ export function AppLayout() {
   const isPracticeActive =
     location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/scenarios')
   const isProfileActive = location.pathname.startsWith('/profile')
-  const isDashboard = location.pathname === '/dashboard'
 
   return (
-    <div className={cn('min-h-screen text-[#10002b]', isDashboard ? 'bg-[#f8f3ea]' : 'bg-[#fbf9f5]')}>
-      <header className={cn(
-        'sticky top-0 z-40 border-b border-transparent backdrop-blur-xl',
-        isDashboard ? 'bg-[#f8f3ea]/95' : 'bg-[#fbf9f5]/95',
-      )}>
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-40 border-b border-transparent bg-background/95 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-6">
           <Link to="/dashboard" className="flex items-center gap-2.5">
             <span
               aria-hidden
-              className="flex size-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#7b2cbf] to-[#9d4edd] text-white shadow-[0_2px_12px_rgba(123,44,191,0.28)]"
+              className="flex size-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-primary to-[var(--atlas-petrol-light)] text-white shadow-[0_2px_12px_color-mix(in_srgb,var(--atlas-petrol)_28%,transparent)]"
             >
               <MessageCircle className="size-4" />
             </span>
             <span
-              className="text-[24px] font-bold tracking-[-0.5px] text-[#10002b]"
+              className="text-[24px] font-bold tracking-[-0.5px] text-foreground"
               style={{ fontFamily: "var(--habla-heading-font)" }}
             >
               habla
@@ -80,10 +76,9 @@ export function AppLayout() {
               to="/dashboard"
               className={cn(
                 'text-sm font-medium transition-colors',
-                isDashboard && 'rounded-full bg-[#eee5f3] px-3 py-1.5 text-[#68408a]',
-                !isDashboard && (isPracticeActive
-                  ? 'rounded-full bg-[#eee6fb] px-3 py-1.5 text-[#783cda]'
-                  : 'text-[rgba(58,15,100,0.62)] hover:text-[#240046]'),
+                isPracticeActive
+                  ? 'rounded-full bg-accent px-3 py-1.5 text-primary'
+                  : 'text-[color-mix(in_srgb,var(--atlas-ink-soft)_62%,transparent)] hover:text-foreground',
               )}
             >
               Practice
@@ -93,8 +88,8 @@ export function AppLayout() {
               className={cn(
                 'text-sm font-medium transition-colors',
                 isProfileActive
-                  ? 'rounded-full bg-[#eee6fb] px-3 py-1.5 text-[#783cda]'
-                  : 'text-[rgba(58,15,100,0.62)] hover:text-[#240046]',
+                  ? 'rounded-full bg-accent px-3 py-1.5 text-primary'
+                  : 'text-[color-mix(in_srgb,var(--atlas-ink-soft)_62%,transparent)] hover:text-foreground',
               )}
             >
               Profile
@@ -106,21 +101,21 @@ export function AppLayout() {
                   <button
                     type="button"
                     aria-label="Open account menu"
-                    className="flex items-center gap-1.5 rounded-full border border-[rgba(123,44,191,0.16)] bg-white/75 p-1 pr-2 transition-colors hover:border-[rgba(123,44,191,0.32)] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7b2cbf]"
+                    className="flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--atlas-petrol)_16%,transparent)] bg-white/75 p-1 pr-2 transition-colors hover:border-[color-mix(in_srgb,var(--atlas-petrol)_32%,transparent)] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   />
                 }
               >
                 <Avatar size="sm">
-                  <AvatarFallback className="bg-[rgba(157,78,221,0.14)] text-[11px] font-semibold text-[#5a189a]">
+                  <AvatarFallback className="bg-accent text-[11px] font-semibold text-primary">
                     {initials}
                   </AvatarFallback>
                 </Avatar>
-                <ChevronDown className="size-3.5 text-[rgba(58,15,100,0.58)]" />
+                <ChevronDown className="size-3.5 text-[color-mix(in_srgb,var(--atlas-ink-soft)_58%,transparent)]" />
               </DropdownMenuTrigger>
 
-              <DropdownMenuContent align="end" sideOffset={8} className="w-56 border-[rgba(123,44,191,0.14)] bg-white/95 backdrop-blur-xl">
+              <DropdownMenuContent align="end" sideOffset={8} className="w-56 border-[color-mix(in_srgb,var(--atlas-petrol)_14%,transparent)] bg-white/95 backdrop-blur-xl">
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel className="truncate text-xs font-medium text-[rgba(58,15,100,0.62)]">
+                  <DropdownMenuLabel className="truncate text-xs font-medium text-[color-mix(in_srgb,var(--atlas-ink-soft)_62%,transparent)]">
                     {displayName}
                   </DropdownMenuLabel>
                   <DropdownMenuItem onClick={() => navigate('/profile')}>

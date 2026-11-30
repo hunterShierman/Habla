@@ -3,7 +3,7 @@
 
   .auth-page {
     min-height: 100vh;
-    background: #faf7ff;
+    background: var(--atlas-paper);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -19,7 +19,7 @@
     width: 520px;
     height: 520px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(157,78,221,.18) 0%, rgba(90,24,154,.08) 50%, transparent 70%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--atlas-petrol-light) 18%, transparent) 0%, color-mix(in srgb, var(--atlas-petrol) 8%, transparent) 50%, transparent 70%);
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -38,7 +38,7 @@
     width: 180px;
     height: 180px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(199,125,255,.13) 0%, transparent 70%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--atlas-mist) 13%, transparent) 0%, transparent 70%);
     top: 12%;
     right: 18%;
     pointer-events: none;
@@ -49,7 +49,7 @@
     width: 140px;
     height: 140px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(123,44,191,.1) 0%, transparent 70%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--atlas-petrol) 10%, transparent) 0%, transparent 70%);
     bottom: 15%;
     left: 14%;
     pointer-events: none;
@@ -79,7 +79,7 @@
     font-size: 36px;
     font-weight: 700;
     letter-spacing: -1.5px;
-    background: linear-gradient(135deg, #5a189a 0%, #7b2cbf 45%, #9d4edd 100%);
+    background: linear-gradient(135deg, var(--atlas-petrol) 0%, var(--atlas-petrol) 45%, var(--atlas-petrol-light) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -88,7 +88,7 @@
   .auth-logo-sub {
     margin-top: 6px;
     font-size: 14px;
-    color: rgba(58,15,100,.52);
+    color: color-mix(in srgb, var(--atlas-ink-soft) 52%, transparent);
     font-family: 'DM Sans', sans-serif;
   }
 
@@ -97,9 +97,9 @@
     background: rgba(255,255,255,0.78);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(123,44,191,.12);
+    border: 1px solid color-mix(in srgb, var(--atlas-petrol) 12%, transparent);
     border-radius: 22px;
-    box-shadow: 0 4px 32px rgba(90,24,154,.08), 0 1px 0 rgba(255,255,255,.9) inset;
+    box-shadow: 0 4px 32px color-mix(in srgb, var(--atlas-petrol) 8%, transparent), 0 1px 0 rgba(255,255,255,.9) inset;
     padding: 36px 32px 32px;
   }
 
@@ -107,13 +107,13 @@
     font-family: 'DM Sans', sans-serif;
     font-size: 22px;
     font-weight: 700;
-    color: #240046;
+    color: var(--atlas-ink-soft);
     letter-spacing: -.4px;
     margin: 0 0 6px;
   }
   .auth-card-desc {
     font-size: 14px;
-    color: rgba(58,15,100,.5);
+    color: color-mix(in srgb, var(--atlas-ink-soft) 50%, transparent);
     margin: 0 0 28px;
     font-family: 'DM Sans', sans-serif;
   }
@@ -126,7 +126,7 @@
     display: block;
     font-size: 13px;
     font-weight: 600;
-    color: #3c096c;
+    color: var(--atlas-petrol-dark);
     margin-bottom: 7px;
     font-family: 'DM Sans', sans-serif;
   }
@@ -134,19 +134,19 @@
     width: 100%;
     padding: 11px 14px;
     background: rgba(255,255,255,0.85);
-    border: 1.5px solid rgba(123,44,191,.18);
+    border: 1.5px solid color-mix(in srgb, var(--atlas-petrol) 18%, transparent);
     border-radius: 12px;
     font-size: 15px;
     font-family: 'DM Sans', sans-serif;
-    color: #10002b;
+    color: var(--atlas-ink);
     outline: none;
     transition: border-color .18s, box-shadow .18s;
     box-sizing: border-box;
   }
-  .auth-input::placeholder { color: rgba(58,15,100,.32); }
+  .auth-input::placeholder { color: color-mix(in srgb, var(--atlas-ink-soft) 32%, transparent); }
   .auth-input:focus {
-    border-color: #9d4edd;
-    box-shadow: 0 0 0 3px rgba(157,78,221,.14);
+    border-color: var(--atlas-petrol-light);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--atlas-petrol-light) 14%, transparent);
   }
   .auth-field-error {
     font-size: 12px;
@@ -178,12 +178,12 @@
   }
 
   .auth-inline-link {
-    color: #7b2cbf;
+    color: var(--atlas-petrol);
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .auth-inline-link:hover { color: #5a189a; }
+  .auth-inline-link:hover { color: var(--atlas-petrol); }
   .auth-forgot {
     margin: -6px 0 16px;
     text-align: right;
@@ -194,7 +194,7 @@
   .auth-btn {
     width: 100%;
     padding: 13px 28px;
-    background: linear-gradient(135deg, #7b2cbf, #9d4edd);
+    background: linear-gradient(135deg, var(--atlas-petrol), var(--atlas-petrol-light));
     color: #fff;
     border: none;
     border-radius: 50px;
@@ -203,12 +203,12 @@
     font-size: 16px;
     cursor: pointer;
     transition: transform .18s, box-shadow .18s, opacity .18s;
-    box-shadow: 0 4px 24px rgba(157,78,221,.32);
+    box-shadow: 0 4px 24px color-mix(in srgb, var(--atlas-petrol-light) 32%, transparent);
     margin-top: 4px;
   }
   .auth-btn:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 8px 36px rgba(157,78,221,.46);
+    box-shadow: 0 8px 36px color-mix(in srgb, var(--atlas-petrol-light) 46%, transparent);
   }
   .auth-btn:active:not(:disabled) {
     transform: translateY(0);
@@ -223,7 +223,7 @@
     text-align: center;
     margin-top: 20px;
     font-size: 13.5px;
-    color: rgba(58,15,100,.5);
+    color: color-mix(in srgb, var(--atlas-ink-soft) 50%, transparent);
     font-family: 'DM Sans', sans-serif;
   }
   .auth-toggle-btn {
@@ -233,17 +233,17 @@
     font-family: 'DM Sans', sans-serif;
     font-size: 13.5px;
     font-weight: 600;
-    color: #7b2cbf;
+    color: var(--atlas-petrol);
     cursor: pointer;
     text-decoration: underline;
     text-underline-offset: 3px;
     transition: color .15s;
   }
-  .auth-toggle-btn:hover { color: #5a189a; }
+  .auth-toggle-btn:hover { color: var(--atlas-petrol); }
 
   /* Divider between title and form */
   .auth-divider {
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(123,44,191,.12), transparent);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--atlas-petrol) 12%, transparent), transparent);
     margin-bottom: 24px;
   }

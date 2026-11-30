@@ -3,7 +3,7 @@ import { useState } from 'react'
 const previews = [
   { title: 'Un Café, por Favor', description: 'Order your morning coffee, choose a pastry, and ask for the bill.', level: 'Beginner', duration: '5 min', setting: 'At the café', category: 'Food & drink', color: 'peach' },
   { title: 'A Morning at the Market', description: 'Meet a local vendor, ask about fresh produce, and find out the price.', level: 'Beginner', duration: '6 min', setting: 'At the market', category: 'Out & about', color: 'mint' },
-  { title: 'Your Room Is Ready', description: 'Check in, confirm your reservation, and ask for a local recommendation.', level: 'Intermediate', duration: '8 min', setting: 'At the hotel', category: 'Travel', color: 'lavender' },
+  { title: 'Your Room Is Ready', description: 'Check in, confirm your reservation, and ask for a local recommendation.', level: 'Intermediate', duration: '8 min', setting: 'At the hotel', category: 'Travel', color: 'mist' },
   { title: 'Which Way to Madrid?', description: 'Find your platform, check departure times, and get the right ticket.', level: 'Beginner', duration: '5 min', setting: 'At the station', category: 'Travel', color: 'blue' },
 ]
 

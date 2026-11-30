@@ -48,21 +48,33 @@
 }
 
 :root {
+    --atlas-paper: #f8f3e8;
+    --atlas-ink: #192e31;
+    --atlas-petrol: #245965;
+    --atlas-wash: #e3eeeb;
+    --atlas-ochre: #b8853e;
+    --atlas-paper-raised: #fffaf3;
+    --atlas-paper-edge: #e5d7c6;
+    --atlas-ink-soft: #203c40;
+    --atlas-petrol-dark: #214b54;
+    --atlas-petrol-light: #3b727b;
+    --atlas-mist: #81a9aa;
+    --atlas-glow: #b8cdca;
     --habla-heading-font: 'Archivo Narrow', 'Arial Narrow', sans-serif;
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --background: var(--atlas-paper);
+    --foreground: var(--atlas-ink);
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
+    --primary: var(--atlas-petrol);
     --primary-foreground: oklch(0.985 0 0);
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
     --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    --accent: var(--atlas-wash);
+    --accent-foreground: var(--atlas-ink);
     --destructive: oklch(0.577 0.245 27.325);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
