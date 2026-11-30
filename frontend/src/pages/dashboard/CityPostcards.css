@@ -1,4 +1,4 @@
-﻿.city-postcards {
+.city-postcards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
@@ -103,7 +103,7 @@
 .city-postcard-caption h3 {
   margin: 0;
   color: #342013;
-  font: 700 23px/1.1 'Cormorant Garamond', Georgia, serif;
+  font: 600 24px/1.1 var(--habla-heading-font);
 }
 
 .city-postcard-caption p {
@@ -115,6 +115,7 @@
 
 .city-postcard-caption .city-postcard-country {
   margin-top: 3px;
+  font-size: 13px;
   font-weight: 600;
 }
 

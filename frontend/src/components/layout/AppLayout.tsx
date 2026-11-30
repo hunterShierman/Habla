@@ -51,10 +51,14 @@ export function AppLayout() {
   const isPracticeActive =
     location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/scenarios')
   const isProfileActive = location.pathname.startsWith('/profile')
+  const isDashboard = location.pathname === '/dashboard'
 
   return (
-    <div className="min-h-screen bg-[#fbf9f5] text-[#10002b]">
-      <header className="sticky top-0 z-40 border-b border-transparent bg-[rgba(251,249,245,0.95)] backdrop-blur-xl">
+    <div className={cn('min-h-screen text-[#10002b]', isDashboard ? 'bg-[#f8f3ea]' : 'bg-[#fbf9f5]')}>
+      <header className={cn(
+        'sticky top-0 z-40 border-b border-transparent backdrop-blur-xl',
+        isDashboard ? 'bg-[#f8f3ea]/95' : 'bg-[#fbf9f5]/95',
+      )}>
         <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-6">
           <Link to="/dashboard" className="flex items-center gap-2.5">
             <span
@@ -65,7 +69,7 @@ export function AppLayout() {
             </span>
             <span
               className="text-[24px] font-bold tracking-[-0.5px] text-[#10002b]"
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+              style={{ fontFamily: "var(--habla-heading-font)" }}
             >
               habla
             </span>
@@ -76,9 +80,10 @@ export function AppLayout() {
               to="/dashboard"
               className={cn(
                 'text-sm font-medium transition-colors',
-                isPracticeActive
+                isDashboard && 'rounded-full bg-[#eee5f3] px-3 py-1.5 text-[#68408a]',
+                !isDashboard && (isPracticeActive
                   ? 'rounded-full bg-[#eee6fb] px-3 py-1.5 text-[#783cda]'
-                  : 'text-[rgba(58,15,100,0.62)] hover:text-[#240046]',
+                  : 'text-[rgba(58,15,100,0.62)] hover:text-[#240046]'),
               )}
             >
               Practice

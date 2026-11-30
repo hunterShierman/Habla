@@ -1,7 +1,7 @@
 import { useAuthStore } from '@/store/authStore'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Session } from '@/types'
-import { DailyQuest, LevelProgress, PracticeActivity } from './PracticeProgress'
+import { LevelProgress, PracticeActivity, TodaysStop } from './PracticeProgress'
 import { ScenarioPreviews } from './ScenarioPreviews'
 import { CityPostcards } from './CityPostcards'
 import './DashboardPage.css'
@@ -47,7 +47,7 @@ export function DashboardPage() {
           </div>
         </section>
         <div className="dash-overview-grid">
-          <DailyQuest />
+          <TodaysStop />
           <LevelProgress profile={{ ...profile, cefr_level: 'B2', level: 11, total_xp: 2120 }} />
         </div>
         <CityPostcards />

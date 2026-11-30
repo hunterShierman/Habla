@@ -63,26 +63,26 @@ export function PracticeActivity({ sessions, loading, failed }: { sessions: Sess
   )
 }
 
-// Temporary static preview while the daily quest design is being refined.
-export function DailyQuest() {
+// Temporary static preview until daily stops are available.
+export function TodaysStop() {
   return (
-    <section className="dash-daily-quest" aria-labelledby="daily-quest-heading">
+    <section className="dash-daily-quest" aria-labelledby="todays-stop-heading">
       <div className="dash-panel-heading">
-        <h2 id="daily-quest-heading">Daily Quest</h2>
+        <h2 id="todays-stop-heading">Today’s Stop</h2>
         <span className="dash-daily-reward">100 XP reward</span>
       </div>
       <div className="dash-daily-content">
         <img src="/images/scenario-1.png" alt="A barista serving coffee in a sunny Spanish cafe" width="1024" height="512" />
         <div className="dash-daily-details">
-          <span className="dash-daily-status">Your conversation for today</span>
-          <h3>Un Café, por Favor</h3>
+          <h3 lang="es">Un café, por favor</h3>
+          <span className="dash-daily-location">Mexico City, Mexico</span>
           <p>Step into a neighborhood café. Order breakfast, ask about the menu, and chat with your barista.</p>
           <div className="dash-daily-objective">
             <strong>Your objective</strong>
             <span>Order your breakfast and ask two follow-up questions in Spanish.</span>
           </div>
           <p className="dash-daily-meta">B2 &middot; About 5 minutes</p>
-          <button type="button" className="dash-btn" disabled title="Available when daily quests launch">Start Daily Quest</button>
+          <button type="button" className="dash-btn" disabled title="Available when daily stops launch">Start conversation</button>
         </div>
       </div>
     </section>

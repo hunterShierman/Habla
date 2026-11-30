@@ -142,7 +142,7 @@ export function LandingPage() {
         }}>
           <div style={{ display:'flex', alignItems:'center', gap:10 }}>
             <div style={{ width:36, height:36, borderRadius:10, background:`linear-gradient(135deg,${C.rich},${C.vivid})`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:18 }}>💬</div>
-            <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:24, fontWeight:700, letterSpacing:'-0.5px', color:C.void }}>habla</span>
+            <span style={{ fontFamily:"var(--habla-heading-font)", fontSize:24, fontWeight:700, letterSpacing:'-0.5px', color:C.void }}>habla</span>
           </div>
 
           <div className="lp-nav-links" style={{ display:'flex', gap:32, alignItems:'center' }}>
@@ -177,7 +177,7 @@ export function LandingPage() {
 
               <h1 className="lp-fade-up" style={{
                 animationDelay:'.18s',
-                fontFamily:"'Cormorant Garamond',serif",
+                fontFamily:"var(--habla-heading-font)",
                 fontSize:'clamp(54px,7.5vw,92px)',
                 fontWeight:700, lineHeight:1.04,
                 margin:'0 0 4px', letterSpacing:'-2.5px', color:C.void,
@@ -186,7 +186,7 @@ export function LandingPage() {
               </h1>
               <h1 className="lp-fade-up lp-glow-text" style={{
                 animationDelay:'.28s',
-                fontFamily:"'Cormorant Garamond',serif",
+                fontFamily:"var(--habla-heading-font)",
                 fontSize:'clamp(54px,7.5vw,92px)',
                 fontWeight:700, lineHeight:1.04,
                 margin:'0 0 36px', letterSpacing:'-2.5px', fontStyle:'italic',
@@ -216,7 +216,7 @@ export function LandingPage() {
               }}>
                 {([['2,400+','active learners'],['50+','real scenarios'],['98%','satisfaction']] as [string,string][]).map(([n, l]) => (
                   <div key={l}>
-                    <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:34, fontWeight:700, color:C.rich, lineHeight:1 }}>{n}</div>
+                    <div style={{ fontFamily:"var(--habla-heading-font)", fontSize:34, fontWeight:700, color:C.rich, lineHeight:1 }}>{n}</div>
                     <div style={{ fontSize:12, color:MUTED, marginTop:5, textTransform:'uppercase', letterSpacing:'1px' }}>{l}</div>
                   </div>
                 ))}
@@ -294,7 +294,7 @@ export function LandingPage() {
           <div style={{ maxWidth:1100, margin:'0 auto' }}>
             <div style={{ textAlign:'center', marginBottom:64 }}>
               <div style={{ fontSize:11, fontWeight:600, textTransform:'uppercase', letterSpacing:'3.5px', color:C.vivid, marginBottom:16 }}>How Habla works</div>
-              <h2 style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'clamp(36px,5vw,62px)', fontWeight:700, color:C.void, margin:0, letterSpacing:'-1.5px' }}>
+              <h2 style={{ fontFamily:"var(--habla-heading-font)", fontSize:'clamp(36px,5vw,62px)', fontWeight:700, color:C.void, margin:0, letterSpacing:'-1.5px' }}>
                 Three steps to <em className="lp-glow-text">fluency</em>
               </h2>
             </div>
@@ -302,7 +302,7 @@ export function LandingPage() {
             <div className="lp-steps-grid" style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:28 }}>
               {STEPS.map((step) => (
                 <div key={step.n} className="lp-glass" style={{ padding:36 }}>
-                  <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:76, fontWeight:700, color:`rgba(157,78,221,.12)`, lineHeight:1, marginBottom:4, userSelect:'none' }}>{step.n}</div>
+                  <div style={{ fontFamily:"var(--habla-heading-font)", fontSize:76, fontWeight:700, color:`rgba(157,78,221,.12)`, lineHeight:1, marginBottom:4, userSelect:'none' }}>{step.n}</div>
                   <h3 style={{ fontSize:20, fontWeight:600, color:C.void, margin:'0 0 12px' }}>{step.title}</h3>
                   <p style={{ fontSize:15, lineHeight:1.75, color:MUTED, margin:0 }}>{step.desc}</p>
                 </div>
@@ -316,7 +316,7 @@ export function LandingPage() {
           <div style={{ maxWidth:1100, margin:'0 auto' }}>
             <div style={{ textAlign:'center', marginBottom:64 }}>
               <div style={{ fontSize:11, fontWeight:600, textTransform:'uppercase', letterSpacing:'3.5px', color:C.vivid, marginBottom:16 }}>Everything you need</div>
-              <h2 style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'clamp(36px,5vw,62px)', fontWeight:700, color:C.void, margin:0, letterSpacing:'-1.5px' }}>
+              <h2 style={{ fontFamily:"var(--habla-heading-font)", fontSize:'clamp(36px,5vw,62px)', fontWeight:700, color:C.void, margin:0, letterSpacing:'-1.5px' }}>
                 Built for <em className="lp-glow-text">speakers</em>,<br />not just learners
               </h2>
             </div>
@@ -338,7 +338,7 @@ export function LandingPage() {
           <div style={{ maxWidth:1100, margin:'0 auto' }}>
             <div style={{ textAlign:'center', marginBottom:64 }}>
               <div style={{ fontSize:11, fontWeight:600, textTransform:'uppercase', letterSpacing:'3.5px', color:C.vivid, marginBottom:16 }}>What learners say</div>
-              <h2 style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'clamp(36px,5vw,62px)', fontWeight:700, color:C.void, margin:0, letterSpacing:'-1.5px' }}>
+              <h2 style={{ fontFamily:"var(--habla-heading-font)", fontSize:'clamp(36px,5vw,62px)', fontWeight:700, color:C.void, margin:0, letterSpacing:'-1.5px' }}>
                 Real people.<br /><em className="lp-glow-text">Real progress.</em>
               </h2>
             </div>
@@ -379,7 +379,7 @@ export function LandingPage() {
           }}>
             <div style={{ position:'absolute', top:-100, left:'50%', transform:'translateX(-50%)', width:480, height:300, background:`radial-gradient(ellipse,${C.bright}28 0%,transparent 70%)`, pointerEvents:'none' }} />
             <div style={{ position:'relative' }}>
-              <h2 style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'clamp(38px,5.5vw,68px)', fontWeight:700, color:C.void, margin:'0 0 20px', letterSpacing:'-2px' }}>
+              <h2 style={{ fontFamily:"var(--habla-heading-font)", fontSize:'clamp(38px,5.5vw,68px)', fontWeight:700, color:C.void, margin:'0 0 20px', letterSpacing:'-2px' }}>
                 Your next conversation<br />starts <em className="lp-glow-text">now.</em>
               </h2>
               <p style={{ fontSize:17, lineHeight:1.75, color:MUTED, margin:'0 0 44px' }}>
@@ -398,7 +398,7 @@ export function LandingPage() {
           <div className="lp-footer-inner" style={{ maxWidth:1100, margin:'0 auto', padding:'44px clamp(20px,4vw,48px)', display:'flex', justifyContent:'space-between', alignItems:'center', gap:24 }}>
             <div style={{ display:'flex', alignItems:'center', gap:10 }}>
               <div style={{ width:30, height:30, borderRadius:8, background:`linear-gradient(135deg,${C.rich},${C.vivid})`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:14 }}>💬</div>
-              <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:20, fontWeight:700, color:C.void }}>habla</span>
+              <span style={{ fontFamily:"var(--habla-heading-font)", fontSize:20, fontWeight:700, color:C.void }}>habla</span>
             </div>
             <div style={{ display:'flex', gap:28, flexWrap:'wrap' }}>
               {['Privacy','Terms','Contact','Blog'].map(l => (
