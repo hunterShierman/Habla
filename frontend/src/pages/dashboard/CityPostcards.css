@@ -1,64 +1,113 @@
-.city-postcards {
+﻿.city-postcards {
+  --rack-gap: clamp(12px, 2vw, 28px);
+  --rack-upright: clamp(8px, 1.5vw, 18px);
+  --postcard-inset: clamp(10px, 1.8vw, 24px);
+  --rack-base: #98714f;
+  --rack-edge: #f1d7b8;
+  --rack-rail: #b58a63;
+  --rack-panel: #e0c4a5;
+  --rack-columns: 3;
+
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(14px, 3vw, 36px);
-  row-gap: 24px;
-  margin: 16px 0 0;
-  padding: clamp(14px, 3vw, 32px);
-  border: 1px solid #ddd0eb;
-  border-radius: 16px;
-  background: #f3edf9;
+  grid-template-columns: repeat(var(--rack-columns), minmax(0, 1fr));
+  gap: clamp(20px, 2.4vw, 32px) var(--rack-gap);
+  isolation: isolate;
+  margin: 18px 0 0;
+  padding: clamp(16px, 2.4vw, 32px) 0 24px;
+  border: solid #c6a17c;
+  border-width: 4px var(--rack-upright) 14px;
+  border-bottom-color: var(--rack-base);
+  border-radius: 8px 8px 6px 6px;
+  background: linear-gradient(180deg, #cdb090, var(--rack-panel) 52%, #d5b798);
+  box-shadow:
+    inset 3px 0 5px #61401f24,
+    inset -3px 0 5px #61401f24,
+    0 3px 0 #765337,
+    0 12px 14px -10px #49301d80;
   list-style: none;
 }
 
-.city-postcard-slot {
+.city-postcard-artwork {
   position: relative;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: end center;
-  aspect-ratio: 3 / 2;
-  max-height: 260px;
-  padding: 12px 14px;
-  border-radius: 8px 8px 3px 3px;
-  background: #e9dff2;
-  box-shadow: inset 0 2px 5px #48235d14;
+  aspect-ratio: 4 / 3;
+  padding: 4px var(--postcard-inset) 0;
 }
 
-.city-postcard-slot::after {
-  position: absolute;
-  inset: auto 0 0;
-  height: 12px;
-  border-top: 2px solid #fdfaff;
-  border-radius: 2px;
-  background: #d6c5e5;
-  box-shadow: 0 3px 4px #48235d22;
-  content: '';
-}
-
-.city-postcard-slot img {
+.city-postcard-artwork img {
   display: block;
   width: auto;
   max-width: 100%;
   height: auto;
   max-height: 100%;
   min-height: 0;
-  object-fit: contain;
-  box-shadow: 0 4px 10px #33104833;
+  box-shadow: 2px 4px 9px #49301d40;
+  transform: translateY(var(--postcard-lift, 0)) rotate(var(--postcard-angle, 0deg));
+  transform-origin: bottom center;
+}
+
+.city-postcard:nth-child(2) {
+  --postcard-angle: -2deg;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .city-postcard-artwork img {
+    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+  }
+
+  .city-postcard:hover img {
+    --postcard-lift: -9px;
+    box-shadow: 3px 10px 16px #49301d45;
+  }
+}
+
+.city-postcard-artwork::after {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  bottom: -9px;
+  left: 0;
+  width: calc(100% * var(--rack-columns) + var(--rack-gap) * (var(--rack-columns) - 1));
+  height: 14px;
+  border-top: 3px solid var(--rack-edge);
+  border-bottom: 2px solid var(--rack-base);
+  background: linear-gradient(180deg, #d5af88, var(--rack-rail));
+  box-shadow: 0 -2px 3px #49301d38, 0 5px 6px -3px #49301d55;
+  pointer-events: none;
+  content: '';
+}
+
+@media (width > 800px) {
+  .city-postcard:nth-child(3n + 1) .city-postcard-artwork::after {
+    display: block;
+  }
+}
+
+@media (560px < width <= 800px) {
+  .city-postcards {
+    --rack-columns: 2;
+  }
+
+  .city-postcard:nth-child(odd) .city-postcard-artwork::after {
+    display: block;
+  }
 }
 
 .city-postcard-caption {
-  padding: 14px 4px 0;
+  padding: 18px var(--postcard-inset) 0;
 }
 
 .city-postcard-caption h3 {
   margin: 0;
-  color: #240046;
-  font: 700 26px/1.1 'Cormorant Garamond', Georgia, serif;
+  color: #382416;
+  font: 700 23px/1.1 'Cormorant Garamond', Georgia, serif;
 }
 
 .city-postcard-caption p {
   margin: 6px 0 0;
-  color: #604777;
+  color: #583d2b;
   font-size: 14px;
   line-height: 1.45;
 }
@@ -70,6 +119,10 @@
 
 @media (max-width: 560px) {
   .city-postcards {
-    grid-template-columns: minmax(0, 1fr);
+    --rack-columns: 1;
+  }
+
+  .city-postcard-artwork::after {
+    display: block;
   }
 }

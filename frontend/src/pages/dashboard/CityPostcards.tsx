@@ -14,7 +14,7 @@ export function CityPostcards() {
       <ul className="city-postcards">
         {cities.map(({ city, country, image, description }) => (
           <li className="city-postcard" key={city}>
-            <div className="city-postcard-slot">
+            <div className="city-postcard-artwork">
               <img
                 src={`/images/${encodeURIComponent(image)}`}
                 alt=""
