@@ -1,10 +1,10 @@
 import './CityPostcards.css'
 
 const cities = [
-  { city: 'Mexico City', country: 'Mexico', image: 'mexico city postcard.png', description: 'Order breakfast and find your way around Centro Histórico.' },
-  { city: 'Buenos Aires', country: 'Argentina', image: 'buenos aires postcard.jpg', description: 'Order a coffee and ask what’s good at the bakery.' },
-  { city: 'Medellín', country: 'Colombia', image: 'medellin postcard.jpg', description: 'Ask for directions and practice getting around by Metro.' },
-  { city: 'Barcelona', country: 'Spain', image: 'barcelona post card.png', description: 'Browse a market and ask a vendor what’s in season.' },
+  { city: 'Mexico City', country: 'Mexico', image: 'mexico city postcard.png' },
+  { city: 'Buenos Aires', country: 'Argentina', image: 'buenos aires postcard.jpg' },
+  { city: 'Medellín', country: 'Colombia', image: 'medellin postcard.jpg' },
+  { city: 'Barcelona', country: 'Spain', image: 'barcelona post card.png' },
 ]
 
 export function CityPostcards() {
@@ -12,7 +12,7 @@ export function CityPostcards() {
     <section aria-labelledby="city-postcards-heading">
       <h2 id="city-postcards-heading" className="dash-section-title">Explore cities</h2>
       <ul className="city-postcards">
-        {cities.map(({ city, country, image, description }) => (
+        {cities.map(({ city, country, image }) => (
           <li className="city-postcard" key={city}>
             <div className="city-postcard-artwork">
               <img
@@ -24,7 +24,6 @@ export function CityPostcards() {
             <div className="city-postcard-caption">
               <h3>{city}</h3>
               <p className="city-postcard-country">{country}</p>
-              <p>{description}</p>
             </div>
           </li>
         ))}

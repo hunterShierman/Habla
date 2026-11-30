@@ -1,113 +1,114 @@
 ﻿.city-postcards {
-  --rack-gap: clamp(12px, 2vw, 28px);
-  --rack-upright: clamp(8px, 1.5vw, 18px);
-  --postcard-inset: clamp(10px, 1.8vw, 24px);
-  --rack-base: #98714f;
-  --rack-edge: #f1d7b8;
-  --rack-rail: #b58a63;
-  --rack-panel: #e0c4a5;
-  --rack-columns: 3;
-
   display: grid;
-  grid-template-columns: repeat(var(--rack-columns), minmax(0, 1fr));
-  gap: clamp(20px, 2.4vw, 32px) var(--rack-gap);
-  isolation: isolate;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(24px, 4vw, 52px) clamp(20px, 4vw, 56px);
   margin: 18px 0 0;
-  padding: clamp(16px, 2.4vw, 32px) 0 24px;
-  border: solid #c6a17c;
-  border-width: 4px var(--rack-upright) 14px;
-  border-bottom-color: var(--rack-base);
-  border-radius: 8px 8px 6px 6px;
-  background: linear-gradient(180deg, #cdb090, var(--rack-panel) 52%, #d5b798);
-  box-shadow:
-    inset 3px 0 5px #61401f24,
-    inset -3px 0 5px #61401f24,
-    0 3px 0 #765337,
-    0 12px 14px -10px #49301d80;
+  padding: clamp(20px, 3.5vw, 48px);
+  border: 7px solid #a9774e;
+  border-color: #bf946d #986740 #805533 #ae7e54;
+  border-radius: 5px;
+  background-color: #c49a6f;
+  background-image:
+    radial-gradient(ellipse at 25% 35%, #59341f38 0 1px, transparent 1.6px),
+    radial-gradient(ellipse at 70% 75%, #f8dbab80 0 1px, transparent 1.7px),
+    radial-gradient(ellipse at 65% 30%, #81523342 0 1.3px, transparent 2px),
+    linear-gradient(135deg, #e6c498, #bf9166);
+  background-size: 7px 9px, 9px 7px, 13px 11px, auto;
+  box-shadow: inset 0 2px 6px #55341d60, 0 5px 12px #55341d26;
   list-style: none;
 }
 
+.city-postcard {
+  --postcard-angle: -1deg;
+  --tack-color: #8654a4;
+
+  min-width: 0;
+}
+
+.city-postcard:nth-child(2) {
+  --postcard-angle: -3deg;
+  --tack-color: #a0443b;
+
+  margin-top: 14px;
+}
+
+.city-postcard:nth-child(3) {
+  --postcard-angle: 3deg;
+  --tack-color: #446f68;
+
+  margin-top: 6px;
+}
+
+.city-postcard:nth-child(4) {
+  --postcard-angle: 2deg;
+  --tack-color: #a26c27;
+}
+
 .city-postcard-artwork {
+  --tack-top: 12px;
+
   position: relative;
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  place-items: end center;
-  aspect-ratio: 4 / 3;
-  padding: 4px var(--postcard-inset) 0;
+  perspective: 800px;
 }
 
 .city-postcard-artwork img {
   display: block;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   height: auto;
-  max-height: 100%;
-  min-height: 0;
-  box-shadow: 2px 4px 9px #49301d40;
-  transform: translateY(var(--postcard-lift, 0)) rotate(var(--postcard-angle, 0deg));
-  transform-origin: bottom center;
-}
-
-.city-postcard:nth-child(2) {
-  --postcard-angle: -2deg;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .city-postcard-artwork img {
-    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
-  }
-
-  .city-postcard:hover img {
-    --postcard-lift: -9px;
-    box-shadow: 3px 10px 16px #49301d45;
-  }
+  box-shadow: 0 2px 3px #41281766, 3px 7px 11px #41281754;
+  transform: rotate(var(--postcard-angle));
+  transform-origin: center var(--tack-top);
 }
 
 .city-postcard-artwork::after {
-  display: none;
   position: absolute;
-  z-index: 1;
-  bottom: -9px;
-  left: 0;
-  width: calc(100% * var(--rack-columns) + var(--rack-gap) * (var(--rack-columns) - 1));
-  height: 14px;
-  border-top: 3px solid var(--rack-edge);
-  border-bottom: 2px solid var(--rack-base);
-  background: linear-gradient(180deg, #d5af88, var(--rack-rail));
-  box-shadow: 0 -2px 3px #49301d38, 0 5px 6px -3px #49301d55;
+  top: var(--tack-top);
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #39231745;
+  border-radius: 50%;
+  background: radial-gradient(circle at 33% 26%, #fff9, transparent 52%), var(--tack-color);
+  box-shadow: 1px 2px 2px #392317aa, inset -1px -2px 2px #39231760;
+  transform: translate(-50%, -50%);
   pointer-events: none;
   content: '';
 }
 
-@media (width > 800px) {
-  .city-postcard:nth-child(3n + 1) .city-postcard-artwork::after {
-    display: block;
+@media (hover: hover) {
+  .city-postcard-artwork {
+    cursor: pointer;
+  }
+
+  .city-postcard-artwork:hover img {
+    box-shadow: 0 2px 3px #41281766, 5px 14px 18px #41281766;
   }
 }
 
-@media (560px < width <= 800px) {
-  .city-postcards {
-    --rack-columns: 2;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .city-postcard-artwork img {
+    transition: transform 240ms cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 240ms ease-out;
   }
 
-  .city-postcard:nth-child(odd) .city-postcard-artwork::after {
-    display: block;
+  .city-postcard-artwork:hover img {
+    transform: rotate(var(--postcard-angle)) rotateX(14deg) scale(1.025);
   }
 }
 
 .city-postcard-caption {
-  padding: 18px var(--postcard-inset) 0;
+  padding: 16px 2px 0;
 }
 
 .city-postcard-caption h3 {
   margin: 0;
-  color: #382416;
+  color: #342013;
   font: 700 23px/1.1 'Cormorant Garamond', Georgia, serif;
 }
 
 .city-postcard-caption p {
   margin: 6px 0 0;
-  color: #583d2b;
+  color: #40291b;
   font-size: 14px;
   line-height: 1.45;
 }
@@ -117,12 +118,24 @@
   font-weight: 600;
 }
 
+@media (max-width: 800px) {
+  .city-postcards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 560px) {
   .city-postcards {
-    --rack-columns: 1;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .city-postcard-artwork::after {
-    display: block;
+  .city-postcard:nth-child(n) {
+    --postcard-angle: -1deg;
+
+    margin-top: 0;
+  }
+
+  .city-postcard:nth-child(even) {
+    --postcard-angle: 1deg;
   }
 }
