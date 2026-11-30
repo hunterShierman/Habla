@@ -33,6 +33,8 @@ venv/
 *.sw?
 
 .mcp.json
-.claude/settings.local.json
+.claude
 PROJECT_PLAN.md
 /CLAUDE.md
+.agents
+skills-lock.json
