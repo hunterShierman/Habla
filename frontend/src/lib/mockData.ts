@@ -1,4 +1,4 @@
-import type { Profile, Scenario, Feedback, Conversation } from '@/types'
+import type { Profile, Scenario, Feedback, Conversation, SavedPhrase } from '@/types'
 
 export const MOCK_PROFILE: Profile = {
   id: 'mock-user-id',
@@ -126,5 +126,35 @@ export const MOCK_CONVERSATIONS: Conversation[] = [
     ended_at: new Date(Date.now() - 259200000 + 180000).toISOString(),
     duration_seconds: 180,
     transcript: [],
+  },
+]
+
+export const MOCK_SAVED_PHRASES: SavedPhrase[] = [
+  {
+    id: 'phrase-1',
+    user_id: 'mock-user-id',
+    session_id: 'mock-conversation-id',
+    spanish: '¿Me puede traer la carta, por favor?',
+    english: 'Could you bring me the menu, please?',
+    example: 'Buenas tardes, ¿me puede traer la carta, por favor?',
+    created_at: new Date(Date.now() - 86000000).toISOString(),
+  },
+  {
+    id: 'phrase-2',
+    user_id: 'mock-user-id',
+    session_id: 'mock-conversation-id',
+    spanish: '¿Qué me recomienda de aquí?',
+    english: 'What do you recommend from here?',
+    example: 'Es mi primera vez aquí. ¿Qué me recomienda?',
+    created_at: new Date(Date.now() - 85000000).toISOString(),
+  },
+  {
+    id: 'phrase-3',
+    user_id: 'mock-user-id',
+    session_id: 'conv-2',
+    spanish: 'Encantado de conocerte',
+    english: 'Nice to meet you',
+    example: 'Hola, soy Alex. ¡Encantado de conocerte!',
+    created_at: new Date(Date.now() - 172000000).toISOString(),
   },
 ]

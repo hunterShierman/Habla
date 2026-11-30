@@ -1,18 +1,30 @@
-import { Outlet, Link, useNavigate } from 'react-router-dom'
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
+import { ChevronDown, LogOut, MessageCircle, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
+import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 /**
  * Renders the authenticated app shell and navigation.
  *
  * @remarks Accepts no props; reads the current user and profile from the auth store.
- * @returns The header and nested route outlet for protected pages.
+ * @returns The frosted header, account menu, and nested route outlet for protected pages.
  */
 export function AppLayout() {
-  const { user, reset } = useAuthStore()
+  const { user, profile, reset } = useAuthStore()
   const navigate = useNavigate()
+  const location = useLocation()
 
   /**
    * Signs out of Supabase (or clears mock auth) and returns to the login page.
@@ -34,37 +46,100 @@ export function AppLayout() {
     navigate('/login')
   }
 
-  const initials = user?.email?.slice(0, 2).toUpperCase() ?? '??'
+  const displayName = profile?.username?.trim() || user?.email || 'Account'
+  const initials = (profile?.username?.slice(0, 2) ?? user?.email?.slice(0, 2) ?? '??').toUpperCase()
+  const isPracticeActive =
+    location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/scenarios')
+  const isProfileActive = location.pathname.startsWith('/profile')
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link to="/dashboard" className="text-xl font-bold tracking-tight">
-            habla
+    <div className="min-h-screen bg-[#fbf9f5] text-[#10002b]">
+      <header className="sticky top-0 z-40 border-b border-transparent bg-[rgba(251,249,245,0.95)] backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-6">
+          <Link to="/dashboard" className="flex items-center gap-2.5">
+            <span
+              aria-hidden
+              className="flex size-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#7b2cbf] to-[#9d4edd] text-white shadow-[0_2px_12px_rgba(123,44,191,0.28)]"
+            >
+              <MessageCircle className="size-4" />
+            </span>
+            <span
+              className="text-[24px] font-bold tracking-[-0.5px] text-[#10002b]"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            >
+              habla
+            </span>
           </Link>
-          <nav className="flex items-center gap-4">
+
+          <nav className="flex items-center gap-5" aria-label="Primary navigation">
             <Link
               to="/dashboard"
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              className={cn(
+                'text-sm font-medium transition-colors',
+                isPracticeActive
+                  ? 'rounded-full bg-[#eee6fb] px-3 py-1.5 text-[#783cda]'
+                  : 'text-[rgba(58,15,100,0.62)] hover:text-[#240046]',
+              )}
             >
               Practice
             </Link>
             <Link
               to="/profile"
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              className={cn(
+                'text-sm font-medium transition-colors',
+                isProfileActive
+                  ? 'rounded-full bg-[#eee6fb] px-3 py-1.5 text-[#783cda]'
+                  : 'text-[rgba(58,15,100,0.62)] hover:text-[#240046]',
+              )}
             >
               Profile
             </Link>
-            <Avatar className="size-8 cursor-pointer" onClick={handleSignOut}>
-              <AvatarFallback className="text-xs">{initials}</AvatarFallback>
-            </Avatar>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label="Open account menu"
+                    className="flex items-center gap-1.5 rounded-full border border-[rgba(123,44,191,0.16)] bg-white/75 p-1 pr-2 transition-colors hover:border-[rgba(123,44,191,0.32)] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7b2cbf]"
+                  />
+                }
+              >
+                <Avatar size="sm">
+                  <AvatarFallback className="bg-[rgba(157,78,221,0.14)] text-[11px] font-semibold text-[#5a189a]">
+                    {initials}
+                  </AvatarFallback>
+                </Avatar>
+                <ChevronDown className="size-3.5 text-[rgba(58,15,100,0.58)]" />
+              </DropdownMenuTrigger>
+
+              <DropdownMenuContent align="end" sideOffset={8} className="w-56 border-[rgba(123,44,191,0.14)] bg-white/95 backdrop-blur-xl">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="truncate text-xs font-medium text-[rgba(58,15,100,0.62)]">
+                    {displayName}
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => navigate('/profile')}>
+                    <UserRound />
+                    Profile & preferences
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem variant="destructive" onClick={handleSignOut}>
+                    <LogOut />
+                    Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-6 py-8">
+
+      <main className="mx-auto max-w-[1360px] px-6 py-8">
         <Outlet />
       </main>
     </div>
   )
 }
+

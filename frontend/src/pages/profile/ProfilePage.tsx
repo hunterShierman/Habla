@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { MOCK_CONVERSATIONS } from '@/lib/mockData'
+import { savePracticePreferences } from '@/lib/profilePreferences'
 import { useAuthStore } from '@/store/authStore'
 import type { Session } from '@/types'
 import './ProfilePage.css'
@@ -14,7 +15,7 @@ import './ProfilePage.css'
  * @returns The profile screen, or nothing while the profile is unavailable.
  */
 export function ProfilePage() {
-  const { user, profile, setProfile } = useAuthStore()
+  const { user, profile } = useAuthStore()
   const [sessions, setSessions] = useState<Session[]>([])
   const [cefrLevel, setCefrLevel] = useState(profile?.cefr_level ?? 'A1')
   const [coachingMode, setCoachingMode] = useState(profile?.coaching_mode ?? 'balanced')
@@ -68,15 +69,10 @@ export function ProfilePage() {
   async function savePreferences() {
     setSavingPreferences(true)
     try {
-      if (!MOCK_MODE) {
-        const { error } = await supabase
-          .from('profiles')
-          .update({ cefr_level: cefrLevel, coaching_mode: coachingMode })
-          .eq('id', currentProfile.id)
-        if (error) throw error
-      }
-
-      setProfile({ ...currentProfile, cefr_level: cefrLevel, coaching_mode: coachingMode })
+      await savePracticePreferences(currentProfile, {
+        cefr_level: cefrLevel,
+        coaching_mode: coachingMode,
+      })
       toast.success('Preferences saved.')
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unexpected error.'

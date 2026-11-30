@@ -71,4 +71,14 @@ export interface Phrase {
   example: string
 }
 
+export interface SavedPhrase {
+  id: string
+  user_id: string
+  session_id: string | null
+  spanish: string
+  english: string | null
+  example: string | null
+  created_at: string
+}
+
 export const SESSION_DURATION_SECONDS = 300 // 5 minutes
