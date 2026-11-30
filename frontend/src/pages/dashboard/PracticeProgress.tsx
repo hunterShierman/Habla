@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom'
-import type { Profile, Scenario, Session } from '@/types'
+import type { Profile, Session } from '@/types'
 
 const XP_PER_LEVEL = 200
 const WEEKLY_GOAL_MINUTES = 30
@@ -63,22 +62,6 @@ export function PracticeActivity({ sessions, loading, failed }: { sessions: Sess
     </section>
   )
 }
-
-export function ActiveQuest({ scenarios, completedIds, loading, failed }: { scenarios: Scenario[]; completedIds: Set<string>; loading: boolean; failed: boolean }) {
-  const stops = [...scenarios].sort((a, b) => a.title.localeCompare(b.title)).slice(0, 3)
-  const completed = stops.filter(stop => completedIds.has(stop.id)).length
-  const next = stops.find(stop => !completedIds.has(stop.id))
-  return <section className="dash-quest" aria-labelledby="quest-heading" aria-busy={loading}>
-    <div className="dash-panel-heading"><h2 id="quest-heading">Your Conversation Quest</h2><span>{completed} / {stops.length} complete</span></div>
-    <p>Build your everyday Spanish, one conversation at a time.</p>
-    {loading ? <p role="status">Loading your quest...</p> : failed ? <p role="status">Quest progress could not be loaded. Refresh to try again.</p> : stops.length === 0 ? <p>New conversation quests will appear when scenarios are available.</p> : <>
-      <progress value={completed} max={stops.length} aria-label="Quest conversations completed" />
-      <ol className="dash-quest-stops">{stops.map((stop, index) => <li key={stop.id} className={completedIds.has(stop.id) ? 'is-complete' : ''}><span aria-label={completedIds.has(stop.id) ? 'Completed' : `Step ${index + 1}`}>{completedIds.has(stop.id) ? '\u2713' : index + 1}</span>{stop.title}</li>)}</ol>
-      {next ? <div><p className="dash-panel-caption">Next conversation: {next.title}</p><Link className="dash-btn" to={`/scenarios/${next.id}`}>Continue quest</Link></div> : <p className="dash-quest-success">Quest complete! You practiced every conversation.</p>}
-    </>}
-  </section>
-}
-
 
 // Temporary static preview while the daily quest design is being refined.
 export function DailyQuest() {
