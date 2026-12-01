@@ -26,15 +26,12 @@ page, authentication screens, dashboard, conversation screen, feedback screen,
 and profile.
 
 When Supabase isn't configured, the app uses mock profile, scenario, conversation,
-and feedback data so the screens can be explored locally. The conversation and
-feedback shown in this mode are demonstrations, not live AI features. The
-current conversation screen does not yet capture or stream live audio.
+and feedback data so the screens can be explored locally.
 
 The initial Supabase schema migration is in the repository and has been applied
-to the new development project. Real-time spoken AI roleplay, generated
-coaching, and persistent saved phrases are still to be built. The existing
-conversation screen also contains legacy Supabase Edge Function calls that
-will be replaced by the planned backend. See the project phases below.
+to the development project. A five-minute B1 café roleplay and transcript recap
+are available once the café migration and Gemini credentials are configured.
+See the [backend setup](./backend/README.md#first-live-café-session).
 
 ## Planned architecture
 
@@ -46,20 +43,15 @@ will be replaced by the planned backend. See the project phases below.
 - **Supabase (`supabase/`):** Shared database migrations and security tests,
   kept at the repository root.
 - **Live conversation:** The browser captures the learner's speech and plays
-  the AI's spoken replies. We will evaluate speech-to-speech and speech
-  recognition + language model + speech synthesis approaches before selecting
-  a provider and transport.
+  Gemini's spoken replies via the Gemini Live WebSocket.
 - **Session and coaching flow:** The backend verifies the Supabase access
   token and safely authorizes the session. Provider credentials remain
-  server-side; if the selected provider supports it, the browser receives a
-  short-lived session credential. Session transcripts support persistence and
-  a separate post-session coaching pass.
+  server-side. The browser receives a short-lived session credential. Session
+  transcripts are saved for review and a future post-session coaching pass.
 
 The browser authenticates with Supabase and sends the user's access token to
-the API. Audio may stream directly between the browser and the AI provider or
-through the backend, depending on the selected architecture. Long-lived AI
-provider credentials must remain on the server and must never be exposed
-through frontend environment variables.
+the API. Audio streams directly between the browser and Gemini. Long-lived
+provider credentials stay on the server.
 
 ## Development setup
 
@@ -71,6 +63,10 @@ npm --prefix frontend run dev
 ```
 
 Vite prints the local URL when the development server starts.
+
+After creating `backend/.venv` and installing the backend dependencies, run
+`npm run dev:all` from the repository root to start Vite and FastAPI together.
+Press Ctrl+C to stop both.
 
 To run the FastAPI service, follow the setup instructions in
 [`backend/README.md`](./backend/README.md). It can run independently from the
@@ -123,6 +119,7 @@ against the new project before considering Phase 1 complete.
 ## Available scripts
 
 ```bash
+npm run dev:all                     # Start Vite and FastAPI together
 npm --prefix frontend run dev       # Start the Vite development server
 npm --prefix frontend run build     # Type-check and create a production build
 npm --prefix frontend run lint      # Run ESLint

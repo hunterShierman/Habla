@@ -1,4 +1,8 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { buttonVariants } from '@/components/ui/button'
+import { MOCK_MODE } from '@/lib/supabase'
+import { CAFE_SCENARIO_ID } from '@/lib/liveSessions'
 
 const previews = [
   { title: 'Un Café, por Favor', description: 'Order your morning coffee, choose a pastry, and ask for the bill.', level: 'Beginner', duration: '5 min', setting: 'At the café', category: 'Food & drink', color: 'peach' },
@@ -11,12 +15,16 @@ type Preview = typeof previews[number]
 
 function ScenarioCard({ scenario }: { scenario: Preview }) {
   const index = previews.indexOf(scenario)
+  const live = index === 0 && !MOCK_MODE
   return <article className={`scenario-preview-card scenario-preview-${scenario.color}`}>
     <img src={`/images/scenario-${index + 1}.png`} alt={scenario.setting} className="scenario-preview-image" width="1024" height="512" />
     <div className="scenario-preview-body">
-      <h3>{scenario.title}</h3>
-      <p className="scenario-preview-description">{scenario.description}</p>
-      <div className="scenario-preview-meta"><span>{scenario.level}</span><span>{scenario.duration}</span></div>
+      <h3>{live ? 'Order lunch at a café' : scenario.title}</h3>
+      <p className="scenario-preview-description">{live
+        ? 'Ask for a recommendation, check an ingredient, and place your order.'
+        : scenario.description}</p>
+      <div className="scenario-preview-meta"><span>{live ? 'B1' : scenario.level}</span><span>{scenario.duration}</span></div>
+      {live && <Link className={buttonVariants({ variant: 'outline' })} to={`/scenarios/${CAFE_SCENARIO_ID}`}>Open scenario</Link>}
     </div>
   </article>
 }

@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173"]
     supabase_url: str | None = None
     supabase_publishable_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    gemini_live_model: str = "gemini-3.8-live"
 
     @model_validator(mode="after")
     def validate_supabase_configuration(self) -> "Settings":

@@ -1,0 +1,96 @@
+"""Check the live session API contract without provider credentials."""
+
+import json
+from datetime import UTC, datetime
+
+import httpx
+from fastapi.testclient import TestClient
+
+from app.live_sessions import CAFE_ID
+from app.main import create_app
+from app.settings import Settings
+
+OWNER = "00000000-0000-4000-8000-000000000001"
+OTHER = "00000000-0000-4000-8000-000000000002"
+SESSION = "00000000-0000-4000-8000-000000000003"
+TURN = "00000000-0000-4000-8000-000000000004"
+
+
+def test_live_session_start_finish_and_owner_scope():
+    session = {}
+    turns = {}
+
+    def upstream(request: httpx.Request):
+        path = request.url.path
+        auth = request.headers.get("Authorization")
+        if path == "/auth/v1/user":
+            return httpx.Response(200, json={"id": OWNER if auth == "Bearer owner" else OTHER})
+        if path == "/v1beta/auth_tokens":
+            assert auth is None
+            assert request.headers["x-goog-api-key"] == "test-key"
+            body = json.loads(request.content)
+            assert body["uses"] == 1
+            setup = body["bidiGenerateContentSetup"]
+            assert "B1" in setup["systemInstruction"]["parts"][0]["text"]
+            assert setup["inputAudioTranscription"] == setup["outputAudioTranscription"] == {}
+            return httpx.Response(200, json={"name": "auth_tokens/test"})
+        assert request.headers["apikey"] == "publishable"
+        if path == "/rest/v1/scenarios":
+            assert request.url.params["id"] == f"eq.{CAFE_ID}"
+            return httpx.Response(200, json=[{
+                "title": "Café", "setting": "Café", "description": "Order lunch.",
+            }])
+        if path == "/rest/v1/profiles":
+            return httpx.Response(200, json=[{"coaching_mode": "balanced"}])
+        if path == "/rest/v1/sessions":
+            if request.method == "GET":
+                assert request.url.params["user_id"] == f"eq.{OWNER if auth == 'Bearer owner' else OTHER}"
+                return httpx.Response(200, json=[session] if auth == "Bearer owner" else [])
+            assert auth == "Bearer owner"
+            body = json.loads(request.content)
+            if request.method == "POST":
+                assert "user_id" not in body
+                session.update(body, id=SESSION, ended_at=None, started_at=datetime.now(UTC).isoformat())
+                return httpx.Response(201, json=[session])
+            if "started_at" not in request.url.params and session["ended_at"] is None:
+                session.update(body)
+            return httpx.Response(204)
+        assert path == "/rest/v1/session_messages"
+        assert auth == "Bearer owner"
+        if request.method == "POST":
+            assert request.headers["Prefer"] == "resolution=ignore-duplicates"
+            body = json.loads(request.content)
+            turns.setdefault(body["id"], body)
+            return httpx.Response(201)
+        return httpx.Response(200, json=list(turns.values()))
+
+    settings = Settings(
+        _env_file=None, supabase_url="https://supabase.test",
+        supabase_publishable_key="publishable", gemini_api_key="test-key",
+    )
+    app = create_app(settings, auth_transport=httpx.MockTransport(upstream))
+    owner = {"Authorization": "Bearer owner"}
+    other = {"Authorization": "Bearer other"}
+    path = "/api/live-sessions"
+    with TestClient(app) as client:
+        result = client.post(path, headers=owner, json={"scenario_id": str(CAFE_ID)})
+        assert result.status_code == 201
+        assert result.headers["Cache-Control"] == "no-store"
+        assert result.json()["duration_seconds"] == 300
+        assert session["status"] == "abandoned"
+        path += f"/{SESSION}"
+        assert client.post(f"{path}/ready", headers=owner).status_code == 204
+        assert session["status"] == "active"
+        turn = {"id": TURN, "role": "assistant", "content": "Hola", "partial": True, "sequence": 0}
+        assert client.post(f"{path}/turns", headers=owner, json=turn).status_code == 204
+        assert client.post(f"{path}/turns", headers=owner, json=turn).status_code == 204
+        completion = {"status": "completed", "duration_seconds": 20}
+        assert client.patch(path, headers=owner, json=completion).status_code == 204
+        assert client.patch(path, headers=owner, json={**completion, "status": "abandoned"}).status_code == 204
+        recap = client.get(path, headers=owner)
+        assert recap.json()["status"] == "completed"
+        assert len(recap.json()["turns"]) == 1
+        assert recap.json()["turns"][0]["partial"] is True
+        assert client.get(path, headers=other).status_code == 404
+        assert client.post(f"{path}/turns", headers=other, json=turn).status_code == 404
+        assert client.patch(path, headers=other, json=completion).status_code == 404

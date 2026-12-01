@@ -9,6 +9,7 @@ import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
 import { DashboardPage } from '@/pages/dashboard/DashboardPage'
 import { ConversationPage } from '@/pages/conversation/ConversationPage'
+import { LiveSessionRecap } from '@/pages/conversation/LiveConversationPage'
 import { FeedbackPage } from '@/pages/feedback/FeedbackPage'
 import { ProfilePage } from '@/pages/profile/ProfilePage'
 
@@ -39,6 +40,7 @@ function AppRoutes() {
       >
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/scenarios/:id" element={<ConversationPage />} />
+        <Route path="/sessions/:sessionId" element={<LiveSessionRecap />} />
         <Route path="/feedback/:conversationId" element={<FeedbackPage />} />
         <Route path="/profile" element={<ProfilePage />} />
       </Route>

@@ -2,8 +2,7 @@
 
 The FastAPI service lives here. It currently provides validated configuration,
 a health endpoint, explicit CORS configuration, Supabase token authentication,
-and generic handling for unexpected server errors. Database access is a
-separate follow-up ticket.
+and authenticated Gemini Live sessions backed by Supabase row-level security.
 
 ## Requirements
 
@@ -47,6 +46,23 @@ return `503`; `/health` remains available without Supabase.
 `GET /api/me` is a small protected example that returns only the authenticated
 user's ID and email. This verifies identity; routes that read or change user
 data must still enforce ownership and authorization.
+
+## First live café session
+
+Apply the migrations under `supabase/migrations` to the development database,
+including `20261130000000_live_cafe.sql`. Set `HABLA_GEMINI_API_KEY` in the
+backend's ignored `.env` file, alongside the Supabase configuration. The
+optional `HABLA_GEMINI_LIVE_MODEL` defaults to `gemini-3.8-live`.
+
+Run FastAPI on port 8000 along with the Vite dev server. Vite proxies `/api`
+requests to FastAPI locally. For separate deployments, set the frontend's
+`VITE_API_URL` to the public API origin and add the frontend origin to
+`HABLA_CORS_ORIGINS`. Serve the frontend over HTTPS outside localhost for
+microphone access.
+
+Sign in, open **Order lunch at a café** on the dashboard, and select **Start
+conversation**. React streams audio directly to Gemini using a single-use
+token from FastAPI. Supabase stores the transcript and session outcome.
 
 ## Tests
 

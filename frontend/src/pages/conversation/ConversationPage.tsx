@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { supabase, MOCK_MODE } from '@/lib/supabase'
+import { MOCK_MODE } from '@/lib/supabase'
 import { MOCK_SCENARIOS } from '@/lib/mockData'
-import { useAuthStore } from '@/store/authStore'
 import { useConversationStore } from '@/store/conversationStore'
 import { SESSION_DURATION_SECONDS } from '@/types'
-import type { Scenario } from '@/types'
+import { CAFE_SCENARIO_ID } from '@/lib/liveSessions'
+import { LiveConversationPage } from './LiveConversationPage'
 import './ConversationPage.css'
 
 
@@ -16,29 +16,35 @@ import './ConversationPage.css'
  * @returns The scenario, transcript, timer, and session controls.
  */
 export function ConversationPage() {
+  const { id } = useParams()
+  if (!MOCK_MODE && id === CAFE_SCENARIO_ID) return <LiveConversationPage />
+  if (!MOCK_MODE) return <p>This scenario is unavailable.</p>
+  return <DemoConversationPage key={id} />
+}
+
+function DemoConversationPage() {
   const { id: scenarioId } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { user: _user } = useAuthStore()
   const { status, transcript, elapsedSeconds, isMicActive, setStatus, setConversationId, setScenarioId, appendMessage, setElapsedSeconds, setMicActive, reset } = useConversationStore()
 
-  const [scenario, setScenario] = useState<Scenario | null>(null)
+  const scenario = scenarioId
+    ? MOCK_SCENARIOS.find((item) => item.id === scenarioId) ?? MOCK_SCENARIOS[0]
+    : null
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  const endSession = useCallback(() => {
+    if (timerRef.current) clearInterval(timerRef.current)
+    setStatus('ending')
+    setMicActive(false)
+    setTimeout(() => navigate('/feedback/mock-conversation-id'), 600)
+  }, [navigate, setMicActive, setStatus])
 
   useEffect(() => {
     if (!scenarioId) return
 
-    if (MOCK_MODE) {
-      const found = MOCK_SCENARIOS.find((s) => s.id === scenarioId) ?? MOCK_SCENARIOS[0]
-      setScenario(found)
-    } else {
-      supabase.from('scenarios').select('*').eq('id', scenarioId).single().then(({ data }) => {
-        setScenario(data as Scenario)
-      })
-    }
-
     setScenarioId(scenarioId)
     return () => reset()
-  }, [scenarioId])
+  }, [scenarioId, setScenarioId, reset])
 
   useEffect(() => {
     if (status === 'active') {
@@ -50,10 +56,10 @@ export function ConversationPage() {
       }, 1000)
     }
     return () => { if (timerRef.current) clearInterval(timerRef.current) }
-  }, [status, elapsedSeconds])
+  }, [status, elapsedSeconds, setElapsedSeconds, endSession])
 
   /**
-   * Starts a mock or Supabase-backed conversation and initializes its first reply.
+   * Starts a demo conversation and initializes its first reply.
    *
    * @returns A promise that resolves after the session starts or a start error is handled.
    */
@@ -61,7 +67,7 @@ export function ConversationPage() {
     if (!scenarioId) return
     setStatus('connecting')
 
-    if (MOCK_MODE) {
+    {
       setTimeout(() => {
         setConversationId('mock-conversation-id')
         setStatus('active')
@@ -84,60 +90,6 @@ export function ConversationPage() {
           })
         }, 1500)
       }, 800)
-      return
-    }
-
-    try {
-      const { data, error } = await supabase.functions.invoke('create-conversation-session', {
-        body: { scenario_id: scenarioId },
-      })
-
-      if (error) throw error
-
-      setConversationId(data.conversation_id)
-      setStatus('active')
-      setMicActive(true)
-
-      appendMessage({
-        role: 'assistant',
-        content: '¡Hola! ¿En qué te puedo ayudar hoy?',
-        timestamp: new Date().toISOString(),
-      })
-    } catch (err) {
-      console.error('Failed to start session:', err)
-      setStatus('idle')
-    }
-  }
-
-  /**
-   * Ends the current session, persists its transcript, requests feedback, and navigates.
-   *
-   * @returns A promise that resolves after session completion handling.
-   */
-  async function endSession() {
-    if (timerRef.current) clearInterval(timerRef.current)
-    setStatus('ending')
-    setMicActive(false)
-
-    const { conversationId } = useConversationStore.getState()
-
-    if (MOCK_MODE) {
-      setTimeout(() => navigate('/feedback/mock-conversation-id'), 600)
-      return
-    }
-
-    if (conversationId) {
-      await supabase.from('conversations').update({
-        ended_at: new Date().toISOString(),
-        duration_seconds: elapsedSeconds,
-        transcript: transcript,
-      }).eq('id', conversationId)
-
-      await supabase.functions.invoke('generate-feedback', {
-        body: { conversation_id: conversationId },
-      })
-
-      navigate(`/feedback/${conversationId}`)
     }
   }
 
