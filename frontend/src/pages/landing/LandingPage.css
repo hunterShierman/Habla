@@ -135,3 +135,26 @@
     .lp-feat-grid  { grid-template-columns:1fr !important; }
     .lp-hero-stats { gap:20px !important; }
   }
+  .lp-hero-map {
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: min(76%, 840px);
+    height: 100%;
+    color: var(--atlas-petrol);
+    opacity: .19;
+    mask-image: radial-gradient(ellipse at 76% 44%, #000 16%, transparent 72%);
+    pointer-events: none;
+  }
+
+  .lp-hero-grid {
+    position: relative;
+  }
+
+  @media (max-width: 760px) {
+    .lp-hero-map {
+      inset: auto 0 0 auto;
+      width: 100%;
+      height: 57%;
+      opacity: .14;
+    }
+  }

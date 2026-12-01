@@ -4,6 +4,7 @@ import type { Session } from '@/types'
 import { LevelProgress, PracticeActivity, TodaysStop } from './PracticeProgress'
 import { ScenarioPreviews } from './ScenarioPreviews'
 import { CityPostcards } from './CityPostcards'
+import { Phrasebook } from './Phrasebook'
 import './DashboardPage.css'
 
 export function DashboardPage() {
@@ -51,7 +52,10 @@ export function DashboardPage() {
           <LevelProgress profile={{ ...profile, cefr_level: 'B2', level: 11, total_xp: 2120 }} />
         </div>
         <CityPostcards />
-        <PracticeActivity sessions={previewSessions} loading={false} failed={false} />
+        <div className="dash-practice-row">
+          <PracticeActivity sessions={previewSessions} loading={false} failed={false} />
+          <Phrasebook />
+        </div>
         <ScenarioPreviews />
       </div>
     </div>

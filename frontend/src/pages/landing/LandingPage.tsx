@@ -159,6 +159,15 @@ export function LandingPage() {
 
         {/* ════════ HERO ════════ */}
         <section style={{ position:'relative', zIndex:1, maxWidth:1180, margin:'0 auto', padding:'clamp(64px,10vw,110px) clamp(20px,4vw,48px) 80px' }}>
+          <svg className="lp-hero-map" viewBox="0 0 760 560" aria-hidden="true" fill="none">
+            <g stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
+              <path d="M-20 125 276 9 772 54M-14 177 284 60 773 103M-10 228 296 111 773 151M3 281 307 162 777 201M39 324 320 214 776 250M97 357 334 267 779 299M163 390 347 322 780 351M206 425 362 371 781 400M258 459 376 423 780 447M309 492 390 476 779 495M370 534 405 526 780 544" />
+              <path d="M-5 27 179 498M47 2 245 508M111-8 308 524M178-12 371 536M245-16 426 574M343-10 332 165 382 373 450 567M420-10 405 173 455 381 514 570M498-10 477 179 528 385 579 566M578-10 550 188 604 392 647 566M655-10 625 195 677 402 717 570M731-10 699 201 749 406 777 508" />
+              <path d="M483 219 541 225 554 267 495 260Z" fill="var(--atlas-mist)" fillOpacity=".18" />
+              <path d="M500 225 547 262M544 230 495 254" strokeWidth="1" />
+              <path d="M-20 355Q156 301 267 259T475 217Q580 216 780 113" strokeWidth="3" />
+            </g>
+          </svg>
           <div className="lp-hero-grid" style={{ display:'flex', gap:60, alignItems:'center' }}>
 
             {/* Left copy */}
