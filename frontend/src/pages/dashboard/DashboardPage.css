@@ -630,12 +630,12 @@
 
 /* Dashboard composition from the Figma reference. */
 .figma-dashboard {
-  --dash-paper: var(--atlas-paper-raised);
-  --dash-paper-edge: var(--atlas-paper-edge);
+  --dash-paper: #fff;
+  --dash-paper-edge: #cfddda;
   --dash-petrol: var(--atlas-petrol);
   --dash-ink-wash: var(--atlas-wash);
-  --dash-muted: #665548;
-  --dash-ink: #38281f;
+  --dash-muted: #455c5a;
+  --dash-ink: var(--atlas-ink);
 
   padding-top: 12px;
   color: var(--dash-ink);
@@ -711,7 +711,7 @@
 .figma-dashboard progress::-webkit-progress-value { background: var(--dash-petrol); border-radius: 20px; }
 .figma-dashboard progress::-moz-progress-bar { background: var(--dash-petrol); border-radius: 20px; }
 .dash-progress-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; margin-top: 24px; }
-.dash-activity { --activity-surface: var(--dash-paper); --activity-bar: #a2bdb9; --activity-track: #f2eae0; }
+.dash-activity { --activity-surface: var(--dash-paper); --activity-bar: #a2bdb9; --activity-track: var(--atlas-wash); }
 .dash-activity, .dash-quest { padding: 24px; background: var(--activity-surface, var(--dash-paper)); border: 1px solid var(--dash-paper-edge); border-radius: 18px; }
 .dash-panel-heading h2 { margin: 0; font: 600 29px/1.2 var(--habla-heading-font); }
 .dash-level .dash-panel-heading,
