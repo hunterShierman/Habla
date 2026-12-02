@@ -49,9 +49,20 @@ See the [backend setup](./backend/README.md#first-live-café-session).
   server-side. The browser receives a short-lived session credential. Session
   transcripts are saved for review and a future post-session coaching pass.
 
-The browser authenticates with Supabase and sends the user's access token to
-the API. Audio streams directly between the browser and Gemini. Long-lived
-provider credentials stay on the server.
+### Live speech architecture decision
+
+The five-minute B1 café roleplay uses Gemini Live for speech-to-speech. The
+browser streams microphone audio and receives spoken replies over a direct
+WebSocket. This keeps FastAPI out of the audio path and avoids an extra relay
+hop during the conversation.
+
+The browser sends its Supabase access token to FastAPI to start a session.
+FastAPI verifies the user and mints a short-lived, single-use Gemini credential
+for the browser. The long-lived Gemini API key stays on the server.
+
+The browser sends transcript turns and session updates to the authenticated
+API. Supabase Postgres stores the session status and transcript under the
+learner's account, with row-level security enforcing ownership.
 
 ## Development setup
 
