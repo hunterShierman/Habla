@@ -13,6 +13,7 @@ interface ServerMessage {
 interface LiveCallbacks {
   ready: () => void
   speaking: (value: boolean) => void
+  caption?: (text: string) => void
   turn: (role: 'assistant' | 'user', text: string, partial: boolean) => void
   disconnected: () => void
 }
@@ -106,7 +107,10 @@ export class GeminiLive {
     if (content.interrupted) this.stopPlayback()
     this.inputText += content.inputTranscription?.text ?? ''
     if (content.inputTranscription?.finished) this.flush('user', false)
-    this.outputText += content.outputTranscription?.text ?? ''
+    if (content.outputTranscription?.text) {
+      this.outputText += content.outputTranscription.text
+      this.callbacks.caption?.(this.outputText.trim())
+    }
     if (content.modelTurn || content.outputTranscription || content.turnComplete) this.flush('user', false)
     if (!content.interrupted) {
       for (const part of content.modelTurn?.parts ?? []) {

@@ -31,17 +31,22 @@ def test_live_session_start_finish_and_owner_scope():
             body = json.loads(request.content)
             assert body["uses"] == 1
             setup = body["bidiGenerateContentSetup"]
-            assert "B1" in setup["systemInstruction"]["parts"][0]["text"]
+            prompt = setup["systemInstruction"]["parts"][0]["text"]
+            assert prompt.startswith("# Order lunch at a café\n")
+            assert "Madrid, Spain" in prompt
+            assert "## Ending the roleplay" in prompt
+            assert "Coaching mode: gentle." in prompt
+            assert "Preferred Spanish variety: Mexican Spanish." in prompt
             assert setup["inputAudioTranscription"] == setup["outputAudioTranscription"] == {}
             return httpx.Response(200, json={"name": "auth_tokens/test"})
         assert request.headers["apikey"] == "publishable"
         if path == "/rest/v1/scenarios":
             assert request.url.params["id"] == f"eq.{CAFE_ID}"
-            return httpx.Response(200, json=[{
-                "title": "Café", "setting": "Café", "description": "Order lunch.",
-            }])
+            return httpx.Response(200, json=[{"id": str(CAFE_ID)}])
         if path == "/rest/v1/profiles":
-            return httpx.Response(200, json=[{"coaching_mode": "balanced"}])
+            return httpx.Response(200, json=[{
+                "coaching_mode": "gentle", "dialect_preference": "Mexican Spanish",
+            }])
         if path == "/rest/v1/sessions":
             if request.method == "GET":
                 assert request.url.params["user_id"] == f"eq.{OWNER if auth == 'Bearer owner' else OTHER}"

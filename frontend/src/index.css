@@ -144,3 +144,21 @@
     @apply font-heading font-semibold;
   }
 }
+
+@media (hover: hover) and (pointer: fine) {
+  :is(button, [role='button'], summary, input[type='button'], input[type='submit'], input[type='reset'],
+    a.group\/button, a.lp-btn-primary, a.lp-btn-ghost, a.dash-btn, a.dash-btn-secondary, a.fb-back-btn):not(:disabled, [aria-disabled='true'], [data-disabled]):hover {
+    cursor: pointer;
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:active) {
+        animation: button-hover 150ms ease-out both;
+      }
+    }
+  }
+}
+
+@keyframes button-hover {
+  from { scale: 1; }
+  to { scale: 1.025; }
+}

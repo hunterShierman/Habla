@@ -9,7 +9,7 @@ import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
 import { DashboardPage } from '@/pages/dashboard/DashboardPage'
 import { ConversationPage } from '@/pages/conversation/ConversationPage'
-import { LiveSessionRecap } from '@/pages/conversation/LiveConversationPage'
+import { LiveConversationPreview, LiveSessionRecap } from '@/pages/conversation/LiveConversationPage'
 import { FeedbackPage } from '@/pages/feedback/FeedbackPage'
 import { ProfilePage } from '@/pages/profile/ProfilePage'
 
@@ -29,6 +29,9 @@ function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      {import.meta.env.DEV && <Route element={<AppLayout />}>
+        <Route path="/scenarios/preview" element={<LiveConversationPreview />} />
+      </Route>}
 
       {/* Protected */}
       <Route

@@ -1,6 +1,7 @@
 """Authenticated café sessions and user-scoped transcript persistence."""
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -12,6 +13,7 @@ from pydantic import BaseModel, Field
 from app.auth import AuthenticatedUser, bearer_scheme, get_current_user
 
 CAFE_ID = UUID("4e29a1fd-b295-4a96-a742-7f871ba103f8")
+CAFE_PROMPT = Path(__file__).resolve().parents[1] / "system-prompts" / "scenario-01.md"
 DURATION = 300
 router = APIRouter(prefix="/live-sessions", tags=["live sessions"])
 User = Annotated[AuthenticatedUser, Depends(get_current_user)]
@@ -77,24 +79,21 @@ def session_data(
 Data = Annotated[SessionData, Depends(session_data)]
 
 
-def cafe_setup(model: str, scenario: dict, profile: dict) -> dict:
-    coaching = {
-        "gentle": "Offer hints when the learner gets stuck and model better wording naturally.",
-        "balanced": "Offer a brief correction at a natural pause when useful.",
-        "correction-focused": "Give concise corrections more often, then continue the roleplay.",
-    }.get(profile.get("coaching_mode"), "Keep corrections brief and occasional.")
+def cafe_setup(model: str, profile: dict) -> dict:
+    try:
+        prompt = CAFE_PROMPT.read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeError) as error:
+        raise HTTPException(503, "The scenario prompt is unavailable.") from error
+    if not prompt:
+        raise HTTPException(503, "The scenario prompt is unavailable.")
+
+    coaching = profile.get("coaching_mode")
+    if coaching not in ("gentle", "balanced", "correction-focused"):
+        coaching = "balanced"
+    instruction = f"{prompt}\n\n## Learner preferences\n\n- Coaching mode: {coaching}."
     dialect = profile.get("dialect_preference")
-    regional = f"Use this Spanish variety if possible: {dialect[:80]}." if dialect else ""
-    instruction = (
-        f"Play the waiter in {scenario['title']}. Setting: {scenario['setting']}. "
-        f"Learner task: {scenario['description']} "
-        "Speak Spanish at B1, one or two sentences and one question at a time. "
-        "Offer tortilla española (eggs, potatoes, onion) or a chicken sandwich "
-        "(bread, chicken, lettuce, tomato, mayonnaise; no onion). "
-        "Answer ingredient questions from this menu. If they finish ordering early, "
-        "ask about a drink or whether they are eating in. Greet them when cued. "
-        f"{coaching} {regional}"
-    )
+    if dialect:
+        instruction += f"\n- Preferred Spanish variety: {dialect[:80]}."
     return {
         "model": f"models/{model}",
         "generationConfig": {"responseModalities": ["AUDIO"]},
@@ -132,7 +131,7 @@ async def start_session(body: StartSession, request: Request, response: Response
     if not settings.gemini_api_key:
         raise HTTPException(503, "Voice service is not configured.")
     scenarios = await data.call("GET", "scenarios", params={
-        "id": f"eq.{CAFE_ID}", "is_active": "eq.true", "select": "title,setting,description",
+        "id": f"eq.{CAFE_ID}", "is_active": "eq.true", "select": "id",
     })
     if not scenarios:
         raise HTTPException(404, "Live scenario not found.")
@@ -141,7 +140,7 @@ async def start_session(body: StartSession, request: Request, response: Response
     })
     if not profiles:
         raise HTTPException(409, "Practice profile is unavailable.")
-    setup = cafe_setup(settings.gemini_live_model, scenarios[0], profiles[0])
+    setup = cafe_setup(settings.gemini_live_model, profiles[0])
     token = await mint_token(data.client, settings.gemini_api_key.get_secret_value(), setup)
     now = datetime.now(UTC)
     await data.call("PATCH", "sessions", params={

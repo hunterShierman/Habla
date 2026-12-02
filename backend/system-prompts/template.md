@@ -1,0 +1,31 @@
+# [Scenario title]
+
+## Setting
+
+- **City and country** — [Where the scene takes place and which Spanish variety to use by default.]
+- **Location** — [The immediate setting, time of day, and what is happening when the learner arrives.]
+- **Local context** — [Details that can come up naturally during the exchange.]
+
+## Character and relationship
+
+[Describe the character’s role, personality, and a brief backstory. Explain how they know the learner, how they address them, and how the personality should come through in their replies.]
+
+## Conversation and pacing
+
+[Specify the target CEFR level, reply length, opening cue, and learner’s practice goals. Explain how the character should respond if the learner takes a direct route to completing the task.]
+
+## Scenario facts
+
+[List the facts the character can rely on. Specify how they should respond when asked about something outside those facts.]
+
+## Coaching and clarification
+
+[Describe how to apply the learner’s coaching and dialect preferences. Explain how to ask for clarification and help the learner recover when stuck.]
+
+## Staying in character
+
+[Explain how the character reacts to awkward remarks, off-topic requests, or boundary crossing. Include one example with a natural reaction and redirect.]
+
+## Ending the roleplay
+
+[Define what counts as completion, any final question allowed, how to close if the learner asks to stop early, and how to respond after the farewell.]

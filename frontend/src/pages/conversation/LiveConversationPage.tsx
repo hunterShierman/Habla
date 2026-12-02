@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { GeminiLive } from '@/lib/geminiLive'
 import { CAFE_DURATION_SECONDS, CAFE_SCENARIO_ID, liveRequest } from '@/lib/liveSessions'
 import type { LiveSession, LiveTurn } from '@/lib/liveSessions'
+
+const scenarioBackgrounds: Partial<Record<string, string>> = {
+  [CAFE_SCENARIO_ID]: 'cafe background.jpg',
+}
 
 type Phase = 'idle' | 'connecting' | 'active' | 'saving' | 'ended'
 type Outcome = 'completed' | 'abandoned'
@@ -68,12 +73,14 @@ function stop(attempt: Attempt, status: Outcome) {
 
 export function LiveConversationPage() {
   const navigate = useNavigate()
+  const { id: scenarioId } = useParams()
   const active = useRef<Attempt | null>(null)
   const [phase, setPhase] = useState<Phase>('idle')
   const [remaining, setRemaining] = useState(CAFE_DURATION_SECONDS)
   const [speaking, setSpeaking] = useState(false)
   const [muted, setMuted] = useState(false)
   const [turns, setTurns] = useState<LiveTurn[]>([])
+  const [liveCaption, setLiveCaption] = useState('')
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
@@ -123,6 +130,7 @@ export function LiveConversationPage() {
     if (active.current) return
     setNotice('')
     setTurns([])
+    setLiveCaption('')
     setMuted(false)
     setSpeaking(false)
     setRemaining(CAFE_DURATION_SECONDS)
@@ -148,10 +156,16 @@ export function LiveConversationPage() {
         })
       },
       speaking: setSpeaking,
+      caption(text) {
+        if (!attempt.cancelled) setLiveCaption(text)
+      },
       turn(role, content, partial) {
         if (!attempt.id) return
         const turn = { id: crypto.randomUUID(), sequence: attempt.sequence++, role, content, partial }
-        if (!attempt.cancelled) setTurns(current => [...current, turn])
+        if (!attempt.cancelled) {
+          setTurns(current => [...current, turn])
+          if (role === 'assistant') setLiveCaption('')
+        }
         queueTurn(attempt, turn)
       },
       disconnected() { finish(attempt, 'abandoned') },
@@ -188,49 +202,117 @@ export function LiveConversationPage() {
     }
   }
 
-  return <div className="conv-wrap">
+  const status = phase === 'connecting' ? 'Connecting…'
+    : phase === 'active' ? (speaking ? 'Waiter speaking' : muted ? 'Mic off' : 'Listening')
+    : phase === 'saving' ? 'Saving your transcript…' : ''
+
+  return <LiveConversationView scenarioId={scenarioId} remaining={remaining} status={status} speaking={phase === 'active' && speaking} notice={notice} turns={turns} liveCaption={liveCaption}>
+    {phase === 'idle' && <Button onClick={() => void start()}>Start conversation</Button>}
+    {phase === 'active' && <LiveControls muted={muted} onToggleMute={() => {
+      active.current?.live.setMuted(!muted)
+      setMuted(!muted)
+    }} onEnd={() => {
+      if (active.current) finish(active.current, 'completed')
+    }} />}
+    {phase === 'connecting' && <Button variant="outline" onClick={() => {
+      const attempt = active.current
+      if (!attempt) return
+      attempt.cancelled = true
+      stop(attempt, 'abandoned')
+      void persistEnd(attempt).catch(() => undefined)
+      active.current = null
+      setPhase('idle')
+    }}>Cancel</Button>}
+    {phase === 'ended' && <Button onClick={() => {
+      if (active.current) void save(active.current)
+    }}>Retry save</Button>}
+  </LiveConversationView>
+}
+
+interface LiveConversationViewProps {
+  scenarioId?: string
+  remaining: number
+  status: string
+  speaking?: boolean
+  notice?: string
+  turns: TranscriptTurn[]
+  liveCaption?: string
+  children: ReactNode
+}
+
+function LiveConversationView({ scenarioId, remaining, status, speaking, notice, turns, liveCaption, children }: LiveConversationViewProps) {
+  const background = scenarioId ? scenarioBackgrounds[scenarioId] : undefined
+  const caption = liveCaption || turns.findLast(turn => turn.role === 'assistant')?.content
+
+  return <div className="conv-wrap conv-wrap-live">
+    {background && <div
+      aria-hidden="true"
+      className="conv-scenario-background"
+      style={{ backgroundImage: `url("${import.meta.env.BASE_URL}scenario%20backgrounds/${encodeURIComponent(background)}")` }}
+    />}
+    <header className="conv-header conv-live-header">
+      <h1 className="conv-title">Order lunch at a café</h1>
+      <p className="conv-setting">B1 · 5 min</p>
+      <p>Ask for a recommendation, check an ingredient, and place your order.</p>
+    </header>
     <div className="conv-content">
-      <header className="conv-header">
-        <h1 className="conv-title">Order lunch at a café</h1>
-        <p className="conv-setting">B1 · 5 min</p>
-        <p>Ask for a recommendation, check an ingredient, and place your order.</p>
-      </header>
-      <div className="conv-timer" aria-label="Time remaining">
-        {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
-      </div>
-      <p role="status">
-        {phase === 'connecting' && 'Connecting…'}
-        {phase === 'active' && (speaking ? 'Waiter speaking' : muted ? 'Microphone off' : 'Listening')}
-        {phase === 'saving' && 'Saving your transcript…'}
-      </p>
+      {caption && <div className="conv-live-caption">
+        <strong>Waiter</strong>
+        <p lang="es">{caption}</p>
+      </div>}
       {notice && <p role="alert">{notice}</p>}
-      <Transcript turns={turns} />
-      <div className="conv-controls">
-        {phase === 'idle' && <Button onClick={() => void start()}>Start conversation</Button>}
-        {phase === 'active' && <>
-          <Button variant="outline" onClick={() => {
-            active.current?.live.setMuted(!muted)
-            setMuted(!muted)
-          }}>{muted ? 'Unmute' : 'Mute'}</Button>
-          <Button variant="destructive" onClick={() => {
-            if (active.current) finish(active.current, 'completed')
-          }}>End session</Button>
-        </>}
-        {phase === 'connecting' && <Button variant="outline" onClick={() => {
-          const attempt = active.current
-          if (!attempt) return
-          attempt.cancelled = true
-          stop(attempt, 'abandoned')
-          void persistEnd(attempt).catch(() => undefined)
-          active.current = null
-          setPhase('idle')
-        }}>Cancel</Button>}
-        {phase === 'ended' && <Button onClick={() => {
-          if (active.current) void save(active.current)
-        }}>Retry save</Button>}
+      <div className="conv-live-footer">
+        <div className="conv-live-meta">
+          <p className="conv-live-status" role="status">
+            {status && <span aria-hidden="true" className={`conv-live-wave${speaking ? ' conv-live-wave-speaking' : ''}`}>
+              <span /><span /><span />
+            </span>}
+            {status}
+          </p>
+          <span className={`conv-live-timer${remaining <= 30 ? ' conv-live-timer-urgent' : ''}`}>
+            {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')} left
+          </span>
+        </div>
+        <div className="conv-controls">{children}</div>
       </div>
+      {turns.length > 0 && <details className="conv-live-transcript">
+        <summary><span className="conv-show-transcript">Show transcript</span><span className="conv-hide-transcript">Hide transcript</span></summary>
+        <Transcript turns={turns} />
+      </details>}
     </div>
   </div>
+}
+
+function LiveControls({ muted, onToggleMute, onEnd }: {
+  muted: boolean
+  onToggleMute: () => void
+  onEnd: () => void
+}) {
+  return <>
+    <Button variant="outline" className="conv-live-mute" onClick={onToggleMute}>{muted ? 'Unmute mic' : 'Mute mic'}</Button>
+    <Button variant="destructive" className="conv-live-end" onClick={onEnd}>End session</Button>
+  </>
+}
+
+const previewTurns: TranscriptTurn[] = [
+  { id: '1', role: 'assistant', content: '¡Hola! ¿Qué le gustaría pedir?', partial: false },
+  { id: '2', role: 'user', content: '¿Qué me recomienda para almorzar?', partial: false },
+  { id: '3', role: 'assistant', content: 'Le recomiendo la tortilla española. ¿Quiere probarla?', partial: false },
+]
+
+export function LiveConversationPreview() {
+  const [muted, setMuted] = useState(false)
+  const [ended, setEnded] = useState(false)
+
+  return <LiveConversationView
+    scenarioId={CAFE_SCENARIO_ID}
+    remaining={ended ? CAFE_DURATION_SECONDS : 274}
+    status={ended ? 'Preview ended' : muted ? 'Mic off' : 'Listening'}
+    turns={ended ? [] : previewTurns}
+  >
+    {ended ? <Button onClick={() => { setMuted(false); setEnded(false) }}>Restart preview</Button>
+      : <LiveControls muted={muted} onToggleMute={() => setMuted(!muted)} onEnd={() => setEnded(true)} />}
+  </LiveConversationView>
 }
 
 export function LiveSessionRecap() {
