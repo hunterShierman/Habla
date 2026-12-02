@@ -98,6 +98,13 @@ def cafe_setup(model: str, profile: dict) -> dict:
         "model": f"models/{model}",
         "generationConfig": {"responseModalities": ["AUDIO"]},
         "systemInstruction": {"parts": [{"text": instruction}]},
+        "tools": [{"functionDeclarations": [{
+            "name": "end_scenario",
+            "description": (
+                "Signal that the scenario's ending condition has been met. "
+                "Call before speaking the final farewell."
+            ),
+        }]}],
         "inputAudioTranscription": {},
         "outputAudioTranscription": {},
     }

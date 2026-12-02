@@ -169,6 +169,7 @@ export function LiveConversationPage() {
         queueTurn(attempt, turn)
       },
       disconnected() { finish(attempt, 'abandoned') },
+      completed() { finish(attempt, 'completed') },
     })
     const attempt: Attempt = {
       live, cancelled: false, pending: new Map(), sequence: 0, writes: Promise.resolve(),

@@ -35,6 +35,7 @@ def test_live_session_start_finish_and_owner_scope():
             assert prompt.startswith("# Order lunch at a café\n")
             assert "Madrid, Spain" in prompt
             assert "## Ending the roleplay" in prompt
+            assert setup["tools"][0]["functionDeclarations"][0]["name"] == "end_scenario"
             assert "Coaching mode: gentle." in prompt
             assert "Preferred Spanish variety: Mexican Spanish." in prompt
             assert setup["inputAudioTranscription"] == setup["outputAudioTranscription"] == {}

@@ -1,6 +1,8 @@
 interface ServerMessage {
   setupComplete?: object
   goAway?: object
+  toolCall?: { functionCalls: { id: string; name: string }[] }
+  toolCallCancellation?: { ids: string[] }
   serverContent?: {
     inputTranscription?: { text?: string; finished?: boolean }
     outputTranscription?: { text?: string; finished?: boolean }
@@ -16,6 +18,7 @@ interface LiveCallbacks {
   caption?: (text: string) => void
   turn: (role: 'assistant' | 'user', text: string, partial: boolean) => void
   disconnected: () => void
+  completed: () => void
 }
 
 const endpoint = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained'
@@ -30,6 +33,8 @@ export class GeminiLive {
   private inputText = ''
   private outputText = ''
   private outputComplete = false
+  private playedOutput = false
+  private endingCallId?: string
   private closed = false
   private ready = false
   private muted = false
@@ -96,11 +101,22 @@ export class GeminiLive {
       clearTimeout(this.setupTimeout)
       this.ready = true
       this.callbacks.ready()
-      this.send({ realtimeInput: { text: 'Saluda al cliente y ofrece los dos platos del menú.' } })
+      this.send({ realtimeInput: { text: 'Saluda al cliente y pregúntale cómo le va el día.' } })
     }
     if (message.goAway) {
       this.callbacks.disconnected()
       return
+    }
+    if (message.toolCallCancellation?.ids.includes(this.endingCallId ?? '')) {
+      this.endingCallId = undefined
+    }
+    if (message.toolCall) {
+      const functionResponses = message.toolCall.functionCalls.map(({ id, name }) => {
+        if (name !== 'end_scenario') return { id, name, response: { error: 'Unknown tool' } }
+        this.endingCallId = id
+        return { id, name, response: { instruction: 'Say your brief final farewell aloud now.' } }
+      })
+      this.send({ toolResponse: { functionResponses } })
     }
     const content = message.serverContent
     if (!content) return
@@ -118,10 +134,11 @@ export class GeminiLive {
       }
     }
     if (content.interrupted) {
+      this.endingCallId = undefined
       this.flush('assistant', true)
     } else if (content.turnComplete) {
       this.outputComplete = true
-      if (!this.output.size) this.flush('assistant', false)
+      this.finishOutput()
     }
   }
 
@@ -131,8 +148,19 @@ export class GeminiLive {
     else {
       this.outputText = ''
       this.outputComplete = false
+      this.playedOutput = false
     }
     if (text.trim()) this.callbacks.turn(role, text.trim(), partial)
+  }
+
+  private finishOutput() {
+    if (!this.outputComplete || this.output.size) return
+    const completed = this.endingCallId && this.playedOutput && this.outputText.trim()
+    this.flush('assistant', false)
+    if (completed) {
+      this.endingCallId = undefined
+      this.callbacks.completed()
+    }
   }
 
   private play(encoded: string) {
@@ -149,12 +177,13 @@ export class GeminiLive {
     source.connect(this.audio.destination)
     const wasSilent = this.output.size === 0
     this.output.add(source)
+    this.playedOutput = true
     source.onended = () => {
       this.output.delete(source)
       source.disconnect()
       if (this.output.size === 0 && !this.closed) {
-        if (this.outputComplete) this.flush('assistant', false)
         this.callbacks.speaking(false)
+        this.finishOutput()
       }
     }
     this.outputTime = Math.max(this.outputTime, this.audio.currentTime + 0.015)
