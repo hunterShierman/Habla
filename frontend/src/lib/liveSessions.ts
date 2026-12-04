@@ -1,7 +1,29 @@
 import { supabase } from '@/lib/supabase'
 
-export const CAFE_SCENARIO_ID = '4e29a1fd-b295-4a96-a742-7f871ba103f8'
-export const CAFE_DURATION_SECONDS = 300
+export interface LiveScenario {
+  id: string
+  title: string
+  description: string
+  introduction: string
+  role_description: string
+  city: string
+  cefr_level: string
+  duration_seconds: number
+  estimated_minutes: string
+  featured: boolean
+  background: string
+  card_image: string
+  category: string
+  partner_name: string
+}
+
+export function scenarioAsset(path: string) {
+  return import.meta.env.BASE_URL + path.split('/').map(encodeURIComponent).join('/')
+}
+
+export function listLiveScenarios(signal: AbortSignal) {
+  return liveRequest<LiveScenario[]>('/scenarios', { signal })
+}
 
 export interface LiveTurn {
   id: string
@@ -25,9 +47,10 @@ export async function liveRequest<T = void>(
   const { data } = await supabase.auth.getSession()
   if (!data.session) throw new Error('Sign in again to continue.')
   const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+  const timeout = AbortSignal.timeout(12_000)
   const response = await fetch(`${base}/api/live-sessions${path}`, {
-    signal: AbortSignal.timeout(12_000),
     ...options,
+    signal: options.signal ? AbortSignal.any([options.signal, timeout]) : timeout,
     headers: {
       Authorization: `Bearer ${data.session.access_token}`,
       'Content-Type': 'application/json',

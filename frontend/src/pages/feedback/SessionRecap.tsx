@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { CAFE_SCENARIO_ID, liveRequest } from '@/lib/liveSessions'
+import { liveRequest } from '@/lib/liveSessions'
 import { dimensionLabels, FeedbackRequestError, requestFeedback } from '@/lib/feedback'
 import type { CoachingItem, SessionFeedback } from '@/lib/feedback'
 import './SessionRecap.css'
@@ -12,6 +12,8 @@ import { ScoringRubric } from './ScoringRubric'
 interface Transcript {
   status: string
   started_at?: string
+  scenario_id?: string | null
+  partner_name?: string | null
   scenario_title?: string | null
   turns: { id: string; role: 'user' | 'assistant'; content: string; partial: boolean }[]
 }
@@ -110,7 +112,9 @@ function RecapView({ transcript, feedback, sessionError, feedbackError, onRetry 
   }
   return <div className="session-recap">
     <header className="recap-header">
-      <Link to={`/scenarios/${CAFE_SCENARIO_ID}`}>Back to scenario</Link>
+      <Link to={transcript?.scenario_id ? `/scenarios/${transcript.scenario_id}` : '/dashboard'}>
+        {transcript?.scenario_id ? 'Back to scenario' : 'Back to practice'}
+      </Link>
       <h1>{scenarioTitle(transcript?.scenario_title ?? 'Your Session Review')}</h1>
       <div className="recap-meta">
         {date && <time dateTime={date}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))}</time>}
@@ -187,11 +191,11 @@ function RecapView({ transcript, feedback, sessionError, feedbackError, onRetry 
       <summary>Conversation Transcript <span>{transcript.turns.length} turns</span></summary>
       {transcript.turns.length === 0 && <p>No conversation was captured for this session.</p>}
       {transcript.turns.map(turn => <article id={`turn-${turn.id}`} key={turn.id} tabIndex={-1}>
-        <h3>{turn.role === 'user' ? 'You' : 'Waiter'}{turn.partial && ' (partial)'}</h3><p lang="es">{turn.content}</p>
+        <h3>{turn.role === 'user' ? 'You' : transcript.partner_name ?? 'Conversation partner'}{turn.partial && ' (partial)'}</h3><p lang="es">{turn.content}</p>
       </article>)}
     </details>}
     <nav className="recap-actions" aria-label="After your session">
-      <Link className={buttonVariants()} to={`/scenarios/${CAFE_SCENARIO_ID}/live`}>Practice again</Link>
+      {transcript?.scenario_id && <Link className={buttonVariants()} to={`/scenarios/${transcript.scenario_id}/live`}>Practice again</Link>}
       <Link className={buttonVariants({ variant: 'outline' })} to="/dashboard">Back to dashboard</Link>
     </nav>
   </div>
@@ -201,6 +205,7 @@ function RecapView({ transcript, feedback, sessionError, feedbackError, onRetry 
 export function SessionRecapPreview() {
   const [state, setState] = useState('ready')
   const transcript: Transcript = {
+    partner_name: 'Waiter',
     status: 'completed', started_at: '2026-12-04T15:00:00Z', scenario_title: 'Order lunch at a café',
     turns: [
       { id: 'sample-1', role: 'assistant', content: '¡Buenos días! ¿Qué le apetece tomar?', partial: false },

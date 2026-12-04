@@ -4,7 +4,8 @@ import { Link, useParams } from 'react-router-dom'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { MOCK_MODE, supabase } from '@/lib/supabase'
 import { MOCK_SCENARIOS } from '@/lib/mockData'
-import { CAFE_SCENARIO_ID } from '@/lib/liveSessions'
+import { listLiveScenarios, scenarioAsset } from '@/lib/liveSessions'
+import type { LiveScenario } from '@/lib/liveSessions'
 import type { Scenario } from '@/types'
 import './ScenarioDetailPage.css'
 
@@ -19,7 +20,7 @@ interface Attempt {
 /** Present a scenario and the current learner's past sessions before starting audio. */
 export function ScenarioDetailPage() {
   const { id } = useParams()
-  const [scenario, setScenario] = useState<Scenario>()
+  const [scenario, setScenario] = useState<Scenario | LiveScenario>()
   const [attempts, setAttempts] = useState<Attempt[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -42,8 +43,7 @@ export function ScenarioDetailPage() {
         const { data: auth } = await supabase.auth.getSession()
         if (!auth.session) throw new Error('Sign in again to view this scenario.')
         const [scene, history] = await Promise.all([
-          supabase.from('scenarios').select('*').eq('id', id!).eq('is_active', true)
-            .abortSignal(controller.signal).maybeSingle(),
+          listLiveScenarios(controller.signal),
           supabase.from('sessions')
             .select('id,status,started_at,duration_seconds,session_feedback(result)')
             .eq('scenario_id', id!).eq('user_id', auth.session.user.id)
@@ -51,9 +51,9 @@ export function ScenarioDetailPage() {
             .order('started_at', { ascending: false }).order('id', { ascending: false })
             .limit(limit + 1).abortSignal(controller.signal),
         ])
-        if (scene.error || history.error) throw new Error('Could not load this scenario and its history. Try again.')
+        if (history.error) throw new Error('Could not load this scenario and its history. Try again.')
         if (controller.signal.aborted) return
-        setScenario(scene.data ?? undefined)
+        setScenario(scene.find(item => item.id === id))
         // The unique session_id foreign key makes feedback a one-to-one relation.
         const rows = history.data as unknown as Attempt[]
         setAttempts(rows.slice(0, limit))
@@ -68,8 +68,7 @@ export function ScenarioDetailPage() {
     return () => controller.abort()
   }, [id, limit, retry])
 
-  const cafe = id === CAFE_SCENARIO_ID
-  const available = MOCK_MODE || cafe
+  const live = scenario && 'background' in scenario ? scenario : undefined
   const completed = attempts.some(attempt => attempt.status === 'completed')
 
   return <div className="scenario-detail">
@@ -79,14 +78,14 @@ export function ScenarioDetailPage() {
     {!loading && !error && !scenario && <h1>Scenario unavailable</h1>}
     {scenario && !error && <>
       <section className="scenario-detail-intro">
-        {cafe && <img src={`${import.meta.env.BASE_URL}scenario%20backgrounds/cafe%20background.jpg`} alt="The neighborhood café where your conversation takes place" />}
+        {live && <img src={scenarioAsset(live.background)} alt="" />}
         <div className="scenario-detail-brief">
-          <p className="scenario-detail-meta">{cafe ? 'Madrid, Spain · B1 · About 5 minutes' : `${scenario.difficulty} · About 5 minutes`}</p>
+          <p className="scenario-detail-meta">{live
+            ? `${live.city} · ${live.cefr_level} · ${live.estimated_minutes} min`
+            : 'difficulty' in scenario ? `${scenario.difficulty} · About 5 minutes` : null}</p>
           <h1>{scenarioTitle(scenario.title)}</h1>
-          <p>{cafe ? 'Step into a neighborhood café and chat with a friendly waiter. Order something you like and let the conversation unfold.' : scenario.setting}</p>
-          {available
-            ? <Link className={buttonVariants({ size: 'lg' })} to={`/scenarios/${id}/live`}>{completed ? 'Practice again' : 'Start conversation'}</Link>
-            : <p>Live practice for this scenario is coming soon.</p>}
+          <p>{'introduction' in scenario ? scenario.introduction : scenario.setting}</p>
+          <Link className={buttonVariants({ size: 'lg' })} to={`/scenarios/${id}/live`}>{completed ? 'Practice again' : 'Start conversation'}</Link>
         </div>
       </section>
       <section className="scenario-detail-history" aria-labelledby="attempts-heading">

@@ -2,8 +2,9 @@ import { scenarioTitle } from '@/lib/scenarioTitle'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buttonVariants } from '@/components/ui/button'
+import { scenarioAsset } from '@/lib/liveSessions'
+import type { LiveScenario } from '@/lib/liveSessions'
 import { MOCK_MODE } from '@/lib/supabase'
-import { CAFE_SCENARIO_ID } from '@/lib/liveSessions'
 
 const previews = [
   { title: 'Un Café, por Favor', description: 'Order your morning coffee, choose a pastry, and ask for the bill.', level: 'Beginner', duration: '5 min', setting: 'At the café', category: 'Food & drink', color: 'peach' },
@@ -14,29 +15,41 @@ const previews = [
 
 type Preview = typeof previews[number]
 
-function ScenarioCard({ scenario }: { scenario: Preview }) {
-  const index = previews.indexOf(scenario)
-  const live = index === 0 && !MOCK_MODE
+function ScenarioCard({ scenario, image, id }: { scenario: Preview; image: string; id?: string }) {
   const content = <>
-    <img src={`/images/scenario-${index + 1}.png`} alt={scenario.setting} className="scenario-preview-image" width="1024" height="512" />
+    <img src={scenarioAsset(image)} alt="" className="scenario-preview-image" width="1024" height="512" />
     <div className="scenario-preview-body">
-      <h3>{live ? 'Order Lunch at a Café' : scenarioTitle(scenario.title)}</h3>
-      <p className="scenario-preview-description">{live
-        ? 'Chat with a friendly waiter at a neighborhood caf? in Madrid.'
-        : scenario.description}</p>
-      <div className="scenario-preview-meta"><span>{live ? 'B1' : scenario.level}</span><span>{scenario.duration}</span></div>
-      {live && <span className={buttonVariants({ variant: 'outline' })}>Open scenario</span>}
+      <h3>{scenarioTitle(scenario.title)}</h3>
+      <p className="scenario-preview-description">{scenario.description}</p>
+      <div className="scenario-preview-meta"><span>{scenario.level}</span><span>{scenario.duration}</span></div>
+      {id && <span className={buttonVariants({ variant: 'outline' })}>Open scenario</span>}
     </div>
   </>
   const className = `scenario-preview-card scenario-preview-${scenario.color}`
-  return live
-    ? <Link className={className} to={`/scenarios/${CAFE_SCENARIO_ID}`}>{content}</Link>
+  return id
+    ? <Link className={className} to={`/scenarios/${id}`}>{content}</Link>
     : <article className={className}>{content}</article>
 }
 
-export function ScenarioPreviews() {
+export function ScenarioPreviews({ scenarios }: { scenarios: LiveScenario[] }) {
   const [category, setCategory] = useState('All scenarios')
-  const visible = previews.filter(scenario => category === 'All scenarios' || scenario.category === category)
+  const liveCards = scenarios.map(scene => ({
+    id: scene.id, image: scene.card_image,
+    featured: scene.featured,
+    scenario: {
+      title: scene.title, description: scene.description, level: scene.cefr_level,
+      duration: `${scene.estimated_minutes} min`, setting: scene.city,
+      category: scene.category, color: 'peach',
+    },
+  }))
+  const cards = [
+    ...liveCards.filter(card => card.featured),
+    ...previews.map((scenario, index) => ({ id: undefined, image: `images/scenario-${index + 1}.png`, scenario }))
+      .slice(MOCK_MODE ? 0 : 1),
+    ...liveCards.filter(card => !card.featured),
+  ]
+  const categories = ['All scenarios', ...new Set(cards.map(card => card.scenario.category))]
+  const visible = cards.filter(card => category === 'All scenarios' || card.scenario.category === category)
   return <section aria-labelledby="scenario-preview-title" className="scenario-previews">
     <div className="dash-browser-header">
       <div><h2 id="scenario-preview-title" className="dash-section-title">Where Will Spanish Take You?</h2>
@@ -44,9 +57,9 @@ export function ScenarioPreviews() {
       <span className="scenario-preview-note">{visible.length} scenarios to explore</span>
     </div>
     <div className="figma-topic-filters" role="group" aria-label="Scenario topics">
-      {['All scenarios', 'Food & drink', 'Out & about', 'Travel'].map(topic => <button type="button" key={topic} aria-pressed={category === topic} onClick={() => setCategory(topic)}>{topic}</button>)}
+      {categories.map(topic => <button type="button" key={topic} aria-pressed={category === topic} onClick={() => setCategory(topic)}>{topic}</button>)}
       <span>Visual previews ? more conversations coming soon</span>
     </div>
-    <div className="scenario-preview-grid">{visible.slice(0, 4).map(scenario => <ScenarioCard key={scenarioTitle(scenario.title)} scenario={scenario} />)}</div>
+    <div className="scenario-preview-grid">{visible.map(card => <ScenarioCard key={card.id ?? card.scenario.title} {...card} />)}</div>
   </section>
 }

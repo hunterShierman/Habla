@@ -12,7 +12,8 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from app.feedback import (
     CoachFeedback, EvidenceTurn, SessionFeedback, build_session_feedback, insufficient_feedback,
 )
-from app.live_sessions import CAFE_ID, Data, User
+from app.live_sessions import Data, User
+from app.scenarios import SCENARIOS, Scenario
 
 router = APIRouter(prefix="/sessions", tags=["feedback"])
 logger = logging.getLogger(__name__)
@@ -40,8 +41,9 @@ async def read_feedback(session_id: UUID, response: Response, user: User, data: 
     return result
 
 
-async def grade(request: Request, data: Data, transcript: list[EvidenceTurn]) -> CoachFeedback:
-    """Request schema-constrained neutral B1 feedback from Gemini."""
+async def grade(request: Request, data: Data, transcript: list[EvidenceTurn],
+                scenario: Scenario) -> CoachFeedback:
+    """Request schema-constrained neutral feedback from Gemini."""
     settings = request.app.state.settings
     if not settings.gemini_api_key:
         raise ValueError("Coaching provider is not configured")
@@ -59,8 +61,8 @@ async def grade(request: Request, data: Data, transcript: list[EvidenceTurn]) ->
         json={
             "systemInstruction": {"parts": [{"text": instruction}]},
             "contents": [{"role": "user", "parts": [{"text": json.dumps({
-                "assessment_cefr_level": "B1",
-                "scenario_context": (PROMPTS / "scenario-01.md").read_text(encoding="utf-8"),
+                "assessment_cefr_level": scenario.cefr_level,
+                "scenario_context": scenario.prompt_path.read_text(encoding="utf-8"),
                 "transcript": [turn.model_dump() for turn in transcript],
             }, ensure_ascii=False)}]}],
             "generationConfig": {
@@ -89,7 +91,8 @@ async def generate_feedback(session_id: UUID, request: Request, response: Respon
         return saved
     if not session["ended_at"]:
         raise HTTPException(409, "End the session before requesting feedback.")
-    if session["scenario_id"] != str(CAFE_ID):
+    scenario = SCENARIOS.get(session["scenario_id"])
+    if scenario is None:
         raise HTTPException(409, "Feedback is unavailable for this scenario.")
     claim = {"p_session_id": str(session_id), "p_claim_id": str(uuid4())}
     claimed = await data.call("POST", "rpc/claim_session_feedback", json=claim)
@@ -106,9 +109,9 @@ async def generate_feedback(session_id: UUID, request: Request, response: Respon
         })
         transcript = [EvidenceTurn.model_validate(row) for row in rows]
         usable = any(turn.role == "user" and turn.content.strip() for turn in transcript)
-        feedback = await grade(request, data, transcript) if usable else insufficient_feedback()
+        feedback = await grade(request, data, transcript, scenario) if usable else insufficient_feedback()
         result = build_session_feedback(feedback, transcript, session_id=session_id,
-                                        assessment_cefr_level="B1", generated_at=datetime.now(UTC))
+                                        assessment_cefr_level=scenario.cefr_level, generated_at=datetime.now(UTC))
         if not await data.call("POST", "rpc/finish_session_feedback",
                                json={**claim, "p_result": result.model_dump(mode="json")}):
             raise HTTPException(409, "Feedback generation expired. Try again.")

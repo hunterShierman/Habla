@@ -24,18 +24,20 @@ For each dimension, return an integer from 0 to 4 or mark it as insufficient evi
 
 ## Role participation and partial attempts
 
-Assess how naturally the learner participates as their assigned character. Allow small talk, personal questions, humor, unusual orders, requests for help, and polite decisions to leave. Judge detours in context. Treat an explicit request to stop as an exercise control. Judge language quality independently of role participation.
+Assess how naturally the learner participates as their assigned character. Allow small talk, personal questions, humor, requests for help, and polite decisions to leave. Judge detours in context. Treat an explicit request to stop as an exercise control. Judge language quality independently of role participation.
 
-The learner can choose how the exchange unfolds. Asking for recommendations, checking ingredients, buying something, and answering a payment question are optional conversational choices. Assess the language they demonstrate without requiring a checklist of actions.
+The learner can take the conversation in any plausible direction. Assess the language they demonstrate and leave unattempted topics out of the rating.
 
 Scenario completion records how the roleplay ended. An early exit can still earn feedback on demonstrated skills. If any dimension has insufficient evidence, return the supported ratings and feedback without an overall score. Otherwise, the backend calculates the overall score out of 100 by multiplying each rating divided by 4 by its percentage weight, summing the results, and rounding to the nearest integer.
 
-## Madrid caf? examples
+## General grading examples
 
-- **Direct order.** ?Para m?, el s?ndwich de pollo? provides evidence of clear communication and appropriate role participation. Evaluate the language used even if the learner never asks for a recommendation or ingredients.
-- **Natural detour.** Asking the waiter how their day is going fits a caf? conversation.
-- **Role change.** Repeatedly instructing the waiter to become a pirate provides evidence for a lower role-participation rating. A single joke should be interpreted in context.
-- **Situational language.** ?Quiero un caf? con leche? is clear, and its tone depends on the surrounding exchange. ??Me pone un caf? con leche, por favor?? is a courteous option in Madrid. Use it as a coaching suggestion when helpful.
+These examples illustrate how to apply the same rubric across settings and CEFR levels. For each assessment, use the actual scenario's setting, roles, assessment level, and transcript as the basis for ratings and feedback.
+
+- **Clarity in a Madrid café (A2).** “Para mí, el sándwich de pollo, por favor” can demonstrate clear intent and tone suited to the exchange even if the learner goes straight to ordering.
+- **Interaction and register in a Mexico City cantina (B1).** “¡Qué buena noticia! ¿Y cuándo empiezas?” responds naturally to a friend's news and builds on what they said. A shift to the learner's own work or studies can fit the scene. Interpret jokes and detours in context.
+- **Negotiation at a hotel (B2).** Explaining what was arranged on the phone, clarifying why the offered room is unsuitable, and proposing an alternative can demonstrate effective interaction even if the receptionist cannot resolve the problem.
+- **Limited evidence in a short exchange (any level).** A greeting and an early goodbye may establish an appropriate tone while leaving too little evidence to rate other skills. Use the applicable anchors where the transcript supports them and mark the remaining dimensions as insufficient evidence.
 
 ## Coaching feedback
 

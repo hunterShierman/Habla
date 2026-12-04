@@ -4,10 +4,11 @@ import json
 from datetime import UTC, datetime
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
-from app.live_sessions import CAFE_ID
 from app.main import create_app
+from app.scenarios import CAFE_ID, CANTINA_ID, SCENARIOS
 from app.settings import Settings
 
 OWNER = "00000000-0000-4000-8000-000000000001"
@@ -16,9 +17,12 @@ SESSION = "00000000-0000-4000-8000-000000000003"
 TURN = "00000000-0000-4000-8000-000000000004"
 
 
-def test_live_session_start_finish_and_owner_scope():
+@pytest.mark.parametrize("scenario_id", [CAFE_ID, CANTINA_ID])
+def test_live_session_start_finish_and_owner_scope(scenario_id):
     session = {}
     turns = {}
+    scene = SCENARIOS[str(scenario_id)]
+    scenario_active = True
 
     def upstream(request: httpx.Request):
         path = request.url.path
@@ -32,19 +36,21 @@ def test_live_session_start_finish_and_owner_scope():
             assert body["uses"] == 1
             setup = body["bidiGenerateContentSetup"]
             prompt = setup["systemInstruction"]["parts"][0]["text"]
-            assert prompt.startswith("# Order lunch at a café\n")
-            assert "Madrid, Spain" in prompt
+            assert prompt.startswith(f"# {scene.title}\n")
+            assert scene.city in prompt
+            assert f"Target CEFR level: {scene.cefr_level}." in prompt
             assert "## Ending the roleplay" in prompt
             assert setup["tools"][0]["functionDeclarations"][0]["name"] == "end_scenario"
             assert "Coaching mode:" not in prompt
             assert "Preferred Spanish variety:" not in prompt
-            assert "Use everyday Spanish from Spain throughout the scene." in prompt
+            assert ("Use everyday Spanish from Spain" if scenario_id == CAFE_ID else "Use everyday Mexican Spanish") in prompt
             assert setup["inputAudioTranscription"] == setup["outputAudioTranscription"] == {}
             return httpx.Response(200, json={"name": "auth_tokens/test"})
         assert request.headers["apikey"] == "publishable"
         if path == "/rest/v1/scenarios":
-            assert request.url.params["id"] == f"eq.{CAFE_ID}"
-            return httpx.Response(200, json=[{"id": str(CAFE_ID)}])
+            assert request.url.params["is_active"] == "eq.true"
+            assert request.url.params.get("id") in (None, f"eq.{scenario_id}")
+            return httpx.Response(200, json=[{"id": str(scenario_id)}] if scenario_active else [])
         if path == "/rest/v1/profiles":
             return httpx.Response(200, json=[{
                 "coaching_mode": "gentle", "dialect_preference": "Mexican Spanish",
@@ -80,10 +86,20 @@ def test_live_session_start_finish_and_owner_scope():
     other = {"Authorization": "Bearer other"}
     path = "/api/live-sessions"
     with TestClient(app) as client:
-        result = client.post(path, headers=owner, json={"scenario_id": str(CAFE_ID)})
+        catalog = client.get(f"{path}/scenarios", headers=owner)
+        assert catalog.status_code == 200
+        entry, = catalog.json()
+        assert entry["id"] == str(scenario_id)
+        assert entry["cefr_level"] == scene.cefr_level
+        assert entry["duration_seconds"] == scene.duration_seconds
+        assert "prompt_filename" not in entry
+        scenario_active = False
+        assert client.get(f"{path}/scenarios", headers=owner).json() == []
+        scenario_active = True
+        result = client.post(path, headers=owner, json={"scenario_id": str(scenario_id)})
         assert result.status_code == 201
         assert result.headers["Cache-Control"] == "no-store"
-        assert result.json()["duration_seconds"] == 300
+        assert result.json()["duration_seconds"] == scene.duration_seconds
         assert session["status"] == "abandoned"
         path += f"/{SESSION}"
         assert client.post(f"{path}/ready", headers=owner).status_code == 204
@@ -96,6 +112,8 @@ def test_live_session_start_finish_and_owner_scope():
         assert client.patch(path, headers=owner, json={**completion, "status": "abandoned"}).status_code == 204
         recap = client.get(path, headers=owner)
         assert recap.json()["status"] == "completed"
+        assert recap.json()["scenario_id"] == str(scenario_id)
+        assert recap.json()["scenario_title"] == scene.title
         assert len(recap.json()["turns"]) == 1
         assert recap.json()["turns"][0]["partial"] is True
         assert client.get(path, headers=other).status_code == 404

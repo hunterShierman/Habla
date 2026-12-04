@@ -101,7 +101,7 @@ export class GeminiLive {
       clearTimeout(this.setupTimeout)
       this.ready = true
       this.callbacks.ready()
-      this.send({ realtimeInput: { text: 'Saluda al cliente y pregúntale cómo le va el día.' } })
+      this.send({ realtimeInput: { text: 'Empieza la conversación con el saludo indicado para este escenario.' } })
     }
     if (message.goAway) {
       this.callbacks.disconnected()

@@ -5,7 +5,6 @@ import { MOCK_MODE } from '@/lib/supabase'
 import { MOCK_SCENARIOS } from '@/lib/mockData'
 import { useConversationStore } from '@/store/conversationStore'
 import { SESSION_DURATION_SECONDS } from '@/types'
-import { CAFE_SCENARIO_ID } from '@/lib/liveSessions'
 import { LiveConversationPage } from './LiveConversationPage'
 import './ConversationPage.css'
 
@@ -18,8 +17,7 @@ import './ConversationPage.css'
  */
 export function ConversationPage() {
   const { id } = useParams()
-  if (!MOCK_MODE && id === CAFE_SCENARIO_ID) return <LiveConversationPage />
-  if (!MOCK_MODE) return <p>This scenario is unavailable.</p>
+  if (!MOCK_MODE) return <LiveConversationPage key={id} />
   return <DemoConversationPage key={id} />
 }
 

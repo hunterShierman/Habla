@@ -1,7 +1,6 @@
-"""Authenticated café sessions and user-scoped transcript persistence."""
+"""Authenticated live scenarios and user-scoped transcript persistence."""
 
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -12,9 +11,8 @@ from pydantic import BaseModel, Field
 
 from app.auth import AuthenticatedUser, bearer_scheme, get_current_user
 
-CAFE_ID = UUID("4e29a1fd-b295-4a96-a742-7f871ba103f8")
-CAFE_PROMPT = Path(__file__).resolve().parents[1] / "system-prompts" / "scenario-01.md"
-DURATION = 300
+from app.scenarios import SCENARIOS, Scenario
+
 router = APIRouter(prefix="/live-sessions", tags=["live sessions"])
 User = Annotated[AuthenticatedUser, Depends(get_current_user)]
 
@@ -33,7 +31,7 @@ class Turn(BaseModel):
 
 class FinishSession(BaseModel):
     status: Literal["completed", "abandoned"]
-    duration_seconds: int = Field(ge=0, le=DURATION)
+    duration_seconds: int = Field(ge=0)
 
 
 class SessionData:
@@ -79,9 +77,9 @@ def session_data(
 Data = Annotated[SessionData, Depends(session_data)]
 
 
-def cafe_setup(model: str) -> dict:
+def scenario_setup(scenario: Scenario, model: str) -> dict:
     try:
-        prompt = CAFE_PROMPT.read_text(encoding="utf-8").strip()
+        prompt = scenario.prompt_path.read_text(encoding="utf-8").strip()
     except (OSError, UnicodeError) as error:
         raise HTTPException(503, "The scenario prompt is unavailable.") from error
     if not prompt:
@@ -90,7 +88,7 @@ def cafe_setup(model: str) -> dict:
     return {
         "model": f"models/{model}",
         "generationConfig": {"responseModalities": ["AUDIO"]},
-        "systemInstruction": {"parts": [{"text": prompt}]},
+        "systemInstruction": {"parts": [{"text": f"{prompt}\n\nTarget CEFR level: {scenario.cefr_level}."}]},
         "tools": [{"functionDeclarations": [{
             "name": "end_scenario",
             "description": (
@@ -103,7 +101,7 @@ def cafe_setup(model: str) -> dict:
     }
 
 
-async def mint_token(client: httpx.AsyncClient, key: str, setup: dict) -> str:
+async def mint_token(client: httpx.AsyncClient, key: str, setup: dict, duration: int) -> str:
     now = datetime.now(UTC)
     try:
         result = await client.post(
@@ -112,7 +110,7 @@ async def mint_token(client: httpx.AsyncClient, key: str, setup: dict) -> str:
             json={
                 "uses": 1,
                 "newSessionExpireTime": (now + timedelta(seconds=45)).isoformat(),
-                "expireTime": (now + timedelta(seconds=DURATION + 45)).isoformat(),
+                "expireTime": (now + timedelta(seconds=duration + 45)).isoformat(),
                 "bidiGenerateContentSetup": setup,
             },
         )
@@ -122,16 +120,24 @@ async def mint_token(client: httpx.AsyncClient, key: str, setup: dict) -> str:
         raise HTTPException(503, "Voice service is unavailable. Try again.") from error
 
 
+@router.get("/scenarios")
+async def list_scenarios(data: Data):
+    rows = await data.call("GET", "scenarios", params={"is_active": "eq.true", "select": "id"})
+    active = {row["id"] for row in rows}
+    return [scenario.public_metadata() for key, scenario in SCENARIOS.items() if key in active]
+
+
 @router.post("", status_code=201)
 async def start_session(body: StartSession, request: Request, response: Response,
                         user: User, data: Data):
-    if body.scenario_id != CAFE_ID:
+    scenario = SCENARIOS.get(str(body.scenario_id))
+    if scenario is None:
         raise HTTPException(404, "Live scenario not found.")
     settings = request.app.state.settings
     if not settings.gemini_api_key:
         raise HTTPException(503, "Voice service is not configured.")
     scenarios = await data.call("GET", "scenarios", params={
-        "id": f"eq.{CAFE_ID}", "is_active": "eq.true", "select": "id",
+        "id": f"eq.{scenario.id}", "is_active": "eq.true", "select": "id",
     })
     if not scenarios:
         raise HTTPException(404, "Live scenario not found.")
@@ -140,19 +146,19 @@ async def start_session(body: StartSession, request: Request, response: Response
     })
     if not profiles:
         raise HTTPException(409, "Practice profile is unavailable.")
-    setup = cafe_setup(settings.gemini_live_model)
-    token = await mint_token(data.client, settings.gemini_api_key.get_secret_value(), setup)
+    setup = scenario_setup(scenario, settings.gemini_live_model)
+    token = await mint_token(data.client, settings.gemini_api_key.get_secret_value(), setup, scenario.duration_seconds)
     now = datetime.now(UTC)
     await data.call("PATCH", "sessions", params={
-        "user_id": f"eq.{user.id}", "scenario_id": f"eq.{CAFE_ID}", "status": "eq.active",
-        "ended_at": "is.null", "started_at": f"lt.{(now - timedelta(seconds=DURATION + 60)).isoformat()}",
+        "user_id": f"eq.{user.id}", "scenario_id": f"eq.{scenario.id}", "status": "eq.active",
+        "ended_at": "is.null", "started_at": f"lt.{(now - timedelta(seconds=scenario.duration_seconds + 60)).isoformat()}",
     }, json={"status": "abandoned", "ended_at": now.isoformat()})
     # A failed or abandoned browser startup leaves a closed record.
     rows = await data.call("POST", "sessions", prefer="return=representation",
-                           json={"scenario_id": str(CAFE_ID), "status": "abandoned"})
+                           json={"scenario_id": str(scenario.id), "status": "abandoned"})
     response.headers["Cache-Control"] = "no-store"
     return {"id": rows[0]["id"], "token": token, "model": setup["model"],
-            "duration_seconds": DURATION}
+            "duration_seconds": scenario.duration_seconds}
 
 
 @router.post("/{session_id}/ready", status_code=204)
@@ -160,7 +166,7 @@ async def ready_session(session_id: UUID, user: User, data: Data):
     session = await data.owned_session(session_id, user)
     if (
         session["ended_at"]
-        or session["scenario_id"] != str(CAFE_ID)
+        or session["scenario_id"] not in SCENARIOS
         or datetime.fromisoformat(session["started_at"]) < datetime.now(UTC) - timedelta(seconds=60)
     ):
         raise HTTPException(409, "Session is closed.")
@@ -179,7 +185,10 @@ async def save_turn(session_id: UUID, turn: Turn, user: User, data: Data):
 
 @router.patch("/{session_id}", status_code=204)
 async def finish_session(session_id: UUID, body: FinishSession, user: User, data: Data):
-    await data.owned_session(session_id, user)
+    session = await data.owned_session(session_id, user)
+    scenario = SCENARIOS.get(session["scenario_id"])
+    if scenario and body.duration_seconds > scenario.duration_seconds:
+        raise HTTPException(422, "Session duration exceeds the scenario time limit.")
     await data.call("PATCH", "sessions", params={
         "id": f"eq.{session_id}", "ended_at": "is.null",
     }, json={**body.model_dump(), "ended_at": datetime.now(UTC).isoformat()})
@@ -192,6 +201,8 @@ async def read_session(session_id: UUID, user: User, data: Data):
         "session_id": f"eq.{session_id}",
         "select": "id,role,content,partial", "order": "sequence.asc.nullslast,created_at.asc,id.asc",
     })
+    scenario = SCENARIOS.get(session["scenario_id"])
     return {"status": session["status"], "turns": turns,
-            "started_at": session["started_at"],
-            "scenario_title": "Order lunch at a café" if session["scenario_id"] == str(CAFE_ID) else None}
+            "started_at": session["started_at"], "scenario_id": session["scenario_id"],
+            "scenario_title": scenario.title if scenario else None,
+            "partner_name": scenario.partner_name if scenario else None}

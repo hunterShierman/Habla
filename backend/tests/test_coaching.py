@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.feedback import insufficient_feedback
-from app.live_sessions import CAFE_ID
+from app.scenarios import CAFE_ID, CANTINA_ID, SCENARIOS
 from app.main import create_app
 from app.settings import Settings
 
@@ -16,8 +16,12 @@ OWNER = "00000000-0000-4000-8000-000000000001"
 OTHER = "00000000-0000-4000-8000-000000000002"
 
 
-@pytest.mark.parametrize("failure", [None, "timeout", "json", "quote", "empty"])
-def test_generation_retry_and_reuse(failure):
+@pytest.mark.parametrize(("scenario_id", "failure"), [
+    (CAFE_ID, None), (CAFE_ID, "timeout"), (CAFE_ID, "json"), (CAFE_ID, "quote"),
+    (CAFE_ID, "empty"), (CANTINA_ID, None),
+])
+def test_generation_retry_and_reuse(scenario_id, failure):
+    scene = SCENARIOS[str(scenario_id)]
     state = {"result": None, "claim": None, "calls": 0, "failure": failure}
     payload = insufficient_feedback().model_dump()
     for dimension in payload["dimensions"].values():
@@ -32,7 +36,8 @@ def test_generation_retry_and_reuse(failure):
             body = json.loads(request.content)
             assert "responseJsonSchema" in body["generationConfig"]
             context = json.loads(body["contents"][0]["parts"][0]["text"])
-            assert context["assessment_cefr_level"] == "B1"
+            assert context["assessment_cefr_level"] == scene.cefr_level
+            assert context["scenario_context"].startswith(f"# {scene.title}\n")
             assert "profile" not in context
             if state["failure"] == "timeout":
                 raise httpx.ReadTimeout("timeout", request=request)
@@ -43,7 +48,7 @@ def test_generation_retry_and_reuse(failure):
             return httpx.Response(200, json={"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": text}]}}]})
         if path.endswith("/sessions"):
             allowed = request.headers["Authorization"] == "Bearer owner"
-            return httpx.Response(200, json=[{"id": SESSION, "scenario_id": str(CAFE_ID), "ended_at": "2026-12-03T00:00:00Z"}] if allowed else [])
+            return httpx.Response(200, json=[{"id": SESSION, "scenario_id": str(scenario_id), "ended_at": "2026-12-03T00:00:00Z"}] if allowed else [])
         if path.endswith("/session_feedback"):
             return httpx.Response(200, json=[{"result": state["result"]}])
         if path.endswith("/session_messages"):

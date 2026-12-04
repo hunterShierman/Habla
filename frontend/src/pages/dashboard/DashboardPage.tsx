@@ -1,4 +1,6 @@
 import { useAuthStore } from '@/store/authStore'
+import { useLiveScenarios } from '@/lib/useLiveScenarios'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Session } from '@/types'
 import { LevelProgress, PracticeActivity, TodaysStop } from './PracticeProgress'
@@ -8,6 +10,8 @@ import './DashboardPage.css'
 
 export function DashboardPage() {
   const { profile } = useAuthStore()
+  const { scenarios, loading, error, retry } = useLiveScenarios()
+  const featured = scenarios.find(scenario => scenario.featured)
 
   if (!profile) {
     return <div className="dash-overview-grid" aria-label="Loading dashboard">
@@ -47,12 +51,14 @@ export function DashboardPage() {
           </div>
         </section>
         <div className="dash-overview-grid">
-          <TodaysStop />
+          {featured && <TodaysStop scenario={featured} />}
+          {loading && <Skeleton className="h-72 rounded-[18px]" aria-label="Loading scenarios" />}
+          {error && <div role="alert"><p>{error}</p><Button onClick={retry}>Try again</Button></div>}
           <LevelProgress profile={{ ...profile, cefr_level: 'B2', level: 11, total_xp: 2120 }} />
         </div>
         <CityPostcards />
         <PracticeActivity sessions={previewSessions} loading={false} failed={false} />
-        <ScenarioPreviews />
+        <ScenarioPreviews scenarios={scenarios} />
       </div>
     </div>
   )

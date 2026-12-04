@@ -106,6 +106,11 @@ For a new Supabase project, run the SQL files in
 [`supabase/migrations`](./supabase/migrations) in filename order in the SQL
 Editor. For an existing project, apply only the migrations it has yet to run.
 
+Edit playable scenario metadata in [`backend/app/scenarios.py`](./backend/app/scenarios.py)
+and roleplay prompts in [`backend/system-prompts/scenarios`](./backend/system-prompts/scenarios).
+The API serves catalog entries whose matching Supabase scenario rows are active.
+Keep the row IDs stable so previous attempts stay linked when content changes.
+
 The migration creates a profile with CEFR level A1, balanced coaching, and no
 regional dialect preference whenever a user signs up. The profile screen lets
 users change their CEFR level and coaching style; dialect selection is

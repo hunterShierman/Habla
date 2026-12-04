@@ -3,12 +3,10 @@ import type { ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { GeminiLive } from '@/lib/geminiLive'
-import { CAFE_DURATION_SECONDS, CAFE_SCENARIO_ID, liveRequest } from '@/lib/liveSessions'
-import type { LiveSession, LiveTurn } from '@/lib/liveSessions'
-
-const scenarioBackgrounds: Partial<Record<string, string>> = {
-  [CAFE_SCENARIO_ID]: 'cafe background.jpg',
-}
+import { liveRequest, scenarioAsset } from '@/lib/liveSessions'
+import type { LiveScenario, LiveSession, LiveTurn } from '@/lib/liveSessions'
+import { scenarioTitle } from '@/lib/scenarioTitle'
+import { useLiveScenarios } from '@/lib/useLiveScenarios'
 
 type Phase = 'idle' | 'connecting' | 'active' | 'saving' | 'ended'
 type Outcome = 'completed' | 'abandoned'
@@ -18,6 +16,7 @@ interface Attempt {
   live: GeminiLive
   id?: string
   startedAt?: number
+  duration: number
   timer?: ReturnType<typeof setInterval>
   cancelled: boolean
   ended?: { status: Outcome; duration_seconds: number }
@@ -26,12 +25,12 @@ interface Attempt {
   writes: Promise<void>
 }
 
-function Transcript({ turns }: { turns: TranscriptTurn[] }) {
+function Transcript({ turns, partner }: { turns: TranscriptTurn[]; partner: string }) {
   return <div className="conv-transcript" aria-label="Conversation transcript">
     {turns.length === 0 && <p className="conv-transcript-empty">Your conversation will appear here.</p>}
     {turns.map(turn => <div key={turn.id} className={`conv-bubble-row conv-bubble-row-${turn.role}`}>
       <div className={`conv-bubble conv-bubble-${turn.role}`}>
-        <strong>{turn.role === 'user' ? 'You' : 'Waiter'}{turn.partial && ' (partial)'}</strong>
+        <strong>{turn.role === 'user' ? 'You' : partner}{turn.partial && ' (partial)'}</strong>
         <div lang="es">{turn.content}</div>
       </div>
     </div>)}
@@ -64,7 +63,7 @@ function stop(attempt: Attempt, status: Outcome) {
   attempt.ended = {
     status,
     duration_seconds: attempt.startedAt
-      ? Math.min(CAFE_DURATION_SECONDS, Math.floor((Date.now() - attempt.startedAt) / 1000))
+      ? Math.min(attempt.duration, Math.floor((Date.now() - attempt.startedAt) / 1000))
       : 0,
   }
   clearInterval(attempt.timer)
@@ -72,11 +71,20 @@ function stop(attempt: Attempt, status: Outcome) {
 }
 
 export function LiveConversationPage() {
+  const { id } = useParams()
+  const { scenarios, loading, error, retry } = useLiveScenarios()
+  const scenario = scenarios.find(item => item.id === id)
+  if (loading) return <p role="status">Loading scenario…</p>
+  if (error) return <div role="alert"><p>{error}</p><Button onClick={retry}>Try again</Button></div>
+  if (!scenario) return <p>This scenario is unavailable.</p>
+  return <LiveAttempt scenario={scenario} />
+}
+
+function LiveAttempt({ scenario }: { scenario: LiveScenario }) {
   const navigate = useNavigate()
-  const { id: scenarioId } = useParams()
   const active = useRef<Attempt | null>(null)
   const [phase, setPhase] = useState<Phase>('idle')
-  const [remaining, setRemaining] = useState(CAFE_DURATION_SECONDS)
+  const [remaining, setRemaining] = useState(scenario.duration_seconds)
   const [speaking, setSpeaking] = useState(false)
   const [muted, setMuted] = useState(false)
   const [turns, setTurns] = useState<LiveTurn[]>([])
@@ -133,7 +141,7 @@ export function LiveConversationPage() {
     setLiveCaption('')
     setMuted(false)
     setSpeaking(false)
-    setRemaining(CAFE_DURATION_SECONDS)
+    setRemaining(scenario.duration_seconds)
     if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext) {
       setNotice('Microphone access requires a supported browser on HTTPS or localhost.')
       return
@@ -144,7 +152,8 @@ export function LiveConversationPage() {
     const live = new GeminiLive(audio, {
       ready() {
         attempt.startedAt = Date.now()
-        const deadline = attempt.startedAt + sessionDuration * 1000
+        const deadline = attempt.startedAt + attempt.duration * 1000
+        setRemaining(attempt.duration)
         setPhase('active')
         attempt.timer = setInterval(() => {
           const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
@@ -172,18 +181,17 @@ export function LiveConversationPage() {
       completed() { finish(attempt, 'completed') },
     })
     const attempt: Attempt = {
-      live, cancelled: false, pending: new Map(), sequence: 0, writes: Promise.resolve(),
+      live, duration: scenario.duration_seconds, cancelled: false, pending: new Map(), sequence: 0, writes: Promise.resolve(),
     }
-    let sessionDuration = CAFE_DURATION_SECONDS
     active.current = attempt
     try {
       await live.prepare()
       if (attempt.cancelled) return
       const session = await liveRequest<LiveSession>('', {
-        method: 'POST', body: JSON.stringify({ scenario_id: CAFE_SCENARIO_ID }),
+        method: 'POST', body: JSON.stringify({ scenario_id: scenario.id }),
       })
       attempt.id = session.id
-      sessionDuration = session.duration_seconds
+      attempt.duration = session.duration_seconds
       if (attempt.cancelled) {
         await persistEnd(attempt)
         return
@@ -204,10 +212,10 @@ export function LiveConversationPage() {
   }
 
   const status = phase === 'connecting' ? 'Connecting…'
-    : phase === 'active' ? (speaking ? 'Waiter speaking' : muted ? 'Mic off' : 'Listening')
+    : phase === 'active' ? (speaking ? `${scenario.partner_name} speaking` : muted ? 'Mic off' : 'Listening')
     : phase === 'saving' ? 'Saving your transcript…' : ''
 
-  return <LiveConversationView scenarioId={scenarioId} remaining={remaining} status={status} speaking={phase === 'active' && speaking} notice={notice} turns={turns} liveCaption={liveCaption}>
+  return <LiveConversationView scenario={scenario} remaining={remaining} status={status} speaking={phase === 'active' && speaking} notice={notice} turns={turns} liveCaption={liveCaption}>
     {phase === 'idle' && <Button onClick={() => void start()}>Start conversation</Button>}
     {phase === 'active' && <LiveControls muted={muted} onToggleMute={() => {
       active.current?.live.setMuted(!muted)
@@ -231,7 +239,7 @@ export function LiveConversationPage() {
 }
 
 interface LiveConversationViewProps {
-  scenarioId?: string
+  scenario: Pick<LiveScenario, 'title' | 'background' | 'cefr_level' | 'duration_seconds' | 'role_description' | 'partner_name'>
   remaining: number
   status: string
   speaking?: boolean
@@ -241,24 +249,23 @@ interface LiveConversationViewProps {
   children: ReactNode
 }
 
-function LiveConversationView({ scenarioId, remaining, status, speaking, notice, turns, liveCaption, children }: LiveConversationViewProps) {
-  const background = scenarioId ? scenarioBackgrounds[scenarioId] : undefined
+function LiveConversationView({ scenario, remaining, status, speaking, notice, turns, liveCaption, children }: LiveConversationViewProps) {
   const caption = liveCaption || turns.findLast(turn => turn.role === 'assistant')?.content
 
   return <div className="conv-wrap conv-wrap-live">
-    {background && <div
+    {scenario.background && <div
       aria-hidden="true"
       className="conv-scenario-background"
-      style={{ backgroundImage: `url("${import.meta.env.BASE_URL}scenario%20backgrounds/${encodeURIComponent(background)}")` }}
+      style={{ backgroundImage: `url("${scenarioAsset(scenario.background)}")` }}
     />}
     <header className="conv-header conv-live-header">
-      <h1 className="conv-title">Order Lunch at a Café</h1>
-      <p className="conv-setting">B1 · 5 min</p>
-      <p>You?re a customer at a neighborhood caf? in Madrid.</p>
+      <h1 className="conv-title">{scenarioTitle(scenario.title)}</h1>
+      <p className="conv-setting">{scenario.cefr_level} · {Math.ceil(scenario.duration_seconds / 60)} min</p>
+      <p>{scenario.role_description}</p>
     </header>
     <div className="conv-content">
       {caption && <div className="conv-live-caption">
-        <strong>Waiter</strong>
+        <strong>{scenario.partner_name}</strong>
         <p lang="es">{caption}</p>
       </div>}
       {notice && <p role="alert">{notice}</p>}
@@ -278,7 +285,7 @@ function LiveConversationView({ scenarioId, remaining, status, speaking, notice,
       </div>
       {turns.length > 0 && <details className="conv-live-transcript">
         <summary><span className="conv-show-transcript">Show transcript</span><span className="conv-hide-transcript">Hide transcript</span></summary>
-        <Transcript turns={turns} />
+        <Transcript turns={turns} partner={scenario.partner_name} />
       </details>}
     </div>
   </div>
@@ -306,8 +313,12 @@ export function LiveConversationPreview() {
   const [ended, setEnded] = useState(false)
 
   return <LiveConversationView
-    scenarioId={CAFE_SCENARIO_ID}
-    remaining={ended ? CAFE_DURATION_SECONDS : 274}
+    scenario={{
+      title: 'Order lunch at a café', background: 'scenario backgrounds/cafe background.jpg',
+      cefr_level: 'B1', duration_seconds: 300, partner_name: 'Waiter',
+      role_description: "You're a customer at a neighborhood café in Madrid.",
+    }}
+    remaining={ended ? 300 : 274}
     status={ended ? 'Preview ended' : muted ? 'Mic off' : 'Listening'}
     turns={ended ? [] : previewTurns}
   >

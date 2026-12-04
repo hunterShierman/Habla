@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
-import { CAFE_SCENARIO_ID } from '@/lib/liveSessions'
+import { scenarioAsset } from '@/lib/liveSessions'
+import type { LiveScenario } from '@/lib/liveSessions'
+import { scenarioTitle } from '@/lib/scenarioTitle'
 import type { Profile, Session } from '@/types'
 
 const XP_PER_LEVEL = 200
@@ -65,22 +67,21 @@ export function PracticeActivity({ sessions, loading, failed }: { sessions: Sess
   )
 }
 
-export function TodaysStop() {
+export function TodaysStop({ scenario }: { scenario: LiveScenario }) {
   return (
     <section className="dash-daily-quest" aria-labelledby="todays-stop-heading">
       <div className="dash-panel-heading">
         <h2 id="todays-stop-heading">Today’s Stop</h2>
       </div>
       <div className="dash-daily-content">
-        <img src="/images/scenario-1.png" alt="A barista serving coffee in a sunny Spanish cafe" width="1024" height="512" />
+        <img src={scenarioAsset(scenario.card_image)} alt="" width="1024" height="512" />
         <div className="dash-daily-details">
-          <h3>Order Lunch at a Café</h3>
+          <h3>{scenarioTitle(scenario.title)}</h3>
           <div className="dash-daily-objective">
-            <strong>Your objective</strong>
-            <span>Ask for a recommendation, check an ingredient, and place your order.</span>
+            <span>{scenario.description}</span>
           </div>
-          <p className="dash-daily-meta">B1 &middot; 5 minutes</p>
-          <Link className="dash-btn" to={`/scenarios/${CAFE_SCENARIO_ID}`}>Start conversation</Link>
+          <p className="dash-daily-meta">{scenario.cefr_level} &middot; {scenario.estimated_minutes} minutes</p>
+          <Link className="dash-btn" to={`/scenarios/${scenario.id}`}>Start conversation</Link>
         </div>
       </div>
     </section>
