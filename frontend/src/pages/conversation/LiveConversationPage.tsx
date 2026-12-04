@@ -254,7 +254,7 @@ function LiveConversationView({ scenarioId, remaining, status, speaking, notice,
     <header className="conv-header conv-live-header">
       <h1 className="conv-title">Order lunch at a café</h1>
       <p className="conv-setting">B1 · 5 min</p>
-      <p>Ask for a recommendation, check an ingredient, and place your order.</p>
+      <p>You?re a customer at a neighborhood caf? in Madrid.</p>
     </header>
     <div className="conv-content">
       {caption && <div className="conv-live-caption">

@@ -79,7 +79,7 @@ def session_data(
 Data = Annotated[SessionData, Depends(session_data)]
 
 
-def cafe_setup(model: str, profile: dict) -> dict:
+def cafe_setup(model: str) -> dict:
     try:
         prompt = CAFE_PROMPT.read_text(encoding="utf-8").strip()
     except (OSError, UnicodeError) as error:
@@ -87,17 +87,10 @@ def cafe_setup(model: str, profile: dict) -> dict:
     if not prompt:
         raise HTTPException(503, "The scenario prompt is unavailable.")
 
-    coaching = profile.get("coaching_mode")
-    if coaching not in ("gentle", "balanced", "correction-focused"):
-        coaching = "balanced"
-    instruction = f"{prompt}\n\n## Learner preferences\n\n- Coaching mode: {coaching}."
-    dialect = profile.get("dialect_preference")
-    if dialect:
-        instruction += f"\n- Preferred Spanish variety: {dialect[:80]}."
     return {
         "model": f"models/{model}",
         "generationConfig": {"responseModalities": ["AUDIO"]},
-        "systemInstruction": {"parts": [{"text": instruction}]},
+        "systemInstruction": {"parts": [{"text": prompt}]},
         "tools": [{"functionDeclarations": [{
             "name": "end_scenario",
             "description": (
@@ -143,11 +136,11 @@ async def start_session(body: StartSession, request: Request, response: Response
     if not scenarios:
         raise HTTPException(404, "Live scenario not found.")
     profiles = await data.call("GET", "profiles", params={
-        "id": f"eq.{user.id}", "select": "coaching_mode,dialect_preference",
+        "id": f"eq.{user.id}", "select": "id",
     })
     if not profiles:
         raise HTTPException(409, "Practice profile is unavailable.")
-    setup = cafe_setup(settings.gemini_live_model, profiles[0])
+    setup = cafe_setup(settings.gemini_live_model)
     token = await mint_token(data.client, settings.gemini_api_key.get_secret_value(), setup)
     now = datetime.now(UTC)
     await data.call("PATCH", "sessions", params={

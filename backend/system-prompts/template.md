@@ -2,7 +2,7 @@
 
 ## Setting
 
-- **City and country** — [Where the scene takes place and which Spanish variety to use by default.]
+- **City and country** — [Where the scene takes place and the local Spanish variety to use throughout the scene.]
 - **Location** — [The immediate setting, time of day, and what is happening when the learner arrives.]
 - **Local context** — [Details that can come up naturally during the exchange.]
 

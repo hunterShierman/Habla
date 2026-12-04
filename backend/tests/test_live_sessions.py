@@ -36,8 +36,9 @@ def test_live_session_start_finish_and_owner_scope():
             assert "Madrid, Spain" in prompt
             assert "## Ending the roleplay" in prompt
             assert setup["tools"][0]["functionDeclarations"][0]["name"] == "end_scenario"
-            assert "Coaching mode: gentle." in prompt
-            assert "Preferred Spanish variety: Mexican Spanish." in prompt
+            assert "Coaching mode:" not in prompt
+            assert "Preferred Spanish variety:" not in prompt
+            assert "Use everyday Spanish from Spain throughout the scene." in prompt
             assert setup["inputAudioTranscription"] == setup["outputAudioTranscription"] == {}
             return httpx.Response(200, json={"name": "auth_tokens/test"})
         assert request.headers["apikey"] == "publishable"
