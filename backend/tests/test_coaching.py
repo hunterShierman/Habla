@@ -1,0 +1,90 @@
+"""Exercise coach generation, retries, persistence, and access isolation."""
+
+import json
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from app.feedback import insufficient_feedback
+from app.live_sessions import CAFE_ID
+from app.main import create_app
+from app.settings import Settings
+
+SESSION = "00000000-0000-4000-8000-000000000003"
+OWNER = "00000000-0000-4000-8000-000000000001"
+OTHER = "00000000-0000-4000-8000-000000000002"
+
+
+@pytest.mark.parametrize("failure", [None, "timeout", "json", "quote", "empty"])
+def test_generation_retry_and_reuse(failure):
+    state = {"result": None, "claim": None, "calls": 0, "failure": failure}
+    payload = insufficient_feedback().model_dump()
+    for dimension in payload["dimensions"].values():
+        dimension.update(rating=4, evidence_turn_ids=["one"])
+
+    def upstream(request):
+        path = request.url.path
+        if path == "/auth/v1/user":
+            return httpx.Response(200, json={"id": OWNER if request.headers["Authorization"] == "Bearer owner" else OTHER})
+        if path.endswith(":generateContent"):
+            state["calls"] += 1
+            body = json.loads(request.content)
+            assert "responseJsonSchema" in body["generationConfig"]
+            context = json.loads(body["contents"][0]["parts"][0]["text"])
+            assert context["assessment_cefr_level"] == "B1"
+            assert "profile" not in context
+            if state["failure"] == "timeout":
+                raise httpx.ReadTimeout("timeout", request=request)
+            output = dict(payload)
+            if state["failure"] == "quote":
+                output["strength"] = dict(dimension="grammar", turn_id="one", quote="invented", explanation="Clear")
+            text = "bad json" if state["failure"] == "json" else json.dumps(output)
+            return httpx.Response(200, json={"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": text}]}}]})
+        if path.endswith("/sessions"):
+            allowed = request.headers["Authorization"] == "Bearer owner"
+            return httpx.Response(200, json=[{"id": SESSION, "scenario_id": str(CAFE_ID), "ended_at": "2026-12-03T00:00:00Z"}] if allowed else [])
+        if path.endswith("/session_feedback"):
+            return httpx.Response(200, json=[{"result": state["result"]}])
+        if path.endswith("/session_messages"):
+            if failure == "empty":
+                return httpx.Response(200, json=[])
+            return httpx.Response(200, json=[{"id": "one", "role": "user", "content": "Un café"}])
+        body = json.loads(request.content)
+        if path.endswith("/claim_session_feedback"):
+            if state["claim"]:
+                return httpx.Response(200, json=False)
+            state["claim"] = body["p_claim_id"]
+            return httpx.Response(200, json=True)
+        assert path.endswith("/finish_session_feedback")
+        assert body["p_claim_id"] == state["claim"]
+        state.update(result=body["p_result"], claim=None)
+        return httpx.Response(200, json=True)
+
+    app = create_app(Settings(_env_file=None, supabase_url="https://supabase.test",
+                             supabase_publishable_key="key", gemini_api_key="test"),
+                     auth_transport=httpx.MockTransport(upstream))
+    path = f"/api/sessions/{SESSION}/feedback"
+    headers = {"Authorization": "Bearer owner"}
+    with TestClient(app) as client:
+        assert client.post(path).status_code == 401
+        assert client.post(path, headers={"Authorization": "Bearer other"}).status_code == 404
+        assert client.get(path, headers=headers).status_code == 404
+        state["claim"] = "another-worker"
+        assert client.post(path, headers=headers).status_code == 409
+        assert state["calls"] == 0
+        state["claim"] = None
+        if failure in ("timeout", "json", "quote"):
+            assert client.post(path, headers=headers).status_code == 503
+            assert state["result"] is None and state["claim"] is None
+            state["failure"] = None
+        result = client.post(path, headers=headers)
+        assert result.status_code == 200
+        assert result.json()["overall_score"] == (None if failure == "empty" else 100)
+        if failure == "empty":
+            assert state["calls"] == 0
+        calls = state["calls"]
+        assert client.post(path, headers=headers).json() == result.json()
+        assert client.get(path, headers=headers).json() == result.json()
+        assert state["calls"] == calls
+        assert client.get(path, headers={"Authorization": "Bearer other"}).status_code == 404

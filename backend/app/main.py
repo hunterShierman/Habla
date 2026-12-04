@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from app.auth import AuthenticatedUser, get_current_user
 from app.settings import Settings
 from app.live_sessions import router as live_sessions_router
+from app.coaching import router as coaching_router
 
 logger = logging.getLogger(__name__)
 api_router = APIRouter(
@@ -71,6 +72,7 @@ def create_app(
 
     app.include_router(api_router)
     app.include_router(live_sessions_router, prefix="/api")
+    app.include_router(coaching_router, prefix="/api")
 
     @app.exception_handler(Exception)
     async def handle_unexpected_error(

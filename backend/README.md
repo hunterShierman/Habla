@@ -1,5 +1,21 @@
 # Habla API
 
+## Post-session coaching
+
+Authenticated clients can POST to `/api/sessions/{session_id}/feedback` to generate
+and save an assessment, then GET the same path to retrieve it. Both operations
+check session ownership. Generation currently supports closed café sessions,
+including early exits, and assesses B1 using the scenario prompt and rubric.
+Feedback uses a consistent neutral style independently of profile preferences.
+
+Saved feedback is reused. Overlapping generation requests return HTTP 409 with
+`Retry-After`, while provider and validation failures return HTTP 503 and allow
+retry. A database lease coordinates generation across backend workers and expires
+after two minutes if a worker exits. A transcript without usable learner speech
+produces an insufficient-evidence assessment without contacting Gemini.
+
+The recap UI integration is tracked in P4-3.
+
 The FastAPI service lives here. It currently provides validated configuration,
 a health endpoint, explicit CORS configuration, Supabase token authentication,
 and authenticated Gemini Live sessions backed by Supabase row-level security.

@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     supabase_publishable_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     gemini_live_model: str = "gemini-3.8-live"
+    gemini_coach_model: str = "gemini-2.5-flash"
 
     @model_validator(mode="after")
     def validate_supabase_configuration(self) -> "Settings":
