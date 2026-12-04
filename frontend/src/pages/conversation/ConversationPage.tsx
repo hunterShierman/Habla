@@ -1,3 +1,4 @@
+import { scenarioTitle } from '@/lib/scenarioTitle'
 import { useCallback, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { MOCK_MODE } from '@/lib/supabase'
@@ -118,7 +119,7 @@ function DemoConversationPage() {
         <div className="conv-content">
           {scenario && (
             <div className="conv-header">
-              <h1 className="conv-title">{scenario.title}</h1>
+              <h1 className="conv-title">{scenarioTitle(scenario.title)}</h1>
               <p className="conv-setting">{scenario.setting}</p>
             </div>
           )}

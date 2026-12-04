@@ -74,7 +74,7 @@ export function TodaysStop() {
       <div className="dash-daily-content">
         <img src="/images/scenario-1.png" alt="A barista serving coffee in a sunny Spanish cafe" width="1024" height="512" />
         <div className="dash-daily-details">
-          <h3>Order lunch at a café</h3>
+          <h3>Order Lunch at a Café</h3>
           <div className="dash-daily-objective">
             <strong>Your objective</strong>
             <span>Ask for a recommendation, check an ingredient, and place your order.</span>

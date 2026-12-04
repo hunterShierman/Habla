@@ -1,3 +1,4 @@
+import { scenarioTitle } from '@/lib/scenarioTitle'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -98,16 +99,19 @@ function RecapView({ transcript, feedback, sessionError, feedbackError, onRetry 
   function note(title: string, item: CoachingItem, highlight = false) {
     return <section className={`recap-note${highlight ? ' recap-note-next' : ''}`}>
       <h2>{title}</h2>
-      <p>{item.explanation}</p>
-      <div className="recap-wording"><span>You Said</span><p lang="es">{item.quote}</p></div>
-      {item.suggested_wording && <div className="recap-wording recap-wording-example"><span>Try Saying</span><p lang="es">{item.suggested_wording}</p></div>}
+      <div className="recap-note-comparison">
+        <div className="recap-wording recap-wording-original"><span>You Said</span><p lang="es">{item.quote}</p></div>
+        {item.suggested_wording && <div className="recap-wording recap-wording-practice"><span>Try Saying</span><p lang="es">{item.suggested_wording}</p></div>}
+        {!highlight && <div className="recap-wording recap-wording-positive"><span>Feedback</span><p>{item.explanation}</p></div>}
+      </div>
+      {highlight && <div className="recap-note-explanation"><span>Why It Helps</span><p>{item.explanation}</p></div>}
       {evidence(item.turn_id)}
     </section>
   }
   return <div className="session-recap">
     <header className="recap-header">
       <Link to={`/scenarios/${CAFE_SCENARIO_ID}`}>Back to scenario</Link>
-      <h1>{transcript?.scenario_title ?? 'Your Session Review'}</h1>
+      <h1>{scenarioTitle(transcript?.scenario_title ?? 'Your Session Review')}</h1>
       <div className="recap-meta">
         {date && <time dateTime={date}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))}</time>}
         {feedback && <span>Assessed at {feedback.assessment_cefr_level}</span>}
@@ -156,43 +160,26 @@ function RecapView({ transcript, feedback, sessionError, feedbackError, onRetry 
           {!feedback.strength && !feedback.next_step && <p>There is too little learner speech for specific coaching. Try a longer conversation next time.</p>}
         </div>
 
-      <section className="recap-section recap-skills">
-        <h2>Your Skills</h2>
-        <p className="recap-section-intro">Open a rating to see the explanation and evidence.</p>
-        <div className="recap-dimensions">
-          {Object.entries(dimensionLabels).map(([key, label]) => {
-            const dimension = feedback.dimensions[key as keyof typeof dimensionLabels]
-            return <details key={key}>
-              <summary><span>{label}</span><span className="recap-rating">
-                <span className="recap-scale" aria-hidden="true">{[1, 2, 3, 4].map(step => <i key={step} className={dimension.rating !== null && step <= dimension.rating ? 'filled' : ''} />)}</span>
-                <span>{dimension.rating === null ? 'Not enough evidence' : `${dimension.rating} / 4`}</span>
-              </span></summary>
-              <div className="recap-rating-detail"><p>{dimension.reason}</p>
-                {dimension.evidence_turn_ids.map(id => <div className="recap-evidence" key={id}>
-                  <blockquote lang="es">{transcript?.turns.find(turn => turn.id === id)?.content}</blockquote>
-                  {evidence(id)}
-                </div>)}
-              </div>
-            </details>
-          })}
-        </div>
-      </section>
       {feedback.findings.length > 0 && <section className="recap-section">
         <h2>Language Suggestions</h2>
         {feedback.findings.map((finding, index) => <article className="recap-suggestion" key={index}>
           <h3>{{ grammar: 'Grammar', natural_phrasing: 'Natural Phrasing', vocabulary: 'Vocabulary', situational_language: 'Situational Language' }[finding.category]}</h3>
-          <div className="recap-comparison">
-            <div className="recap-wording"><span>You Said</span><p lang="es">{finding.quote}</p></div>
-            <div className="recap-wording recap-wording-example"><span>Try Saying</span><p lang="es">{finding.suggested_wording}</p></div>
+          <div className="recap-note-comparison">
+            <div className="recap-wording recap-wording-original"><span>You Said</span><p lang="es">{finding.quote}</p></div>
+            <div className="recap-wording recap-wording-practice"><span>Try Saying</span><p lang="es">{finding.suggested_wording}</p></div>
           </div>
-          <p>{finding.explanation}</p>{evidence(finding.turn_id)}
+          <div className="recap-note-explanation"><span>Why It Helps</span><p>{finding.explanation}</p></div>
+          {evidence(finding.turn_id)}
         </article>)}
       </section>}
       {feedback.suggested_phrases.length > 0 && <section className="recap-section">
         <h2>Phrases to Try</h2>
         <div className="recap-phrases">{feedback.suggested_phrases.map((phrase, index) => <article key={index}>
-          <h3 lang="es">{phrase.spanish}</h3><p>{phrase.english}</p>
-          <div className="recap-wording"><span>In Conversation</span><p lang="es">{phrase.example}</p></div>
+          <div className="recap-note-comparison">
+            <div className="recap-wording recap-wording-practice"><span>Try Saying</span><p lang="es">{phrase.spanish}</p></div>
+            <div className="recap-wording recap-wording-original"><span>In Conversation</span><p lang="es">{phrase.example}</p></div>
+          </div>
+          <div className="recap-note-explanation"><span>Meaning</span><p>{phrase.english}</p></div>
         </article>)}</div>
       </section>}
     </>}

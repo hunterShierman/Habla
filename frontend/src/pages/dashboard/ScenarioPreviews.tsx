@@ -1,3 +1,4 @@
+import { scenarioTitle } from '@/lib/scenarioTitle'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buttonVariants } from '@/components/ui/button'
@@ -19,7 +20,7 @@ function ScenarioCard({ scenario }: { scenario: Preview }) {
   const content = <>
     <img src={`/images/scenario-${index + 1}.png`} alt={scenario.setting} className="scenario-preview-image" width="1024" height="512" />
     <div className="scenario-preview-body">
-      <h3>{live ? 'Order lunch at a café' : scenario.title}</h3>
+      <h3>{live ? 'Order Lunch at a Café' : scenarioTitle(scenario.title)}</h3>
       <p className="scenario-preview-description">{live
         ? 'Chat with a friendly waiter at a neighborhood caf? in Madrid.'
         : scenario.description}</p>
@@ -46,6 +47,6 @@ export function ScenarioPreviews() {
       {['All scenarios', 'Food & drink', 'Out & about', 'Travel'].map(topic => <button type="button" key={topic} aria-pressed={category === topic} onClick={() => setCategory(topic)}>{topic}</button>)}
       <span>Visual previews ? more conversations coming soon</span>
     </div>
-    <div className="scenario-preview-grid">{visible.slice(0, 4).map(scenario => <ScenarioCard key={scenario.title} scenario={scenario} />)}</div>
+    <div className="scenario-preview-grid">{visible.slice(0, 4).map(scenario => <ScenarioCard key={scenarioTitle(scenario.title)} scenario={scenario} />)}</div>
   </section>
 }

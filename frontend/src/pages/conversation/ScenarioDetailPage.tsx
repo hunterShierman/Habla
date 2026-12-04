@@ -1,3 +1,4 @@
+import { scenarioTitle } from '@/lib/scenarioTitle'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -81,7 +82,7 @@ export function ScenarioDetailPage() {
         {cafe && <img src={`${import.meta.env.BASE_URL}scenario%20backgrounds/cafe%20background.jpg`} alt="The neighborhood café where your conversation takes place" />}
         <div className="scenario-detail-brief">
           <p className="scenario-detail-meta">{cafe ? 'Madrid, Spain · B1 · About 5 minutes' : `${scenario.difficulty} · About 5 minutes`}</p>
-          <h1>{scenario.title}</h1>
+          <h1>{scenarioTitle(scenario.title)}</h1>
           <p>{cafe ? 'Step into a neighborhood café and chat with a friendly waiter. Order something you like and let the conversation unfold.' : scenario.setting}</p>
           {available
             ? <Link className={buttonVariants({ size: 'lg' })} to={`/scenarios/${id}/live`}>{completed ? 'Practice again' : 'Start conversation'}</Link>

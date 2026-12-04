@@ -252,7 +252,7 @@ function LiveConversationView({ scenarioId, remaining, status, speaking, notice,
       style={{ backgroundImage: `url("${import.meta.env.BASE_URL}scenario%20backgrounds/${encodeURIComponent(background)}")` }}
     />}
     <header className="conv-header conv-live-header">
-      <h1 className="conv-title">Order lunch at a café</h1>
+      <h1 className="conv-title">Order Lunch at a Café</h1>
       <p className="conv-setting">B1 · 5 min</p>
       <p>You?re a customer at a neighborhood caf? in Madrid.</p>
     </header>
