@@ -48,15 +48,17 @@
 }
 
 :root {
-    --atlas-paper: #f8f3e8;
-    --dashboard-surface: #fff;
-    --atlas-ink: #192e31;
+    --atlas-paper: #f7f9fb;
+    --page-gradient: linear-gradient(145deg, #fafbfd 0%, #f7f9fb 55%, #f5f7f9 100%);
+    --dashboard-surface: #f7f9fb;
+    --atlas-ink: #20262d;
     --atlas-petrol: #245965;
     --atlas-wash: #e3eeeb;
     --atlas-ochre: #b8853e;
-    --atlas-paper-raised: #fffaf3;
-    --atlas-paper-edge: #e5d7c6;
-    --atlas-ink-soft: #203c40;
+    --atlas-paper-raised: #fff;
+    --atlas-paper-edge: #e3e8ed;
+    --atlas-ink-soft: #303b45;
+    --surface-shadow: 0 2px 8px rgb(20 35 50 / 4%), 0 12px 32px rgb(20 35 50 / 3%);
     --atlas-petrol-dark: #214b54;
     --atlas-petrol-light: #3b727b;
     --atlas-mist: #81a9aa;
@@ -73,12 +75,12 @@
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
+    --muted-foreground: #596773;
     --accent: var(--atlas-wash);
     --accent-foreground: var(--atlas-ink);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
+    --border: var(--atlas-paper-edge);
+    --input: var(--atlas-paper-edge);
     --ring: oklch(0.708 0 0);
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
@@ -136,6 +138,7 @@
     }
   body {
     @apply bg-background text-foreground;
+    background-image: var(--page-gradient);
     }
   html {
     @apply font-sans;
@@ -143,6 +146,10 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading font-semibold;
   }
+}
+
+.app-surface {
+  background: var(--page-gradient);
 }
 
 @media (hover: hover) and (pointer: fine) {

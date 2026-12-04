@@ -5,8 +5,8 @@
 }
 
 .dash-phrasebook {
-  --phrasebook-paper: #fffcf5;
-  --phrasebook-rule: #dfceb2;
+  --phrasebook-paper: #fff;
+  --phrasebook-rule: #dfe5e9;
   --phrasebook-binding: var(--atlas-petrol);
   --phrasebook-ink: var(--atlas-ink);
 

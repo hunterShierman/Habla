@@ -611,11 +611,11 @@
   border: 1px solid color-mix(in srgb, var(--atlas-ink-soft) 12%, transparent);
   color: var(--atlas-ink-soft);
 }
-.scenario-preview-peach { background: #fff0e8; }
-.scenario-preview-mint { background: #e6f5ed; }
-.scenario-preview-mist { background: var(--atlas-wash); }
-.scenario-preview-blue { background: #e5f1fc; }
-.scenario-preview-yellow { background: #fff5cf; }
+.scenario-preview-peach { background: #fff; }
+.scenario-preview-mint { background: #fff; }
+.scenario-preview-mist { background: #fff; }
+.scenario-preview-blue { background: #fff; }
+.scenario-preview-yellow { background: #fff; }
 .scenario-preview-image { display: block; width: 100%; aspect-ratio: 2 / 1; height: auto; object-fit: cover; }
 .scenario-preview-body { display: flex; flex-direction: column; gap: 12px; padding: 22px; }
 .scenario-preview-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
@@ -631,7 +631,7 @@
 /* Dashboard composition from the Figma reference. */
 .figma-dashboard {
   --dash-paper: #fff;
-  --dash-paper-edge: #cfddda;
+  --dash-paper-edge: var(--atlas-paper-edge);
   --dash-petrol: var(--atlas-petrol);
   --dash-ink-wash: var(--atlas-wash);
   --dash-muted: #455c5a;
@@ -646,12 +646,12 @@
 .figma-dashboard .dash-hero-sub { font-size: 13px; margin-top: 4px; }
 .figma-dashboard .dash-setup-bar { justify-content: flex-end; gap: 8px; }
 .figma-dashboard .dash-setup-chip { border: 0; border-radius: 99px; background: var(--atlas-wash); padding: 2px 10px; }
-.figma-dashboard .dash-setup-chip:nth-child(2) { background: #eeede6; }
+.figma-dashboard .dash-setup-chip:nth-child(2) { background: #f1f4f6; }
 .figma-dashboard .dash-setup-label, .figma-dashboard .dash-setup-static { display: none; }
 .figma-dashboard .dash-section-title { font: 600 29px/1.2 var(--habla-heading-font); }
 .figma-dashboard .dash-browser-header { margin-bottom: 12px; }
 .figma-topic-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
-.figma-topic-filters button { border: 0; border-radius: 99px; padding: 7px 12px; background: #eeece5; color: var(--atlas-ink-soft); font-size: 11px; cursor: pointer; }
+.figma-topic-filters button { border: 0; border-radius: 99px; padding: 7px 12px; background: #f1f4f6; color: var(--atlas-ink-soft); font-size: 11px; cursor: pointer; }
 .figma-topic-filters button[aria-pressed=true] { background: var(--dash-petrol); color: white; }
 .figma-topic-filters button:focus-visible { outline: 2px solid var(--dash-petrol); outline-offset: 3px; }
 .figma-topic-filters > span { font-size: 11px; color: #506363; margin-left: 6px; }
@@ -674,13 +674,13 @@
 .figma-dashboard .dash-btn { background: var(--dash-petrol); box-shadow: none; font-size: 12px; padding: 12px 18px; }
 .figma-bottom-grid { display: grid; grid-template-columns: 1fr 1.52fr 1.52fr; gap: 16px; margin-top: 28px; align-items: stretch; }
 .figma-bottom-two { grid-template-columns: 1fr 1fr; }
-.figma-progress { padding: 26px; border-radius: 18px; background: #e5eddf; color: #344c34; }
+.figma-progress { padding: 26px; border-radius: 18px; background: #fff; color: var(--atlas-ink-soft); border: 1px solid var(--atlas-paper-edge); }
 .figma-progress h2, .figma-dashboard .dash-glass-panel h2 { font: 600 26px/1.2 var(--habla-heading-font); margin: 0; }
 .figma-progress p { font-size: 12px; line-height: 1.6; margin-top: 10px; }
 .figma-progress-total { display: flex; align-items: baseline; gap: 10px; margin: 20px 0; }
 .figma-progress-total strong { font: 600 44px/1 var(--habla-heading-font); }
 .figma-progress-total span { font-size: 12px; }
-.figma-dashboard .dash-glass-panel { border: 0; border-radius: 18px; background: #edf3ef; box-shadow: none; padding: 26px; backdrop-filter: none; }
+.figma-dashboard .dash-glass-panel { border: 0; border-radius: 18px; background: #fff; box-shadow: var(--surface-shadow); padding: 26px; backdrop-filter: none; }
 .figma-dashboard .dash-empty-box { background: none; border: 0; padding: 4px 0; }
 .figma-dashboard .dash-empty-title { font-size: 14px; }
 .figma-dashboard .dash-empty-copy { font-size: 12px; }

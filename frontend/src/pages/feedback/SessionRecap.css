@@ -12,6 +12,7 @@
 .recap-overview { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: start; padding: clamp(16px, 3vw, 28px); background: var(--atlas-paper-raised); border: 1px solid var(--atlas-paper-edge); border-radius: 18px; }
 .recap-score-summary { padding: 24px 0; color: var(--atlas-ink-soft); text-align: center; }
 .recap-score-summary > p:last-child { font-size: .875rem; margin-top: 12px; }
+.recap-overview { box-shadow: var(--surface-shadow); }
 .recap-score-ring { position: relative; width: 170px; max-width: 100%; aspect-ratio: 1; margin: 16px auto; }
 .recap-score-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
 .recap-score-ring circle { fill: none; stroke-width: 10; }
@@ -90,7 +91,7 @@
 .recap-rubric th, .recap-rubric td { padding: 14px 12px; text-align: left; vertical-align: top; border-right: 1px solid var(--atlas-paper-edge); border-bottom: 1px solid var(--atlas-paper-edge); }
 .recap-rubric th:last-child, .recap-rubric td:last-child { border-right: 0; }
 .recap-rubric tbody tr:last-child > * { border-bottom: 0; }
-.recap-rubric thead th { background: var(--atlas-paper-edge); font-weight: 600; }
+.recap-rubric thead th { background: var(--atlas-paper); font-weight: 600; }
 .recap-rubric th span { display: block; font-size: .7rem; font-weight: 400; margin-top: 6px; }
 .recap-rubric th:first-child { position: sticky; left: 0; width: 140px; min-width: 140px; background: var(--atlas-paper-raised); }
 .recap-rubric td { width: 17%; background: var(--atlas-paper-raised); }

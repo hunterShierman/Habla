@@ -113,7 +113,7 @@ export function LandingPage() {
   return (
     <>
 
-      <div style={{ fontFamily:"'DM Sans',sans-serif", background:C.bg, color:C.void, minHeight:'100vh', overflowX:'hidden' }}>
+      <div style={{ fontFamily:"'DM Sans',sans-serif", background:'var(--page-gradient)', color:C.void, minHeight:'100vh', overflowX:'hidden' }}>
 
         {/* ── Background: soft blue-green glows + noise texture ── */}
         <div aria-hidden style={{ position:'fixed', inset:0, pointerEvents:'none', zIndex:0, overflow:'hidden' }}>
