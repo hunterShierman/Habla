@@ -12,7 +12,6 @@ The first release is focused on a complete spoken learning loop:
 1. Set a CEFR level, dialect preference, and coaching mode.
 2. Have a live spoken Spanish conversation in a roleplay scenario.
 3. Review feedback on natural phrasing, grammar, register, and vocabulary.
-4. Save useful phrases for later review.
 
 The user-facing conversation is spoken. Text transcripts may support session
 history and post-session coaching. Payments, XP and level tracking, streaks,
@@ -103,11 +102,9 @@ frontend environment variable. Database access must be protected by RLS.
 
 ## Supabase project setup
 
-Use a new Supabase project for this app; the previous project is intentionally
-left untouched. In the new project's SQL Editor, run
-[`supabase/migrations/20261128000000_initial_schema.sql`](./supabase/migrations/20261128000000_initial_schema.sql)
-to create the initial profiles, scenarios, sessions, messages, and saved
-phrases schema with Row Level Security.
+For a new Supabase project, run the SQL files in
+[`supabase/migrations`](./supabase/migrations) in filename order in the SQL
+Editor. For an existing project, apply only the migrations it has yet to run.
 
 The migration creates a profile with CEFR level A1, balanced coaching, and no
 regional dialect preference whenever a user signs up. The profile screen lets
@@ -142,8 +139,7 @@ npm --prefix frontend run preview   # Preview the production build locally
 1. Define the spoken MVP and retain the existing landing page.
 2. Create the Supabase schema, RLS policies, profile defaults, and real auth flow.
 3. Build the FastAPI service and authenticated API foundation.
-4. Implement live spoken roleplay, session persistence, structured coaching,
-   and saved phrases.
+4. Implement live spoken roleplay, session persistence, and structured coaching.
 5. Test authorization and AI behavior, then deploy the MVP.
 6. Add optional speech controls and additional retention features after the
    core learning loop.
