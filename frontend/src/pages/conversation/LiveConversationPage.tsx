@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { useNavigate, useParams } from 'react-router-dom'
+import { Button } from '@/components/ui/button'
 import { GeminiLive } from '@/lib/geminiLive'
 import { CAFE_DURATION_SECONDS, CAFE_SCENARIO_ID, liveRequest } from '@/lib/liveSessions'
 import type { LiveSession, LiveTurn } from '@/lib/liveSessions'
@@ -314,30 +314,4 @@ export function LiveConversationPreview() {
     {ended ? <Button onClick={() => { setMuted(false); setEnded(false) }}>Restart preview</Button>
       : <LiveControls muted={muted} onToggleMute={() => setMuted(!muted)} onEnd={() => setEnded(true)} />}
   </LiveConversationView>
-}
-
-export function LiveSessionRecap() {
-  const { sessionId } = useParams()
-  const [result, setResult] = useState<{ status: string; turns: TranscriptTurn[] }>()
-  const [error, setError] = useState('')
-  useEffect(() => {
-    const controller = new AbortController()
-    liveRequest<{ status: string; turns: TranscriptTurn[] }>(`/${sessionId}`, { signal: controller.signal })
-      .then(setResult)
-      .catch(() => {
-        if (!controller.signal.aborted) setError('Could not load this transcript. Refresh to try again.')
-      })
-    return () => controller.abort()
-  }, [sessionId])
-  return <div className="conv-wrap"><div className="conv-content">
-    <h1 className="conv-title">{result?.status === 'completed' ? 'Session complete' : 'Session transcript'}</h1>
-    {result?.status === 'abandoned' && <p>The voice connection ended. You can start a new session.</p>}
-    {error && <p role="alert">{error}</p>}
-    {!result && !error && <p role="status">Loading transcript…</p>}
-    {result && <Transcript turns={result.turns} />}
-    <div className="conv-controls">
-      <Link className={buttonVariants()} to={`/scenarios/${CAFE_SCENARIO_ID}`}>Practice again</Link>
-      <Link className={buttonVariants({ variant: 'outline' })} to="/dashboard">Back to dashboard</Link>
-    </div>
-  </div></div>
 }

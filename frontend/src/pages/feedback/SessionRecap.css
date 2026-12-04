@@ -1,0 +1,24 @@
+.session-recap {
+  width: min(100%, 780px);
+  margin: 0 auto;
+  display: grid;
+  gap: 24px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.session-recap h1 { font-size: 2rem; }
+.session-recap h2 { font-size: 1.25rem; margin-bottom: 12px; }
+.session-recap h3 { font-size: 1rem; font-weight: 600; }
+.session-recap a:not(.group\/button) { color: var(--atlas-petrol); text-decoration: underline; }
+.recap-section { background: var(--atlas-paper-raised); border: 1px solid var(--atlas-paper-edge); border-radius: 16px; padding: clamp(16px, 4vw, 28px); }
+.recap-section article + article { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--atlas-paper-edge); }
+.recap-section article { scroll-margin-top: 90px; }
+.recap-section article:target { outline: 2px solid var(--atlas-petrol); outline-offset: 6px; }
+.recap-section blockquote { border-left: 3px solid var(--atlas-paper-edge); padding-left: 12px; margin: 8px 0; }
+.recap-score { font-size: 2.5rem; font-weight: 700; color: var(--atlas-petrol); }
+.recap-score span { font-size: 1rem; font-weight: 400; }
+.recap-dimensions { display: grid; gap: 20px; margin-top: 20px; }
+.recap-dimensions h3 { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
+.recap-dimensions h3 span { font-size: 0.875rem; font-weight: 400; }
+.recap-evidence, .recap-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.recap-evidence { font-size: 0.875rem; }

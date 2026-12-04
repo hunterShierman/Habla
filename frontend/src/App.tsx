@@ -1,3 +1,4 @@
+import { SessionRecap } from '@/pages/feedback/SessionRecap'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from '@/components/ui/sonner'
 import { useAuthInit } from '@/hooks/useAuth'
@@ -9,7 +10,7 @@ import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
 import { DashboardPage } from '@/pages/dashboard/DashboardPage'
 import { ConversationPage } from '@/pages/conversation/ConversationPage'
-import { LiveConversationPreview, LiveSessionRecap } from '@/pages/conversation/LiveConversationPage'
+import { LiveConversationPreview } from '@/pages/conversation/LiveConversationPage'
 import { FeedbackPage } from '@/pages/feedback/FeedbackPage'
 import { ProfilePage } from '@/pages/profile/ProfilePage'
 
@@ -43,7 +44,7 @@ function AppRoutes() {
       >
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/scenarios/:id" element={<ConversationPage />} />
-        <Route path="/sessions/:sessionId" element={<LiveSessionRecap />} />
+        <Route path="/sessions/:sessionId" element={<SessionRecap />} />
         <Route path="/feedback/:conversationId" element={<FeedbackPage />} />
         <Route path="/profile" element={<ProfilePage />} />
       </Route>
