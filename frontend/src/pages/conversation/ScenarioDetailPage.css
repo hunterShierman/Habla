@@ -1,0 +1,19 @@
+.scenario-detail { max-width: 1040px; margin: 0 auto; display: grid; gap: 28px; }
+.scenario-detail-back { color: var(--atlas-petrol); text-decoration: underline; width: fit-content; }
+.scenario-detail-intro { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: center; }
+.scenario-detail-intro > img { width: 100%; height: 350px; object-fit: cover; border-radius: 20px; }
+.scenario-detail-brief { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; line-height: 1.65; }
+.scenario-detail-brief h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.15; }
+.scenario-detail-meta { color: var(--atlas-petrol); font-size: 0.875rem; }
+.scenario-detail-history { border-top: 1px solid var(--atlas-paper-edge); padding-top: 28px; }
+.scenario-detail-history h2 { font-size: 1.5rem; margin-bottom: 16px; }
+.scenario-detail-history ul { list-style: none; padding: 0; }
+.scenario-detail-history li { display: flex; align-items: center; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--atlas-paper-edge); flex-wrap: wrap; }
+.scenario-detail-history li > div { flex: 1; min-width: 200px; }
+.scenario-detail-history time { font-weight: 600; }
+.scenario-detail-history li p, .scenario-detail-history li > span { font-size: 0.875rem; }
+.scenario-detail-history > button { margin-top: 20px; }
+@media (max-width: 680px) {
+  .scenario-detail-intro { grid-template-columns: 1fr; }
+  .scenario-detail-intro > img { height: 220px; }
+}

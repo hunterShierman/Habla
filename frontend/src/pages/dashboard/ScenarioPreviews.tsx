@@ -16,17 +16,21 @@ type Preview = typeof previews[number]
 function ScenarioCard({ scenario }: { scenario: Preview }) {
   const index = previews.indexOf(scenario)
   const live = index === 0 && !MOCK_MODE
-  return <article className={`scenario-preview-card scenario-preview-${scenario.color}`}>
+  const content = <>
     <img src={`/images/scenario-${index + 1}.png`} alt={scenario.setting} className="scenario-preview-image" width="1024" height="512" />
     <div className="scenario-preview-body">
       <h3>{live ? 'Order lunch at a café' : scenario.title}</h3>
       <p className="scenario-preview-description">{live
-        ? 'Ask for a recommendation, check an ingredient, and place your order.'
+        ? 'Chat with a friendly waiter at a neighborhood caf? in Madrid.'
         : scenario.description}</p>
       <div className="scenario-preview-meta"><span>{live ? 'B1' : scenario.level}</span><span>{scenario.duration}</span></div>
-      {live && <Link className={buttonVariants({ variant: 'outline' })} to={`/scenarios/${CAFE_SCENARIO_ID}`}>Open scenario</Link>}
+      {live && <span className={buttonVariants({ variant: 'outline' })}>Open scenario</span>}
     </div>
-  </article>
+  </>
+  const className = `scenario-preview-card scenario-preview-${scenario.color}`
+  return live
+    ? <Link className={className} to={`/scenarios/${CAFE_SCENARIO_ID}`}>{content}</Link>
+    : <article className={className}>{content}</article>
 }
 
 export function ScenarioPreviews() {

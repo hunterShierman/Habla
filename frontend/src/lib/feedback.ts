@@ -1,11 +1,11 @@
 import { supabase } from '@/lib/supabase'
 
 export const dimensionLabels = {
-  staying_in_role: 'Staying in role',
-  clarity_and_interaction: 'Clarity and interaction',
+  staying_in_role: 'Staying in Role',
+  clarity_and_interaction: 'Clarity and Interaction',
   grammar: 'Grammar',
-  vocabulary_and_phrasing: 'Vocabulary and phrasing',
-  situational_language: 'Situational language',
+  vocabulary_and_phrasing: 'Vocabulary and Phrasing',
+  situational_language: 'Situational Language',
 } as const
 
 type Dimension = keyof typeof dimensionLabels

@@ -192,4 +192,6 @@ async def read_session(session_id: UUID, user: User, data: Data):
         "session_id": f"eq.{session_id}",
         "select": "id,role,content,partial", "order": "sequence.asc.nullslast,created_at.asc,id.asc",
     })
-    return {"status": session["status"], "turns": turns}
+    return {"status": session["status"], "turns": turns,
+            "started_at": session["started_at"],
+            "scenario_title": "Order lunch at a café" if session["scenario_id"] == str(CAFE_ID) else None}
