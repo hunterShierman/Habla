@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { GeminiLive } from '@/lib/geminiLive'
@@ -25,8 +25,8 @@ interface Attempt {
   writes: Promise<void>
 }
 
-function Transcript({ turns, partner }: { turns: TranscriptTurn[]; partner: string }) {
-  return <div className="conv-transcript" aria-label="Conversation transcript">
+function Transcript({ turns, partner, panelRef }: { turns: TranscriptTurn[]; partner: string; panelRef: Ref<HTMLDivElement> }) {
+  return <div className="conv-transcript" ref={panelRef} aria-label="Conversation transcript">
     {turns.length === 0 && <p className="conv-transcript-empty">Your conversation will appear here.</p>}
     {turns.map(turn => <div key={turn.id} className={`conv-bubble-row conv-bubble-row-${turn.role}`}>
       <div className={`conv-bubble conv-bubble-${turn.role}`}>
@@ -250,7 +250,21 @@ interface LiveConversationViewProps {
 }
 
 function LiveConversationView({ scenario, remaining, status, speaking, notice, turns, liveCaption, children }: LiveConversationViewProps) {
+  const captionRef = useRef<HTMLDivElement>(null)
+  const transcriptRef = useRef<HTMLDivElement>(null)
   const caption = liveCaption || turns.findLast(turn => turn.role === 'assistant')?.content
+
+  useLayoutEffect(() => {
+    const panel = captionRef.current
+    if (panel) panel.scrollTop = panel.scrollHeight
+  }, [caption])
+
+  function scrollTranscriptToBottom() {
+    const panel = transcriptRef.current
+    if (panel) panel.scrollTop = panel.scrollHeight
+  }
+
+  useLayoutEffect(scrollTranscriptToBottom, [turns])
 
   return <div className="conv-wrap conv-wrap-live">
     {scenario.background && <div
@@ -264,7 +278,7 @@ function LiveConversationView({ scenario, remaining, status, speaking, notice, t
       <p>{scenario.role_description}</p>
     </header>
     <div className="conv-content">
-      {caption && <div className="conv-live-caption">
+      {caption && <div className="conv-live-caption" ref={captionRef}>
         <strong>{scenario.partner_name}</strong>
         <p lang="es">{caption}</p>
       </div>}
@@ -283,9 +297,11 @@ function LiveConversationView({ scenario, remaining, status, speaking, notice, t
         </div>
         <div className="conv-controls">{children}</div>
       </div>
-      {turns.length > 0 && <details className="conv-live-transcript">
+      {turns.length > 0 && <details className="conv-live-transcript" onToggle={event => {
+        if (event.currentTarget.open) scrollTranscriptToBottom()
+      }}>
         <summary><span className="conv-show-transcript">Show transcript</span><span className="conv-hide-transcript">Hide transcript</span></summary>
-        <Transcript turns={turns} partner={scenario.partner_name} />
+        <Transcript turns={turns} partner={scenario.partner_name} panelRef={transcriptRef} />
       </details>}
     </div>
   </div>

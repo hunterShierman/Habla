@@ -123,8 +123,10 @@ function RecapView({ transcript, feedback, sessionError, feedbackError, onRetry 
       {transcript?.status === 'abandoned' && <p>The session ended early. Your feedback covers the conversation captured.</p>}
     </header>
     {sessionError && <div className="recap-state" role="alert"><p>{sessionError}</p><Button onClick={onRetry}>Try again</Button></div>}
-    {!transcript && !sessionError && <p className="recap-state" role="status">Loading your session…</p>}
-    {transcript && !feedback && !feedbackError && <p className="recap-state" role="status">Preparing your feedback… You can review your transcript below.</p>}
+    {!feedback && !sessionError && !feedbackError && <div className="recap-state recap-loading" role="status">
+      <span className="recap-spinner" aria-hidden="true" />
+      <p>Preparing your feedback…</p>
+    </div>}
     {feedbackError && <div className="recap-state" role="alert"><p>{feedbackError}</p><Button onClick={onRetry}>Try again</Button></div>}
     {feedback && <>
       <div className="recap-overview">

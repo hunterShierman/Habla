@@ -82,6 +82,25 @@
 .recap-actions { display: flex; gap: 12px; flex-wrap: wrap; padding-bottom: 24px; }
 .recap-state { padding: 20px; background: var(--atlas-paper-raised); border-radius: 12px; }
 .recap-state button { margin-top: 12px; }
+.recap-loading {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-height: 180px;
+  text-align: center;
+}
+.recap-spinner {
+  width: 32px;
+  aspect-ratio: 1;
+  border: 3px solid var(--atlas-paper-edge);
+  border-top-color: var(--atlas-petrol);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .recap-spinner { animation: recapSpin 800ms linear infinite; }
+  @keyframes recapSpin { to { transform: rotate(1turn); } }
+}
 .recap-preview-controls { max-width: 1000px; margin: 0 auto 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .recap-preview-controls select { padding: 8px; border: 1px solid var(--atlas-paper-edge); border-radius: 8px; background: var(--atlas-paper-raised); }
 .recap-rubric { min-width: 0; padding: clamp(16px, 3vw, 28px); background: var(--atlas-paper-raised); border: 1px solid var(--atlas-paper-edge); border-radius: 18px; }
