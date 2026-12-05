@@ -28,10 +28,11 @@ async def read_recap(session_id: UUID, response: Response, user: User, data: Dat
         session_id, user, select="status,started_at,ended_at,scenario_id,session_feedback(result)",
     )
     assessment = session["session_feedback"]
-    result = assessment["result"] if assessment else None
+    completed = session["status"] == "completed" and bool(session["ended_at"])
+    result = assessment["result"] if completed and assessment else None
     return {**session_metadata(session),
             "feedback": SessionFeedback.model_validate_json(json.dumps(result)) if result is not None else None,
-            "can_generate_feedback": bool(session["ended_at"] and session["scenario_id"] in SCENARIOS)}
+            "can_generate_feedback": completed and session["scenario_id"] in SCENARIOS}
 
 
 async def stored_feedback(data: Data, session_id: UUID) -> SessionFeedback | None:
@@ -48,7 +49,9 @@ async def stored_feedback(data: Data, session_id: UUID) -> SessionFeedback | Non
 async def read_feedback(session_id: UUID, response: Response, user: User, data: Data):
     """Return a saved assessment only after verifying session ownership."""
     response.headers["Cache-Control"] = "no-store"
-    await data.owned_session(session_id, user)
+    session = await data.owned_session(session_id, user)
+    if session["status"] != "completed" or not session["ended_at"]:
+        raise HTTPException(404, "Feedback is unavailable for this session.")
     result = await stored_feedback(data, session_id)
     if result is None:
         raise HTTPException(404, "Feedback is not available yet.")
@@ -97,14 +100,14 @@ async def grade(request: Request, data: Data, transcript: list[EvidenceTurn],
 @router.post("/{session_id}/feedback", response_model=SessionFeedback)
 async def generate_feedback(session_id: UUID, request: Request, response: Response,
                             user: User, data: Data):
-    """Generate once per closed session using a database lease across workers."""
+    """Generate once per completed session using a database lease across workers."""
     response.headers["Cache-Control"] = "no-store"
     session = await data.owned_session(session_id, user)
+    if session["status"] != "completed" or not session["ended_at"]:
+        raise HTTPException(422, "Complete the scenario to get feedback.")
     saved = await stored_feedback(data, session_id)
     if saved is not None:
         return saved
-    if not session["ended_at"]:
-        raise HTTPException(409, "End the session before requesting feedback.")
     scenario = SCENARIOS.get(session["scenario_id"])
     if scenario is None:
         raise HTTPException(409, "Feedback is unavailable for this scenario.")

@@ -28,7 +28,7 @@ Assess how naturally the learner participates as their assigned character. Allow
 
 The learner can take the conversation in any plausible direction. Assess the language they demonstrate and leave unattempted topics out of the rating.
 
-Scenario completion records how the roleplay ended. An early exit can still earn feedback on demonstrated skills. If any dimension has insufficient evidence, return the supported ratings and feedback without an overall score. Otherwise, the backend calculates the overall score out of 100 by multiplying each rating divided by 4 by its percentage weight, summing the results, and rounding to the nearest integer.
+Assess the evidence available in a completed session, including a short exchange. If any dimension has insufficient evidence, return the supported ratings and feedback without an overall score. Otherwise, the backend calculates the overall score out of 100 by multiplying each rating divided by 4 by its percentage weight, summing the results, and rounding to the nearest integer.
 
 ## General grading examples
 

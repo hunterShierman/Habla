@@ -93,14 +93,17 @@ export function ScenarioDetailPage() {
         {attempts.length === 0 && !loading && <p>Your conversations and feedback will appear here after you practice.</p>}
         <ul>
           {attempts.map(attempt => {
+            const endedEarly = attempt.status === 'abandoned'
             const result = attempt.session_feedback?.result
             return <li key={attempt.id}>
               <div>
                 <time dateTime={attempt.started_at}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(attempt.started_at))}</time>
                 <p>{attempt.status === 'completed' ? 'Completed' : 'Ended early'}{attempt.duration_seconds !== null && ` · ${Math.floor(attempt.duration_seconds / 60)}m ${attempt.duration_seconds % 60}s`}</p>
               </div>
-              <span>{result ? result.overall_score === null ? 'Not enough evidence for a score' : `${result.overall_score} / 100` : 'Feedback not generated yet'}</span>
-              <Link className={buttonVariants({ variant: 'outline' })} to={`/sessions/${attempt.id}`}>View feedback</Link>
+              {endedEarly ? <span>Feedback unavailable</span> : <>
+                <span>{result ? result.overall_score === null ? 'Not enough evidence for a score' : `${result.overall_score} / 100` : 'Feedback not generated yet'}</span>
+                <Link className={buttonVariants({ variant: 'outline' })} to={`/sessions/${attempt.id}`}>View feedback</Link>
+              </>}
             </li>
           })}
         </ul>

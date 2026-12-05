@@ -91,3 +91,20 @@ python -m pytest
 The tests cover the health response, configured CORS access, configuration
 validation, protected-route authentication, and safe handling of unexpected
 server errors.
+
+### Supabase integration tests
+
+Apply all files in `supabase/migrations` in order to a dedicated test project.
+Create two distinct, confirmed email/password test accounts with profiles. Set
+these environment variables in the shell that runs pytest:
+
+- `HABLA_TEST_SUPABASE_URL` and `HABLA_TEST_SUPABASE_PUBLISHABLE_KEY`
+- `HABLA_TEST_SUPABASE_OWNER_EMAIL` and `HABLA_TEST_SUPABASE_OWNER_PASSWORD`
+- `HABLA_TEST_SUPABASE_OTHER_EMAIL` and `HABLA_TEST_SUPABASE_OTHER_PASSWORD`
+
+From `backend/`, run `python -m pytest -m supabase`. These tests sign in through
+real Supabase Auth and verify session, transcript, and feedback persistence
+and isolation through FastAPI and PostgREST. Gemini responses are simulated.
+The tests delete the runs they create using the owner's session token. They
+skip when none of the integration settings are present and fail when only
+some are set.

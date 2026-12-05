@@ -118,7 +118,10 @@ function LiveAttempt({ scenario }: { scenario: LiveScenario }) {
       await persistEnd(attempt)
       if (attempt.cancelled) return
       active.current = null
-      navigate(`/sessions/${attempt.id}`, { replace: true, state: { generateFeedback: true } })
+      navigate(`/sessions/${attempt.id}`, {
+        replace: true,
+        state: { generateFeedback: attempt.ended?.status === 'completed' },
+      })
     } catch {
       if (!attempt.cancelled) {
         setNotice('The transcript could not be fully saved. Try saving again.')
@@ -130,7 +133,6 @@ function LiveAttempt({ scenario }: { scenario: LiveScenario }) {
   function finish(attempt: Attempt, status: Outcome) {
     if (attempt.ended || attempt.cancelled) return
     stop(attempt, status)
-    if (status === 'abandoned') setNotice('The voice connection ended.')
     void save(attempt)
   }
 
@@ -221,7 +223,7 @@ function LiveAttempt({ scenario }: { scenario: LiveScenario }) {
       active.current?.live.setMuted(!muted)
       setMuted(!muted)
     }} onEnd={() => {
-      if (active.current) finish(active.current, 'completed')
+      if (active.current) finish(active.current, 'abandoned')
     }} />}
     {phase === 'connecting' && <Button variant="outline" onClick={() => {
       const attempt = active.current

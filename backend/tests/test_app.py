@@ -163,11 +163,12 @@ async def test_current_user_uses_supabase_to_validate_token_and_returns_identity
 
 
 @pytest.mark.anyio
-async def test_current_user_rejects_token_supabase_does_not_accept() -> None:
+@pytest.mark.parametrize("reason", ["invalid token", "JWT expired"])
+async def test_current_user_rejects_token_supabase_does_not_accept(reason: str) -> None:
     app = create_app(
         configured_settings(),
         auth_transport=httpx.MockTransport(
-            lambda _: httpx.Response(401, json={"message": "invalid token"})
+            lambda _: httpx.Response(401, json={"message": reason})
         ),
     )
 

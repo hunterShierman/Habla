@@ -159,7 +159,6 @@ function RecapView({
         {date && <time dateTime={date}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))}</time>}
         {feedback && <span>Assessed at {feedback.assessment_cefr_level}</span>}
       </div>
-      {session?.status === 'abandoned' && <p>The session ended early. Your feedback covers the conversation captured.</p>}
     </header>
     {sessionError && <div className="recap-state" role="alert"><p>{sessionError}</p><Button onClick={onRetrySession}>Try again</Button></div>}
     {((!session && !sessionError) || generating) && <div className="recap-state recap-loading" role="status">
@@ -168,7 +167,8 @@ function RecapView({
     </div>}
     {feedbackError && <div className="recap-state" role="alert"><p>{feedbackError}</p><Button onClick={onGenerate}>Try again</Button></div>}
     {session && !feedback && !generating && !feedbackError && <div className="recap-state">
-      <p>{onGenerate ? 'This session has no saved feedback yet.'
+      <p>{session.status === 'abandoned' ? 'This session ended before the scenario was complete. Feedback is available after you complete a scenario.'
+        : onGenerate ? 'This session has no saved feedback yet.'
         : session.status === 'active' ? 'End the session to get feedback.' : 'Feedback is unavailable for this session.'}</p>
       {onGenerate && <Button onClick={onGenerate}>Generate feedback</Button>}
     </div>}

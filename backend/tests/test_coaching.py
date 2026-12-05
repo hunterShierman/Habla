@@ -23,6 +23,7 @@ OTHER = "00000000-0000-4000-8000-000000000002"
 def test_generation_retry_and_reuse(scenario_id, failure):
     scene = SCENARIOS[str(scenario_id)]
     state = {"result": None, "claim": None, "calls": 0, "failure": failure}
+    status = "completed"
     payload = insufficient_feedback().model_dump()
     for dimension in payload["dimensions"].values():
         dimension.update(rating=4, evidence_turn_ids=["one"])
@@ -49,7 +50,7 @@ def test_generation_retry_and_reuse(scenario_id, failure):
         if path.endswith("/sessions"):
             allowed = request.headers["Authorization"] == "Bearer owner"
             assert request.url.params["user_id"] == f"eq.{OWNER if allowed else OTHER}"
-            session = {"id": SESSION, "scenario_id": str(scenario_id), "status": "completed",
+            session = {"id": SESSION, "scenario_id": str(scenario_id), "status": status,
                        "started_at": "2026-12-02T23:55:00Z", "ended_at": "2026-12-03T00:00:00Z"}
             if "session_feedback(result)" in request.url.params["select"]:
                 session["session_feedback"] = {"result": state["result"]} if state["result"] else None
@@ -111,3 +112,10 @@ def test_generation_retry_and_reuse(scenario_id, failure):
         assert client.get(path, headers=headers).json() == result.json()
         assert state["calls"] == calls
         assert client.get(path, headers={"Authorization": "Bearer other"}).status_code == 404
+        status = "abandoned"
+        recap = client.get(recap_path, headers=headers).json()
+        assert recap["feedback"] is None
+        assert recap["can_generate_feedback"] is False
+        assert client.get(path, headers=headers).status_code == 404
+        assert client.post(path, headers=headers).status_code == 422
+        assert state["calls"] == calls and state["claim"] is None
