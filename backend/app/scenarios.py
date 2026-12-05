@@ -21,6 +21,7 @@ class Scenario:
     card_image: str
     category: str
     partner_name: str
+    voice_name: str
     prompt_filename: str
     estimated_minutes: str
     featured: bool = False
@@ -56,6 +57,7 @@ SCENARIOS = {
         card_image="images/scenario-1.png",
         category="Food & drink",
         partner_name="Waiter",
+        voice_name="Kore",
         prompt_filename="scenario-01.md",
         estimated_minutes="5",
         featured=True,
@@ -73,6 +75,7 @@ SCENARIOS = {
         card_image="scenario backgrounds/mexico city cantina.jpg",
         category="Food & drink",
         partner_name="Dani",
+        voice_name="Charon",
         prompt_filename="scenario-02.md",
         estimated_minutes="8–10",
     ),

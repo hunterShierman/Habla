@@ -87,7 +87,13 @@ def scenario_setup(scenario: Scenario, model: str) -> dict:
 
     return {
         "model": f"models/{model}",
-        "generationConfig": {"responseModalities": ["AUDIO"]},
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "languageCode": "es",
+                "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": scenario.voice_name}},
+            },
+        },
         "systemInstruction": {"parts": [{"text": f"{prompt}\n\nTarget CEFR level: {scenario.cefr_level}."}]},
         "tools": [{"functionDeclarations": [{
             "name": "end_scenario",

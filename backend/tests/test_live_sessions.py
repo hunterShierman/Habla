@@ -35,6 +35,11 @@ def test_live_session_start_finish_and_owner_scope(scenario_id):
             body = json.loads(request.content)
             assert body["uses"] == 1
             setup = body["bidiGenerateContentSetup"]
+            speech = setup["generationConfig"]["speechConfig"]
+            assert speech["languageCode"] == "es"
+            assert speech["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == (
+                "Kore" if scenario_id == CAFE_ID else "Charon"
+            )
             prompt = setup["systemInstruction"]["parts"][0]["text"]
             assert prompt.startswith(f"# {scene.title}\n")
             assert scene.city in prompt
