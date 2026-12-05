@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -58,5 +58,17 @@ function start(name, command, args, cwd) {
 process.on('SIGINT', () => stop(130))
 process.on('SIGTERM', () => stop(143))
 
-start('FastAPI', python, ['-m', 'uvicorn', 'app.main:app', '--reload'], backend)
+if (windows) {
+  // Uvicorn sends Ctrl+C during reload on Windows. Give it its own console.
+  const launch = spawnSync('powershell.exe', [
+    '-NoProfile', '-NonInteractive', '-Command',
+    "$ErrorActionPreference = 'Stop'; Start-Process powershell.exe -WorkingDirectory (Get-Location).Path -ArgumentList '-NoProfile', '-NoExit', '-Command', '.\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload'",
+  ], { cwd: backend, stdio: 'inherit', windowsHide: true })
+  if (launch.error || launch.status !== 0) {
+    console.error('Could not open the FastAPI PowerShell window.', launch.error?.message ?? '')
+    process.exit(1)
+  }
+} else {
+  start('FastAPI', python, ['-m', 'uvicorn', 'app.main:app', '--reload'], backend)
+}
 start('Vite', process.execPath, [vite], frontend)

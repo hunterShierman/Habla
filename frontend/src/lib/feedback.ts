@@ -49,12 +49,33 @@ export class FeedbackRequestError extends Error {
   }
 }
 
-export async function requestFeedback(sessionId: string, method: 'GET' | 'POST', signal: AbortSignal) {
+export interface RecapSession {
+  status: string
+  started_at?: string
+  scenario_id?: string | null
+  partner_name?: string | null
+  scenario_title?: string | null
+}
+
+interface SavedRecap extends RecapSession {
+  feedback: SessionFeedback | null
+  can_generate_feedback: boolean
+}
+
+export function requestRecap(sessionId: string, signal: AbortSignal) {
+  return sessionRequest<SavedRecap>(sessionId, 'recap', 'GET', signal, 12_000)
+}
+
+export function requestFeedback(sessionId: string, signal: AbortSignal) {
+  return sessionRequest<SessionFeedback>(sessionId, 'feedback', 'POST', signal, 90_000)
+}
+
+async function sessionRequest<T>(sessionId: string, endpoint: string, method: 'GET' | 'POST', signal: AbortSignal, timeout: number) {
   const { data } = await supabase.auth.getSession()
   if (!data.session) throw new Error('Sign in again to view feedback.')
   const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
-  const response = await fetch(`${base}/api/sessions/${encodeURIComponent(sessionId)}/feedback`, {
-    method, signal: AbortSignal.any([signal, AbortSignal.timeout(90_000)]),
+  const response = await fetch(`${base}/api/sessions/${encodeURIComponent(sessionId)}/${endpoint}`, {
+    method, signal: AbortSignal.any([signal, AbortSignal.timeout(timeout)]),
     headers: { Authorization: `Bearer ${data.session.access_token}` },
   })
   if (!response.ok) {
@@ -65,5 +86,5 @@ export async function requestFeedback(sessionId: string, method: 'GET' | 'POST',
       response.status, Number.isFinite(retry) && retry > 0 ? Math.min(retry, 30) : 3,
     )
   }
-  return response.json() as Promise<SessionFeedback>
+  return response.json() as Promise<T>
 }

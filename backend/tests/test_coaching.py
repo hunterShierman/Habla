@@ -48,7 +48,12 @@ def test_generation_retry_and_reuse(scenario_id, failure):
             return httpx.Response(200, json={"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": text}]}}]})
         if path.endswith("/sessions"):
             allowed = request.headers["Authorization"] == "Bearer owner"
-            return httpx.Response(200, json=[{"id": SESSION, "scenario_id": str(scenario_id), "ended_at": "2026-12-03T00:00:00Z"}] if allowed else [])
+            assert request.url.params["user_id"] == f"eq.{OWNER if allowed else OTHER}"
+            session = {"id": SESSION, "scenario_id": str(scenario_id), "status": "completed",
+                       "started_at": "2026-12-02T23:55:00Z", "ended_at": "2026-12-03T00:00:00Z"}
+            if "session_feedback(result)" in request.url.params["select"]:
+                session["session_feedback"] = {"result": state["result"]} if state["result"] else None
+            return httpx.Response(200, json=[session] if allowed else [])
         if path.endswith("/session_feedback"):
             return httpx.Response(200, json=[{"result": state["result"]}])
         if path.endswith("/session_messages"):
@@ -70,8 +75,17 @@ def test_generation_retry_and_reuse(scenario_id, failure):
                              supabase_publishable_key="key", gemini_api_key="test"),
                      auth_transport=httpx.MockTransport(upstream))
     path = f"/api/sessions/{SESSION}/feedback"
+    recap_path = f"/api/sessions/{SESSION}/recap"
     headers = {"Authorization": "Bearer owner"}
     with TestClient(app) as client:
+        assert client.get(recap_path).status_code == 401
+        assert client.get(recap_path, headers={"Authorization": "Bearer other"}).status_code == 404
+        pending = client.get(recap_path, headers=headers)
+        assert pending.status_code == 200
+        assert pending.headers["Cache-Control"] == "no-store"
+        assert pending.json()["feedback"] is None
+        assert pending.json()["can_generate_feedback"] is True
+        assert state["calls"] == 0 and state["claim"] is None
         assert client.post(path).status_code == 401
         assert client.post(path, headers={"Authorization": "Bearer other"}).status_code == 404
         assert client.get(path, headers=headers).status_code == 404
@@ -89,6 +103,10 @@ def test_generation_retry_and_reuse(scenario_id, failure):
         if failure == "empty":
             assert state["calls"] == 0
         calls = state["calls"]
+        recap = client.get(recap_path, headers=headers).json()
+        assert recap["scenario_title"] == scene.title
+        assert recap["feedback"] == result.json()
+        assert "turns" not in recap
         assert client.post(path, headers=headers).json() == result.json()
         assert client.get(path, headers=headers).json() == result.json()
         assert state["calls"] == calls

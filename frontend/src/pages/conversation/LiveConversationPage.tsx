@@ -118,7 +118,7 @@ function LiveAttempt({ scenario }: { scenario: LiveScenario }) {
       await persistEnd(attempt)
       if (attempt.cancelled) return
       active.current = null
-      navigate(`/sessions/${attempt.id}`, { replace: true })
+      navigate(`/sessions/${attempt.id}`, { replace: true, state: { generateFeedback: true } })
     } catch {
       if (!attempt.cancelled) {
         setNotice('The transcript could not be fully saved. Try saving again.')

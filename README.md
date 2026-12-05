@@ -76,6 +76,9 @@ Vite prints the local URL when the development server starts.
 
 After creating `backend/.venv` and installing the backend dependencies, run
 `npm run dev:all` from the repository root to start Vite and FastAPI together.
+On Windows, FastAPI opens in its own PowerShell window so backend reloads can
+run in a separate console. Stop Vite with Ctrl+C in the original terminal and
+close the FastAPI window when you’re done.
 Press Ctrl+C to stop both.
 
 To run the FastAPI service, follow the setup instructions in

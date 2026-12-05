@@ -1,99 +1,138 @@
 import { scenarioTitle } from '@/lib/scenarioTitle'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { liveRequest } from '@/lib/liveSessions'
-import { dimensionLabels, FeedbackRequestError, requestFeedback } from '@/lib/feedback'
-import type { CoachingItem, SessionFeedback } from '@/lib/feedback'
+import { dimensionLabels, FeedbackRequestError, requestFeedback, requestRecap } from '@/lib/feedback'
+import type { CoachingItem, RecapSession, SessionFeedback } from '@/lib/feedback'
 import './SessionRecap.css'
 import { ScoringRubric } from './ScoringRubric'
 
-interface Transcript {
-  status: string
-  started_at?: string
-  scenario_id?: string | null
-  partner_name?: string | null
-  scenario_title?: string | null
+interface Transcript extends RecapSession {
   turns: { id: string; role: 'user' | 'assistant'; content: string; partial: boolean }[]
 }
 
 export function SessionRecap() {
   const { sessionId } = useParams()
-  const [transcript, setTranscript] = useState<Transcript>()
+  return sessionId ? <SessionRecapContent key={sessionId} sessionId={sessionId} /> : null
+}
+
+function SessionRecapContent({ sessionId }: { sessionId: string }) {
+  const { pathname, state } = useLocation()
+  const navigate = useNavigate()
+  const [recap, setRecap] = useState<Awaited<ReturnType<typeof requestRecap>>>()
   const [feedback, setFeedback] = useState<SessionFeedback>()
   const [sessionError, setSessionError] = useState('')
   const [feedbackError, setFeedbackError] = useState('')
-  const [attempt, setAttempt] = useState(0)
+  const [recapAttempt, setRecapAttempt] = useState(0)
+  const [generationAttempt, setGenerationAttempt] = useState(state?.generateFeedback === true ? 1 : 0)
+  const [transcriptAttempt, setTranscriptAttempt] = useState(0)
+  const [turns, setTurns] = useState<Transcript['turns']>()
+  const [transcriptError, setTranscriptError] = useState('')
+
+  useEffect(() => {
+    if (state?.generateFeedback === true) navigate(pathname, { replace: true, state: null })
+  }, [navigate, pathname, state])
 
   useEffect(() => {
     const controller = new AbortController()
+    requestRecap(sessionId, controller.signal).then(result => {
+      if (!controller.signal.aborted) setRecap(result)
+    }).catch(() => {
+      if (!controller.signal.aborted) setSessionError('Could not load this session. Try again.')
+    })
+    return () => controller.abort()
+  }, [sessionId, recapAttempt])
+
+  const savedFeedback = feedback ?? recap?.feedback ?? undefined
+  const canGenerate = recap?.can_generate_feedback === true && !savedFeedback
+  useEffect(() => {
+    if (!canGenerate || generationAttempt === 0) return
+    const controller = new AbortController()
     let poll: ReturnType<typeof setTimeout> | undefined
     const started = Date.now()
-    setTranscript(undefined)
-    setFeedback(undefined)
-    setSessionError('')
-    setFeedbackError('')
-    if (!sessionId) return () => controller.abort()
 
-    async function loadFeedback() {
+    async function generate() {
       try {
-        let result: SessionFeedback
-        try {
-          result = await requestFeedback(sessionId!, 'GET', controller.signal)
-        } catch (error) {
-          if (!(error instanceof FeedbackRequestError) || error.status !== 404) throw error
-          result = await requestFeedback(sessionId!, 'POST', controller.signal)
-        }
+        const result = await requestFeedback(sessionId, controller.signal)
         if (!controller.signal.aborted) setFeedback(result)
       } catch (error) {
         if (controller.signal.aborted) return
         if (error instanceof FeedbackRequestError && error.status === 409 && Date.now() - started < 120_000) {
-          poll = setTimeout(() => void loadFeedback(), error.retryAfter * 1000)
+          poll = setTimeout(() => void generate(), error.retryAfter * 1000)
           return
         }
-        setFeedbackError(error instanceof Error ? error.message : 'Could not load feedback. Try again.')
+        setFeedbackError(error instanceof Error ? error.message : 'Could not generate feedback. Try again.')
       }
     }
 
-    liveRequest<Transcript>(`/${sessionId}`, { signal: controller.signal })
-      .then(result => {
-        if (controller.signal.aborted) return
-        setTranscript(result)
-        if (result.status === 'active') {
-          setFeedbackError('End this session to get feedback.')
-          return
-        }
-        void loadFeedback()
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setSessionError('Could not load this session. Try again.')
-      })
+    void generate()
     return () => { controller.abort(); clearTimeout(poll) }
-  }, [sessionId, attempt])
+  }, [sessionId, canGenerate, generationAttempt])
 
-  return <RecapView transcript={transcript} feedback={feedback} sessionError={sessionError}
-    feedbackError={feedbackError} onRetry={() => setAttempt(value => value + 1)} />
+  useEffect(() => {
+    if (transcriptAttempt === 0) return
+    const controller = new AbortController()
+    liveRequest<Transcript>('/' + sessionId, { signal: controller.signal }).then(result => {
+      if (!controller.signal.aborted) setTurns(result.turns)
+    }).catch(() => {
+      if (!controller.signal.aborted) setTranscriptError('Could not load the transcript. Try again.')
+    })
+    return () => controller.abort()
+  }, [sessionId, transcriptAttempt])
+
+  return <RecapView
+    session={recap}
+    feedback={savedFeedback}
+    sessionError={sessionError}
+    feedbackError={feedbackError}
+    generating={canGenerate && generationAttempt > 0 && !feedbackError}
+    onRetrySession={() => { setSessionError(''); setRecapAttempt(value => value + 1) }}
+    onGenerate={canGenerate ? () => { setFeedbackError(''); setGenerationAttempt(value => value + 1) } : undefined}
+    turns={turns}
+    transcriptError={transcriptError}
+    onLoadTranscript={() => { setTranscriptError(''); setTranscriptAttempt(value => value + 1) }}
+    transcriptLoading={transcriptAttempt > 0 && !turns && !transcriptError}
+  />
 }
 
 interface RecapViewProps {
-  transcript?: Transcript
+  session?: RecapSession
   feedback?: SessionFeedback
   sessionError?: string
   feedbackError?: string
-  onRetry: () => void
+  generating?: boolean
+  onRetrySession?: () => void
+  onGenerate?: () => void
+  turns?: Transcript['turns']
+  transcriptError?: string
+  transcriptLoading?: boolean
+  onLoadTranscript?: () => void
 }
 
-function RecapView({ transcript, feedback, sessionError, feedbackError, onRetry }: RecapViewProps) {
+function RecapView({
+  session, feedback, sessionError, feedbackError, generating, onRetrySession, onGenerate,
+  turns, transcriptError, transcriptLoading, onLoadTranscript,
+}: RecapViewProps) {
   const transcriptRef = useRef<HTMLDetailsElement>(null)
-  const date = transcript?.started_at
-  function openEvidence(turnId: string) {
-    if (transcriptRef.current) transcriptRef.current.open = true
-    requestAnimationFrame(() => {
-      const turn = document.getElementById(`turn-${turnId}`)
+  const [targetTurn, setTargetTurn] = useState<string>()
+  const date = session?.started_at
+
+  useEffect(() => {
+    if (!targetTurn || !turns) return
+    const frame = requestAnimationFrame(() => {
+      const turn = document.getElementById('turn-' + targetTurn)
       turn?.scrollIntoView({ block: 'center', behavior: 'instant' })
       turn?.focus({ preventScroll: true })
+      setTargetTurn(undefined)
     })
+    return () => cancelAnimationFrame(frame)
+  }, [targetTurn, turns])
+
+  function openEvidence(turnId: string) {
+    if (transcriptRef.current) transcriptRef.current.open = true
+    setTargetTurn(turnId)
   }
   function evidence(turnId: string, label = 'View in transcript') {
     return <button type="button" className="recap-text-button" onClick={() => openEvidence(turnId)}>{label}</button>
@@ -112,22 +151,27 @@ function RecapView({ transcript, feedback, sessionError, feedbackError, onRetry 
   }
   return <div className="session-recap">
     <header className="recap-header">
-      <Link to={transcript?.scenario_id ? `/scenarios/${transcript.scenario_id}` : '/dashboard'}>
-        {transcript?.scenario_id ? 'Back to scenario' : 'Back to practice'}
+      <Link to={session?.scenario_id ? `/scenarios/${session.scenario_id}` : '/dashboard'}>
+        {session?.scenario_id ? 'Back to scenario' : 'Back to practice'}
       </Link>
-      <h1>{scenarioTitle(transcript?.scenario_title ?? 'Your Session Review')}</h1>
+      <h1>{scenarioTitle(session?.scenario_title ?? 'Your Session Review')}</h1>
       <div className="recap-meta">
         {date && <time dateTime={date}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))}</time>}
         {feedback && <span>Assessed at {feedback.assessment_cefr_level}</span>}
       </div>
-      {transcript?.status === 'abandoned' && <p>The session ended early. Your feedback covers the conversation captured.</p>}
+      {session?.status === 'abandoned' && <p>The session ended early. Your feedback covers the conversation captured.</p>}
     </header>
-    {sessionError && <div className="recap-state" role="alert"><p>{sessionError}</p><Button onClick={onRetry}>Try again</Button></div>}
-    {!feedback && !sessionError && !feedbackError && <div className="recap-state recap-loading" role="status">
+    {sessionError && <div className="recap-state" role="alert"><p>{sessionError}</p><Button onClick={onRetrySession}>Try again</Button></div>}
+    {((!session && !sessionError) || generating) && <div className="recap-state recap-loading" role="status">
       <span className="recap-spinner" aria-hidden="true" />
-      <p>Preparing your feedback…</p>
+      <p>{generating ? 'Preparing your feedback…' : 'Loading your feedback…'}</p>
     </div>}
-    {feedbackError && <div className="recap-state" role="alert"><p>{feedbackError}</p><Button onClick={onRetry}>Try again</Button></div>}
+    {feedbackError && <div className="recap-state" role="alert"><p>{feedbackError}</p><Button onClick={onGenerate}>Try again</Button></div>}
+    {session && !feedback && !generating && !feedbackError && <div className="recap-state">
+      <p>{onGenerate ? 'This session has no saved feedback yet.'
+        : session.status === 'active' ? 'End the session to get feedback.' : 'Feedback is unavailable for this session.'}</p>
+      {onGenerate && <Button onClick={onGenerate}>Generate feedback</Button>}
+    </div>}
     {feedback && <>
       <div className="recap-overview">
         <section className="recap-score-summary">
@@ -189,15 +233,19 @@ function RecapView({ transcript, feedback, sessionError, feedbackError, onRetry 
         </article>)}</div>
       </section>}
     </>}
-    {transcript && <details className="recap-section recap-transcript" ref={transcriptRef}>
-      <summary>Conversation Transcript <span>{transcript.turns.length} turns</span></summary>
-      {transcript.turns.length === 0 && <p>No conversation was captured for this session.</p>}
-      {transcript.turns.map(turn => <article id={`turn-${turn.id}`} key={turn.id} tabIndex={-1}>
-        <h3>{turn.role === 'user' ? 'You' : transcript.partner_name ?? 'Conversation partner'}{turn.partial && ' (partial)'}</h3><p lang="es">{turn.content}</p>
+    {session && <details className="recap-section recap-transcript" ref={transcriptRef} onToggle={event => {
+      if (event.currentTarget.open && !turns && !transcriptLoading && !transcriptError) onLoadTranscript?.()
+    }}>
+      <summary>Conversation Transcript {turns && <span>{turns.length} turns</span>}</summary>
+      {transcriptLoading && <p role="status">Loading transcript…</p>}
+      {transcriptError && <div role="alert"><p>{transcriptError}</p><Button onClick={onLoadTranscript}>Try again</Button></div>}
+      {turns?.length === 0 && <p>No conversation was captured for this session.</p>}
+      {turns?.map(turn => <article id={'turn-' + turn.id} key={turn.id} tabIndex={-1}>
+        <h3>{turn.role === 'user' ? 'You' : session.partner_name ?? 'Conversation partner'}{turn.partial && ' (partial)'}</h3><p lang="es">{turn.content}</p>
       </article>)}
     </details>}
     <nav className="recap-actions" aria-label="After your session">
-      {transcript?.scenario_id && <Link className={buttonVariants()} to={`/scenarios/${transcript.scenario_id}/live`}>Practice again</Link>}
+      {session?.scenario_id && <Link className={buttonVariants()} to={`/scenarios/${session.scenario_id}/live`}>Practice again</Link>}
       <Link className={buttonVariants({ variant: 'outline' })} to="/dashboard">Back to dashboard</Link>
     </nav>
   </div>
@@ -252,7 +300,7 @@ export function SessionRecapPreview() {
         <option value="insufficient">Insufficient evidence</option><option value="error">Generation error</option>
       </select>
     </div>
-    <RecapView transcript={transcript} feedback={state === 'loading' || state === 'error' ? undefined : feedback}
-      feedbackError={state === 'error' ? 'Feedback could not be generated. Try again.' : ''} onRetry={() => setState('ready')} />
+    <RecapView session={transcript} turns={transcript.turns} generating={state === 'loading'} feedback={state === 'loading' || state === 'error' ? undefined : feedback}
+      feedbackError={state === 'error' ? 'Feedback could not be generated. Try again.' : ''} onGenerate={() => setState('ready')} />
   </>
 }

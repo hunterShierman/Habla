@@ -12,12 +12,26 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from app.feedback import (
     CoachFeedback, EvidenceTurn, SessionFeedback, build_session_feedback, insufficient_feedback,
 )
-from app.live_sessions import Data, User
+from app.live_sessions import Data, User, session_metadata
 from app.scenarios import SCENARIOS, Scenario
 
 router = APIRouter(prefix="/sessions", tags=["feedback"])
 logger = logging.getLogger(__name__)
 PROMPTS = Path(__file__).resolve().parents[1] / "system-prompts"
+
+
+@router.get("/{session_id}/recap")
+async def read_recap(session_id: UUID, response: Response, user: User, data: Data):
+    """Read the owned session and its saved assessment in one database request."""
+    response.headers["Cache-Control"] = "no-store"
+    session = await data.owned_session(
+        session_id, user, select="status,started_at,ended_at,scenario_id,session_feedback(result)",
+    )
+    assessment = session["session_feedback"]
+    result = assessment["result"] if assessment else None
+    return {**session_metadata(session),
+            "feedback": SessionFeedback.model_validate_json(json.dumps(result)) if result is not None else None,
+            "can_generate_feedback": bool(session["ended_at"] and session["scenario_id"] in SCENARIOS)}
 
 
 async def stored_feedback(data: Data, session_id: UUID) -> SessionFeedback | None:

@@ -57,9 +57,9 @@ class SessionData:
         except (httpx.HTTPError, ValueError) as error:
             raise HTTPException(503, "Session storage is unavailable.") from error
 
-    async def owned_session(self, session_id: UUID, user: AuthenticatedUser):
+    async def owned_session(self, session_id: UUID, user: AuthenticatedUser, *, select: str = "*"):
         rows = await self.call("GET", "sessions", params={
-            "id": f"eq.{session_id}", "user_id": f"eq.{user.id}", "limit": "1",
+            "id": f"eq.{session_id}", "user_id": f"eq.{user.id}", "limit": "1", "select": select,
         })
         if not rows:
             raise HTTPException(404, "Session not found.")
@@ -194,6 +194,13 @@ async def finish_session(session_id: UUID, body: FinishSession, user: User, data
     }, json={**body.model_dump(), "ended_at": datetime.now(UTC).isoformat()})
 
 
+def session_metadata(session: dict) -> dict:
+    scenario = SCENARIOS.get(session["scenario_id"])
+    return {"status": session["status"], "started_at": session["started_at"],
+            "scenario_id": session["scenario_id"], "scenario_title": scenario.title if scenario else None,
+            "partner_name": scenario.partner_name if scenario else None}
+
+
 @router.get("/{session_id}")
 async def read_session(session_id: UUID, user: User, data: Data):
     session = await data.owned_session(session_id, user)
@@ -201,8 +208,4 @@ async def read_session(session_id: UUID, user: User, data: Data):
         "session_id": f"eq.{session_id}",
         "select": "id,role,content,partial", "order": "sequence.asc.nullslast,created_at.asc,id.asc",
     })
-    scenario = SCENARIOS.get(session["scenario_id"])
-    return {"status": session["status"], "turns": turns,
-            "started_at": session["started_at"], "scenario_id": session["scenario_id"],
-            "scenario_title": scenario.title if scenario else None,
-            "partner_name": scenario.partner_name if scenario else None}
+    return {**session_metadata(session), "turns": turns}
