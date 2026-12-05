@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.feedback import insufficient_feedback
-from app.scenarios import CAFE_ID, CANTINA_ID, SCENARIOS
+from app.scenarios import CAFE_ID, CANTINA_ID, MEDELLIN_RENTAL_ID, OAXACA_MARKET_ID, SCENARIOS
 from app.main import create_app
 from app.settings import Settings
 
@@ -18,7 +18,7 @@ OTHER = "00000000-0000-4000-8000-000000000002"
 
 @pytest.mark.parametrize(("scenario_id", "failure"), [
     (CAFE_ID, None), (CAFE_ID, "timeout"), (CAFE_ID, "json"), (CAFE_ID, "quote"),
-    (CAFE_ID, "empty"), (CANTINA_ID, None),
+    (CAFE_ID, "empty"), (CANTINA_ID, None), (OAXACA_MARKET_ID, None), (MEDELLIN_RENTAL_ID, None),
 ])
 def test_generation_retry_and_reuse(scenario_id, failure):
     scene = SCENARIOS[str(scenario_id)]

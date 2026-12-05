@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from app.scenarios import CAFE_ID, CANTINA_ID, SCENARIOS
+from app.scenarios import CAFE_ID, CANTINA_ID, MEDELLIN_RENTAL_ID, OAXACA_MARKET_ID, SCENARIOS
 from app.settings import Settings
 
 OWNER = "00000000-0000-4000-8000-000000000001"
@@ -17,8 +17,13 @@ SESSION = "00000000-0000-4000-8000-000000000003"
 TURN = "00000000-0000-4000-8000-000000000004"
 
 
-@pytest.mark.parametrize("scenario_id", [CAFE_ID, CANTINA_ID])
-def test_live_session_start_finish_and_owner_scope(scenario_id):
+@pytest.mark.parametrize(("scenario_id", "voice", "spanish_variety"), [
+    (CAFE_ID, "Kore", "Use everyday Spanish from Spain"),
+    (CANTINA_ID, "Charon", "Use everyday Mexican Spanish"),
+    (OAXACA_MARKET_ID, "Aoede", "Use everyday Mexican Spanish"),
+    (MEDELLIN_RENTAL_ID, "Achird", "Use everyday Colombian Spanish"),
+])
+def test_live_session_start_finish_and_owner_scope(scenario_id, voice, spanish_variety):
     session = {}
     turns = {}
     scene = SCENARIOS[str(scenario_id)]
@@ -37,9 +42,7 @@ def test_live_session_start_finish_and_owner_scope(scenario_id):
             setup = body["bidiGenerateContentSetup"]
             speech = setup["generationConfig"]["speechConfig"]
             assert speech["languageCode"] == "es"
-            assert speech["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == (
-                "Kore" if scenario_id == CAFE_ID else "Charon"
-            )
+            assert speech["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == voice
             prompt = setup["systemInstruction"]["parts"][0]["text"]
             assert prompt.startswith(f"# {scene.title}\n")
             assert scene.city in prompt
@@ -48,7 +51,7 @@ def test_live_session_start_finish_and_owner_scope(scenario_id):
             assert setup["tools"][0]["functionDeclarations"][0]["name"] == "end_scenario"
             assert "Coaching mode:" not in prompt
             assert "Preferred Spanish variety:" not in prompt
-            assert ("Use everyday Spanish from Spain" if scenario_id == CAFE_ID else "Use everyday Mexican Spanish") in prompt
+            assert spanish_variety in prompt
             assert setup["inputAudioTranscription"] == setup["outputAudioTranscription"] == {}
             return httpx.Response(200, json={"name": "auth_tokens/test"})
         assert request.headers["apikey"] == "publishable"
@@ -97,6 +100,8 @@ def test_live_session_start_finish_and_owner_scope(scenario_id):
         assert entry["id"] == str(scenario_id)
         assert entry["cefr_level"] == scene.cefr_level
         assert entry["duration_seconds"] == scene.duration_seconds
+        assert entry["background"] == scene.background
+        assert entry["card_image"] == scene.card_image
         assert "prompt_filename" not in entry
         scenario_active = False
         assert client.get(f"{path}/scenarios", headers=owner).json() == []
