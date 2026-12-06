@@ -37,6 +37,7 @@ class CoachingService:
         result = assessment["result"] if completed and assessment else None
         return {
             **session_metadata(session),
+            "xp_earned": session["xp_earned"],
             "feedback": SessionFeedback.model_validate_json(json.dumps(result)) if result is not None else None,
             "can_generate_feedback": completed and session["scenario_id"] in SCENARIOS,
         }

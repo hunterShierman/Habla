@@ -2,26 +2,25 @@ import { Link } from 'react-router-dom'
 import { scenarioAsset } from '@/lib/liveSessions'
 import type { LiveScenario } from '@/lib/liveSessions'
 import { scenarioTitle } from '@/lib/scenarioTitle'
+import { getPracticeLevel } from '@/lib/practiceLevel'
 import type { Profile, Session } from '@/types'
 
-const XP_PER_LEVEL = 200
 const WEEKLY_GOAL_MINUTES = 30
 
 export function LevelProgress({ profile }: { profile: Profile }) {
   const xp = Math.max(0, profile.total_xp)
-  const level = Math.floor(xp / XP_PER_LEVEL) + 1
-  const progress = xp % XP_PER_LEVEL
+  const { level, progress, threshold } = getPracticeLevel(xp)
   return (
     <section className="dash-level" aria-labelledby="level-heading">
-      <div className="dash-panel-heading"><h2 id="level-heading">Your Learning Level</h2><span>{xp} total XP</span></div>
+      <div className="dash-panel-heading"><h2 id="level-heading">Practice level</h2><span>{xp} total XP</span></div>
       <div className="dash-cefr-level"><strong>{profile.cefr_level}</strong><span>Current Spanish level</span></div>
       <div className="dash-cefr-scale" aria-label="CEFR levels">
         {(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const).map(cefr => <span key={cefr} aria-current={profile.cefr_level === cefr ? 'step' : undefined}>{cefr}</span>)}
       </div>
 
-      <div className="dash-level-label"><strong>Level {level}</strong><span>{progress} / {XP_PER_LEVEL} XP</span></div>
-      <progress value={progress} max={XP_PER_LEVEL} aria-label="XP toward next level" />
-      <span>{XP_PER_LEVEL - progress} XP to level {level + 1}</span>
+      <div className="dash-level-label"><strong>Level {level}</strong><span>{progress} / {threshold} XP</span></div>
+      <progress value={progress} max={threshold} aria-label="XP toward next level" />
+      <span>{threshold - progress} XP to level {level + 1}</span>
     </section>
   )
 }

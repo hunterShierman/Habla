@@ -2,6 +2,7 @@
 
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
 import httpx
@@ -77,8 +78,12 @@ def project():
         yield settings, db, accounts
 
 
-@pytest.mark.parametrize(("scenario_id", "outcome"), [(CAFE_ID, "completed"), (CANTINA_ID, "abandoned")])
-def test_session_persistence_and_isolation(project, scenario_id, outcome):
+@pytest.mark.parametrize(("scenario_id", "outcome", "final_turns", "award"), [
+    (CAFE_ID, "completed", 2, 50),
+    (CAFE_ID, "completed", 1, 0),
+    (CANTINA_ID, "abandoned", 2, 0),
+])
+def test_session_persistence_and_isolation(project, scenario_id, outcome, final_turns, award):
     settings, db, ((owner_id, owner), (other_id, other)) = project
     calls = []
 
@@ -89,6 +94,7 @@ def test_session_persistence_and_isolation(project, scenario_id, outcome):
         return expect(db.get(f"/rest/v1/{table}", params={field: f"eq.{value}"}, headers=headers), 200).json()
 
     session_id = None
+    initial_xp = rows("profiles", "id", owner_id, owner)[0]["total_xp"]
     try:
         with app_client() as api:
             expect(api.get("/api/me"), 401)
@@ -108,6 +114,11 @@ def test_session_persistence_and_isolation(project, scenario_id, outcome):
                 {"id": str(uuid4()), "sequence": 0, "role": "assistant", "content": "Hola", "partial": False},
                 {"id": str(uuid4()), "sequence": 1, "role": "user", "content": "Hola, buenas tardes.", "partial": True},
             ]
+            for index in range(final_turns):
+                turns.append({
+                    "id": str(uuid4()), "sequence": index + 2, "role": "user",
+                    "content": "Quisiera ver el menú.", "partial": False,
+                })
             for turn in reversed(turns):
                 expect(api.post(f"{live}/turns", headers=owner, json=turn), 204)
             expect(api.post(f"{live}/turns", headers=owner, json=turns[1]), 204)
@@ -119,6 +130,9 @@ def test_session_persistence_and_isolation(project, scenario_id, outcome):
             expect(api.post(f"{live}/turns", headers=other, json=foreign_turn), 404)
             expect(api.patch(live, headers=other, json=finish), 404)
             expect(api.post(feedback, headers=other), 404)
+            expect(db.post("/rest/v1/rpc/finish_live_session", headers=other, json={
+                "p_session_id": session_id, "p_status": outcome, "p_duration_seconds": 20,
+            }), 204)
 
             assert rows("sessions", "id", session_id, other) == []
             assert rows("session_messages", "session_id", session_id, other) == []
@@ -128,12 +142,21 @@ def test_session_persistence_and_isolation(project, scenario_id, outcome):
                                           headers={**other, "Prefer": "return=representation"},
                                           json=finish), 200)
             assert denied_update.json() == []
+            expect(db.patch("/rest/v1/sessions", params={"id": f"eq.{session_id}"},
+                            headers=owner, json={"ended_at": "2026-12-05T12:00:00Z"}), 403)
+            expect(db.patch("/rest/v1/sessions", params={"id": f"eq.{session_id}"},
+                            headers=owner, json={"xp_earned": 50}), 403)
+            expect(db.patch("/rest/v1/profiles", params={"id": f"eq.{owner_id}"},
+                            headers=owner, json={"total_xp": 50}), 403)
             assert rows("sessions", "id", session_id, owner)[0]["status"] == "active"
 
+            expect(api.patch(live, headers=owner, json=finish), 204)
             expect(api.patch(live, headers=owner, json=finish), 204)
             pending = expect(api.get(recap, headers=owner), 200).json()
             assert pending["feedback"] is None and "turns" not in pending
             assert pending["can_generate_feedback"] == (outcome == "completed")
+            assert pending["xp_earned"] == award
+            assert rows("profiles", "id", owner_id, owner)[0]["total_xp"] == initial_xp + award
             assert calls == []
             saved = None
             if outcome == "completed":
@@ -157,6 +180,39 @@ def test_session_persistence_and_isolation(project, scenario_id, outcome):
             else:
                 assert rows("session_feedback", "session_id", session_id, owner) == []
                 assert calls == []
+            assert rows("profiles", "id", owner_id, owner)[0]["total_xp"] == initial_xp + award
     finally:
         if session_id:
             expect(db.delete("/rest/v1/sessions", params={"id": f"eq.{session_id}"}, headers=owner), 204)
+
+
+def test_concurrent_session_completions_add_both_awards(project):
+    _, db, ((owner_id, owner), _) = project
+    profile_path = "/rest/v1/profiles"
+    sessions_path = "/rest/v1/sessions"
+    initial_xp = expect(db.get(profile_path, params={"id": f"eq.{owner_id}"}, headers=owner),
+                        200).json()[0]["total_xp"]
+    session_ids = []
+    try:
+        for _ in range(2):
+            session, = expect(db.post(sessions_path, headers={**owner, "Prefer": "return=representation"},
+                                      json={"scenario_id": str(CAFE_ID), "status": "active"}), 201).json()
+            session_ids.append(session["id"])
+            expect(db.post("/rest/v1/session_messages", headers=owner, json=[
+                {"session_id": session["id"], "role": "user", "content": text}
+                for text in ("Buenos días", "Quisiera el menú")
+            ]), 201)
+
+        def finish(session_id):
+            expect(db.post("/rest/v1/rpc/finish_live_session", headers=owner, json={
+                "p_session_id": session_id, "p_status": "completed", "p_duration_seconds": 20,
+            }), 204)
+
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            list(pool.map(finish, [*session_ids, session_ids[0]]))
+
+        profile, = expect(db.get(profile_path, params={"id": f"eq.{owner_id}"}, headers=owner), 200).json()
+        assert profile["total_xp"] == initial_xp + 100
+    finally:
+        for session_id in session_ids:
+            expect(db.delete(sessions_path, params={"id": f"eq.{session_id}"}, headers=owner), 204)

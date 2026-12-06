@@ -51,7 +51,7 @@ class LiveSessionService:
         )
         now = datetime.now(UTC)
         cutoff = now - timedelta(seconds=scenario.duration_seconds + 60)
-        await self.sessions.abandon_stale(scenario.id, cutoff, now)
+        await self.sessions.abandon_stale(scenario.id, cutoff)
         session_id = await self.sessions.create_pending(scenario.id)
         return {
             "id": session_id, "token": token, "model": setup["model"],
@@ -77,7 +77,7 @@ class LiveSessionService:
         scenario = SCENARIOS.get(session["scenario_id"])
         if scenario and outcome.duration_seconds > scenario.duration_seconds:
             raise InvalidOperation("Session duration exceeds the scenario time limit.")
-        await self.sessions.finish(session_id, outcome.model_dump(), datetime.now(UTC))
+        await self.sessions.finish(session_id, outcome.model_dump())
 
     async def read_session(self, session_id: UUID) -> dict:
         session = await self.sessions.get_owned(session_id)

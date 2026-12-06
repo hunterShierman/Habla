@@ -158,6 +158,7 @@ function RecapView({
       <div className="recap-meta">
         {date && <time dateTime={date}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))}</time>}
         {feedback && <span>Assessed at {feedback.assessment_cefr_level}</span>}
+        {!!session?.xp_earned && <span>+{session.xp_earned} XP</span>}
       </div>
     </header>
     {sessionError && <div className="recap-state" role="alert"><p>{sessionError}</p><Button onClick={onRetrySession}>Try again</Button></div>}

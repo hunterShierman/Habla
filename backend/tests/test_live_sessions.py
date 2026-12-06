@@ -63,6 +63,18 @@ def test_live_session_start_finish_and_owner_scope(scenario_id, voice, spanish_v
             return httpx.Response(200, json=[{
                 "coaching_mode": "gentle", "dialect_preference": "Mexican Spanish",
             }])
+        if path == "/rest/v1/rpc/abandon_stale_live_sessions":
+            assert auth == "Bearer owner" and request.method == "POST"
+            assert json.loads(request.content)["p_scenario_id"] == str(scenario_id)
+            return httpx.Response(204)
+        if path == "/rest/v1/rpc/finish_live_session":
+            assert auth == "Bearer owner" and request.method == "POST"
+            body = json.loads(request.content)
+            assert body["p_session_id"] == SESSION
+            assert body["p_duration_seconds"] == 20
+            if session["ended_at"] is None:
+                session.update(status=body["p_status"], ended_at=datetime.now(UTC).isoformat())
+            return httpx.Response(204)
         if path == "/rest/v1/sessions":
             if request.method == "GET":
                 assert request.url.params["user_id"] == f"eq.{OWNER if auth == 'Bearer owner' else OTHER}"
@@ -73,7 +85,8 @@ def test_live_session_start_finish_and_owner_scope(scenario_id, voice, spanish_v
                 assert "user_id" not in body
                 session.update(body, id=SESSION, ended_at=None, started_at=datetime.now(UTC).isoformat())
                 return httpx.Response(201, json=[session])
-            if "started_at" not in request.url.params and session["ended_at"] is None:
+            assert body == {"status": "active"}
+            if session["ended_at"] is None:
                 session.update(body)
             return httpx.Response(204)
         assert path == "/rest/v1/session_messages"

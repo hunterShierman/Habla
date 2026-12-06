@@ -28,11 +28,10 @@ class SessionRepository:
             "id": f"eq.{self.user_id}", "select": "id",
         }))
 
-    async def abandon_stale(self, scenario_id: UUID, cutoff: datetime, ended_at: datetime) -> None:
-        await self.rest.call("PATCH", "sessions", params={
-            "user_id": f"eq.{self.user_id}", "scenario_id": f"eq.{scenario_id}",
-            "status": "eq.active", "ended_at": "is.null", "started_at": f"lt.{cutoff.isoformat()}",
-        }, json={"status": "abandoned", "ended_at": ended_at.isoformat()})
+    async def abandon_stale(self, scenario_id: UUID, cutoff: datetime) -> None:
+        await self.rest.call("POST", "rpc/abandon_stale_live_sessions", json={
+            "p_scenario_id": str(scenario_id), "p_cutoff": cutoff.isoformat(),
+        })
 
     async def create_pending(self, scenario_id: UUID) -> str:
         # A failed browser startup leaves a closed record.
@@ -47,7 +46,7 @@ class SessionRepository:
 
     async def get_owned_recap(self, session_id: UUID) -> dict:
         return await self._get_owned(
-            session_id, "status,started_at,ended_at,scenario_id,session_feedback(result)",
+            session_id, "status,started_at,ended_at,scenario_id,xp_earned,session_feedback(result)",
         )
 
     async def _get_owned(self, session_id: UUID, select: str) -> dict:
@@ -59,15 +58,16 @@ class SessionRepository:
         return rows[0]
 
     async def mark_ready(self, session_id: UUID) -> None:
-        await self._update_unended(session_id, {"status": "active"})
-
-    async def finish(self, session_id: UUID, outcome: dict, ended_at: datetime) -> None:
-        await self._update_unended(session_id, {**outcome, "ended_at": ended_at.isoformat()})
-
-    async def _update_unended(self, session_id: UUID, values: dict) -> None:
         await self.rest.call("PATCH", "sessions", params={
             "id": f"eq.{session_id}", "ended_at": "is.null",
-        }, json=values)
+        }, json={"status": "active"})
+
+    async def finish(self, session_id: UUID, outcome: dict) -> None:
+        await self.rest.call("POST", "rpc/finish_live_session", json={
+            "p_session_id": str(session_id),
+            "p_status": outcome["status"],
+            "p_duration_seconds": outcome["duration_seconds"],
+        })
 
     async def append_turn(self, session_id: UUID, turn: dict) -> None:
         await self.rest.call(

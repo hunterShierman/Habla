@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { useAuthStore } from '@/store/authStore'
+import { MOCK_MODE, supabase } from '@/lib/supabase'
 import { useLiveScenarios } from '@/lib/useLiveScenarios'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -10,8 +12,26 @@ import './DashboardPage.css'
 
 export function DashboardPage() {
   const { profile } = useAuthStore()
+  const profileId = profile?.id
   const { scenarios, loading, error, retry } = useLiveScenarios()
   const featured = scenarios.find(scenario => scenario.featured)
+
+  useEffect(() => {
+    if (MOCK_MODE || !profileId) return
+    const controller = new AbortController()
+
+    async function refreshXp() {
+      const { data } = await supabase.from('profiles').select('total_xp')
+        .eq('id', profileId).abortSignal(controller.signal).single()
+      const { profile: current, setProfile } = useAuthStore.getState()
+      if (!controller.signal.aborted && data && current && current.id === profileId) {
+        setProfile({ ...current, total_xp: data.total_xp })
+      }
+    }
+
+    void refreshXp()
+    return () => controller.abort()
+  }, [profileId])
 
   if (!profile) {
     return <div className="dash-overview-grid" aria-label="Loading dashboard">
@@ -23,7 +43,7 @@ export function DashboardPage() {
   const greetingName = profile.username?.trim()
   const greetingHeadline = greetingName ? `¡Hola, ${greetingName}!` : '¡Hola!'
 
-  // Temporary visual preview data for the activity and learning-level panels.
+  // Temporary visual preview data for the activity panel.
   const previewWeekStart = new Date()
   previewWeekStart.setHours(12, 0, 0, 0)
   previewWeekStart.setDate(previewWeekStart.getDate() - (previewWeekStart.getDay() + 6) % 7)
@@ -54,7 +74,7 @@ export function DashboardPage() {
           {featured && <TodaysStop scenario={featured} />}
           {loading && <Skeleton className="h-72 rounded-[18px]" aria-label="Loading scenarios" />}
           {error && <div role="alert"><p>{error}</p><Button onClick={retry}>Try again</Button></div>}
-          <LevelProgress profile={{ ...profile, cefr_level: 'B2', level: 11, total_xp: 2120 }} />
+          <LevelProgress profile={profile} />
         </div>
         <CityPostcards />
         <PracticeActivity sessions={previewSessions} loading={false} failed={false} />

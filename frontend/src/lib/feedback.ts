@@ -55,9 +55,11 @@ export interface RecapSession {
   scenario_id?: string | null
   partner_name?: string | null
   scenario_title?: string | null
+  xp_earned?: number
 }
 
 interface SavedRecap extends RecapSession {
+  xp_earned: number
   feedback: SessionFeedback | null
   can_generate_feedback: boolean
 }
