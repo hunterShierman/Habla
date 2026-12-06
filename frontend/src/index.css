@@ -158,7 +158,7 @@
     cursor: pointer;
 
     @media (prefers-reduced-motion: no-preference) {
-      &:not(:active) {
+      &:not(:active, .maplibregl-marker) {
         animation: button-hover 150ms ease-out both;
       }
     }
@@ -168,4 +168,25 @@
 @keyframes button-hover {
   from { scale: 1; }
   to { scale: 1.025; }
+}
+
+.city-scenario-pin:focus-visible > svg {
+  filter: drop-shadow(0 0 6px rgb(30 132 170 / 65%));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .city-scenario-pin > svg {
+    transform-origin: center bottom;
+  }
+
+  .city-scenario-pin:hover > svg {
+    filter: drop-shadow(0 0 6px rgb(30 132 170 / 65%));
+    scale: 1.1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .city-scenario-pin > svg {
+      transition: filter 150ms ease-out, scale 150ms ease-out;
+    }
+  }
 }

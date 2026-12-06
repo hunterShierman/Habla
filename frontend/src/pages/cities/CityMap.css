@@ -1,0 +1,40 @@
+.city-scenario-popup .maplibregl-popup-content {
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--card-foreground);
+  font-family: var(--font-sans);
+  box-shadow: 0 6px 20px rgb(33 75 84 / 20%);
+}
+
+.city-scenario-popup .maplibregl-popup-close-button {
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--card-foreground);
+  font-size: 19px;
+}
+
+.city-scenario-popup .maplibregl-popup-close-button:hover {
+  background: var(--muted);
+}
+
+.city-scenario-cover {
+  width: min(260px, calc(100vw - 64px));
+  background: var(--atlas-petrol-dark);
+}
+
+.city-scenario-cover:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -4px;
+}
+
+.city-scenario-caption {
+  background: linear-gradient(transparent, rgb(0 0 0 / 82%) 58%, rgb(0 0 0 / 90%));
+}

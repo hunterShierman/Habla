@@ -49,7 +49,8 @@ export function AppLayout() {
   const displayName = profile?.username?.trim() || user?.email || 'Account'
   const initials = (profile?.username?.slice(0, 2) ?? user?.email?.slice(0, 2) ?? '??').toUpperCase()
   const isPracticeActive =
-    location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/scenarios')
+    location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/scenarios') ||
+    location.pathname.startsWith('/cities/')
   const isProfileActive = location.pathname.startsWith('/profile')
   const isDashboard = /^\/dashboard\/?$/i.test(location.pathname)
 

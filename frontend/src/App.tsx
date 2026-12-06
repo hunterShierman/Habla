@@ -1,6 +1,7 @@
 import { SessionRecap, SessionRecapPreview } from '@/pages/feedback/SessionRecap'
 import { PracticeXpPreview } from '@/pages/feedback/PracticeXpPreview'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import { useAuthInit } from '@/hooks/useAuth'
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute'
@@ -15,6 +16,8 @@ import { ScenarioDetailPage } from '@/pages/conversation/ScenarioDetailPage'
 import { LiveConversationPreview } from '@/pages/conversation/LiveConversationPage'
 import { FeedbackPage } from '@/pages/feedback/FeedbackPage'
 import { ProfilePage } from '@/pages/profile/ProfilePage'
+
+const CityPage = lazy(() => import('@/pages/cities/CityPage'))
 
 /**
  * Initializes authentication and declares public and protected application routes.
@@ -47,6 +50,7 @@ function AppRoutes() {
         }
       >
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/cities/:slug" element={<Suspense fallback={<p role="status">Loading city…</p>}><CityPage /></Suspense>} />
         <Route path="/scenarios/:id" element={<ScenarioDetailPage />} />
         <Route path="/scenarios/:id/live" element={<ConversationPage />} />
         <Route path="/sessions/:sessionId" element={<SessionRecap />} />
