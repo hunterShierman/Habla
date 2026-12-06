@@ -2,24 +2,16 @@
 
 import logging
 from typing import Annotated
-from uuid import UUID
 
 import httpx
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel
 
+from app.schemas.auth import AuthenticatedUser
 from app.settings import Settings
 
 logger = logging.getLogger(__name__)
 bearer_scheme = HTTPBearer(auto_error=False)
-
-
-class AuthenticatedUser(BaseModel):
-    """Verified user identity returned by Supabase Auth."""
-
-    id: UUID
-    email: str | None = None
 
 
 def _unauthorized() -> HTTPException:

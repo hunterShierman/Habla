@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import UUID
 
-from app.feedback import CEFRLevel
+from app.schemas.feedback import CEFRLevel
 
 
 @dataclass(frozen=True)

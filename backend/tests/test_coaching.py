@@ -91,7 +91,9 @@ def test_generation_retry_and_reuse(scenario_id, failure):
         assert client.post(path, headers={"Authorization": "Bearer other"}).status_code == 404
         assert client.get(path, headers=headers).status_code == 404
         state["claim"] = "another-worker"
-        assert client.post(path, headers=headers).status_code == 409
+        competing = client.post(path, headers=headers)
+        assert competing.status_code == 409
+        assert competing.headers["Retry-After"] == "3"
         assert state["calls"] == 0
         state["claim"] = None
         if failure in ("timeout", "json", "quote"):

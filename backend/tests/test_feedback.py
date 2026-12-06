@@ -6,9 +6,8 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from app.feedback import (
-    CoachFeedback, EvidenceTurn, build_session_feedback, insufficient_feedback,
-)
+from app.feedback import build_session_feedback, insufficient_feedback
+from app.schemas.feedback import CoachFeedback, EvidenceTurn
 
 
 def test_insufficient_evidence_and_round_half_up():
