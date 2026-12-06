@@ -52,6 +52,9 @@ async function persistEnd(attempt: Attempt) {
   await attempt.writes
   for (const turn of attempt.pending.values()) queueTurn(attempt, turn)
   await attempt.writes
+  if (attempt.pending.size && attempt.ended.status === 'completed') {
+    throw new Error('Some turns could not be saved.')
+  }
   await liveRequest(`/${attempt.id}`, {
     method: 'PATCH', body: JSON.stringify(attempt.ended), keepalive: true,
   })

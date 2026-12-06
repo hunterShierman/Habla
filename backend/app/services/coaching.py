@@ -38,6 +38,7 @@ class CoachingService:
         return {
             **session_metadata(session),
             "xp_earned": session["xp_earned"],
+            "xp_total_after": session["xp_total_after"],
             "feedback": SessionFeedback.model_validate_json(json.dumps(result)) if result is not None else None,
             "can_generate_feedback": completed and session["scenario_id"] in SCENARIOS,
         }

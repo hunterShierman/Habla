@@ -1,0 +1,79 @@
+.practice-xp-reward {
+  --xp-surface: var(--atlas-paper-raised);
+  --xp-accent: var(--atlas-petrol);
+  --xp-track: var(--atlas-paper-edge);
+  border: 1px solid var(--xp-track);
+  border-radius: 18px;
+  background: var(--xp-surface);
+  color: var(--xp-accent);
+  padding: 16px clamp(16px, 4vw, 32px);
+}
+
+.practice-xp-visual {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 4vw, 28px);
+}
+
+.practice-xp-ring {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(84px, 16vw, 112px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--xp-accent) var(--xp-progress), var(--xp-track) 0);
+}
+
+.practice-xp-ring::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--xp-surface);
+}
+
+.practice-xp-ring strong,
+.practice-xp-details p {
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-xp-reward .practice-xp-details h2 {
+  margin: 0;
+  font-size: .95rem;
+}
+
+.practice-xp-details strong {
+  display: block;
+  font-size: 1.55rem;
+  line-height: 1.25;
+}
+
+.practice-xp-details p {
+  font-size: .85rem;
+}
+
+.practice-xp-reward[data-level-up='true'] {
+  --xp-surface: #eff7ed;
+  --xp-track: #cbdcca;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .practice-xp-reward[data-level-up='true'] .practice-xp-ring {
+    animation: xp-level-up var(--xp-pulse-duration) ease-out;
+  }
+
+  @keyframes xp-level-up {
+    35% {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 8px var(--xp-track);
+    }
+    100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+}

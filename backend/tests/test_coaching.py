@@ -55,6 +55,7 @@ def test_generation_retry_and_reuse(scenario_id, failure):
             if "session_feedback(result)" in request.url.params["select"]:
                 session["session_feedback"] = {"result": state["result"]} if state["result"] else None
                 session["xp_earned"] = 50 if status == "completed" else 0
+                session["xp_total_after"] = 150 if status == "completed" else None
             return httpx.Response(200, json=[session] if allowed else [])
         if path.endswith("/session_feedback"):
             return httpx.Response(200, json=[{"result": state["result"]}])
@@ -88,6 +89,7 @@ def test_generation_retry_and_reuse(scenario_id, failure):
         assert pending.json()["feedback"] is None
         assert pending.json()["can_generate_feedback"] is True
         assert pending.json()["xp_earned"] == 50
+        assert pending.json()["xp_total_after"] == 150
         assert state["calls"] == 0 and state["claim"] is None
         assert client.post(path).status_code == 401
         assert client.post(path, headers={"Authorization": "Bearer other"}).status_code == 404

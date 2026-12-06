@@ -1,4 +1,5 @@
 import { SessionRecap, SessionRecapPreview } from '@/pages/feedback/SessionRecap'
+import { PracticeXpPreview } from '@/pages/feedback/PracticeXpPreview'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from '@/components/ui/sonner'
 import { useAuthInit } from '@/hooks/useAuth'
@@ -34,6 +35,7 @@ function AppRoutes() {
       {import.meta.env.DEV && <Route element={<AppLayout />}>
         <Route path="/scenarios/preview" element={<LiveConversationPreview />} />
         <Route path="/sessions/preview" element={<SessionRecapPreview />} />
+        <Route path="/sessions/xp-preview" element={<PracticeXpPreview />} />
       </Route>}
 
       {/* Protected */}

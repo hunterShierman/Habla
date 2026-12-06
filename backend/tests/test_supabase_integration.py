@@ -156,6 +156,7 @@ def test_session_persistence_and_isolation(project, scenario_id, outcome, final_
             assert pending["feedback"] is None and "turns" not in pending
             assert pending["can_generate_feedback"] == (outcome == "completed")
             assert pending["xp_earned"] == award
+            assert pending["xp_total_after"] == (initial_xp + award if award else None)
             assert rows("profiles", "id", owner_id, owner)[0]["total_xp"] == initial_xp + award
             assert calls == []
             saved = None
@@ -213,6 +214,9 @@ def test_concurrent_session_completions_add_both_awards(project):
 
         profile, = expect(db.get(profile_path, params={"id": f"eq.{owner_id}"}, headers=owner), 200).json()
         assert profile["total_xp"] == initial_xp + 100
+        sessions = expect(db.get(sessions_path, params={"id": f"in.({','.join(session_ids)})"},
+                                 headers=owner), 200).json()
+        assert sorted(session["xp_total_after"] for session in sessions) == [initial_xp + 50, initial_xp + 100]
     finally:
         for session_id in session_ids:
             expect(db.delete(sessions_path, params={"id": f"eq.{session_id}"}, headers=owner), 204)

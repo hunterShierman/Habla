@@ -8,6 +8,7 @@ import { dimensionLabels, FeedbackRequestError, requestFeedback, requestRecap } 
 import type { CoachingItem, RecapSession, SessionFeedback } from '@/lib/feedback'
 import './SessionRecap.css'
 import { ScoringRubric } from './ScoringRubric'
+import { PracticeXpReward } from './PracticeXpReward'
 
 interface Transcript extends RecapSession {
   turns: { id: string; role: 'user' | 'assistant'; content: string; partial: boolean }[]
@@ -27,6 +28,7 @@ function SessionRecapContent({ sessionId }: { sessionId: string }) {
   const [feedbackError, setFeedbackError] = useState('')
   const [recapAttempt, setRecapAttempt] = useState(0)
   const [generationAttempt, setGenerationAttempt] = useState(state?.generateFeedback === true ? 1 : 0)
+  const [playXpReward] = useState(state?.generateFeedback === true)
   const [transcriptAttempt, setTranscriptAttempt] = useState(0)
   const [turns, setTurns] = useState<Transcript['turns']>()
   const [transcriptError, setTranscriptError] = useState('')
@@ -84,6 +86,7 @@ function SessionRecapContent({ sessionId }: { sessionId: string }) {
 
   return <RecapView
     session={recap}
+    playXpReward={playXpReward}
     feedback={savedFeedback}
     sessionError={sessionError}
     feedbackError={feedbackError}
@@ -99,6 +102,7 @@ function SessionRecapContent({ sessionId }: { sessionId: string }) {
 
 interface RecapViewProps {
   session?: RecapSession
+  playXpReward?: boolean
   feedback?: SessionFeedback
   sessionError?: string
   feedbackError?: string
@@ -112,12 +116,15 @@ interface RecapViewProps {
 }
 
 function RecapView({
-  session, feedback, sessionError, feedbackError, generating, onRetrySession, onGenerate,
+  session, playXpReward, feedback, sessionError, feedbackError, generating, onRetrySession, onGenerate,
   turns, transcriptError, transcriptLoading, onLoadTranscript,
 }: RecapViewProps) {
   const transcriptRef = useRef<HTMLDetailsElement>(null)
   const [targetTurn, setTargetTurn] = useState<string>()
   const date = session?.started_at
+  const award = session?.xp_earned ?? 0
+  const xpTotal = session?.xp_total_after
+  const showXpReward = playXpReward && award > 0 && xpTotal != null && xpTotal >= award
 
   useEffect(() => {
     if (!targetTurn || !turns) return
@@ -158,9 +165,10 @@ function RecapView({
       <div className="recap-meta">
         {date && <time dateTime={date}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))}</time>}
         {feedback && <span>Assessed at {feedback.assessment_cefr_level}</span>}
-        {!!session?.xp_earned && <span>+{session.xp_earned} XP</span>}
+        {award > 0 && !showXpReward && <span>+{award} XP</span>}
       </div>
     </header>
+    {showXpReward && <PracticeXpReward award={award} total={xpTotal} />}
     {sessionError && <div className="recap-state" role="alert"><p>{sessionError}</p><Button onClick={onRetrySession}>Try again</Button></div>}
     {((!session && !sessionError) || generating) && <div className="recap-state recap-loading" role="status">
       <span className="recap-spinner" aria-hidden="true" />
@@ -255,8 +263,11 @@ function RecapView({
 /** Render the production recap with local sample data and no provider requests. */
 export function SessionRecapPreview() {
   const [state, setState] = useState('ready')
+  const xpTotal = state === 'level-up' ? 100 : state === 'xp' ? 50 : undefined
   const transcript: Transcript = {
     partner_name: 'Waiter',
+    xp_earned: xpTotal === undefined ? 0 : 50,
+    xp_total_after: xpTotal,
     status: 'completed', started_at: '2026-12-04T15:00:00Z', scenario_title: 'Order lunch at a café',
     turns: [
       { id: 'sample-1', role: 'assistant', content: '¡Buenos días! ¿Qué le apetece tomar?', partial: false },
@@ -299,9 +310,10 @@ export function SessionRecapPreview() {
       <select id="recap-preview-state" value={state} onChange={event => setState(event.target.value)}>
         <option value="ready">Ready</option><option value="loading">Generating feedback</option>
         <option value="insufficient">Insufficient evidence</option><option value="error">Generation error</option>
+        <option value="xp">XP earned</option><option value="level-up">Level up</option>
       </select>
     </div>
-    <RecapView session={transcript} turns={transcript.turns} generating={state === 'loading'} feedback={state === 'loading' || state === 'error' ? undefined : feedback}
+    <RecapView key={xpTotal} session={transcript} playXpReward={xpTotal !== undefined} turns={transcript.turns} generating={state === 'loading'} feedback={state === 'loading' || state === 'error' ? undefined : feedback}
       feedbackError={state === 'error' ? 'Feedback could not be generated. Try again.' : ''} onGenerate={() => setState('ready')} />
   </>
 }

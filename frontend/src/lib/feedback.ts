@@ -56,6 +56,7 @@ export interface RecapSession {
   partner_name?: string | null
   scenario_title?: string | null
   xp_earned?: number
+  xp_total_after?: number | null
 }
 
 interface SavedRecap extends RecapSession {
