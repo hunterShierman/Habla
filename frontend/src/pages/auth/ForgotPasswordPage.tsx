@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { MOCK_MODE, supabase } from '@/lib/supabase'
-import './LoginPage.css'
+import { AuthInput, AuthNotice, AuthShell, AuthSubmit } from './AuthShell'
 
 const forgotPasswordSchema = z.object({
   email: z.string().trim().email('Enter a valid email'),
@@ -60,62 +60,45 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-orb" />
-      <div className="auth-orb-sm1" />
-      <div className="auth-orb-sm2" />
+    <AuthShell
+      title="Forgot your password?"
+      description="Enter your account email and we’ll send you a link to reset your password."
+    >
+      {sent ? (
+        <AuthNotice>
+          If an account exists for that email, a password reset link is on its way.
+        </AuthNotice>
+      ) : (
+        <form noValidate onSubmit={handleSubmit(onSubmit)}>
+          <div className="mb-[18px]">
+            <label htmlFor="reset-email" className="mb-[7px] block text-[13px] font-semibold text-(--atlas-petrol-dark)">Email</label>
+            <AuthInput
+              id="reset-email"
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'reset-email-error' : undefined}
+              {...register('email')}
+            />
+            {errors.email && (
+              <p id="reset-email-error" className="mt-[5px] text-[12px] text-[#e53e3e]">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
 
-      <div className="auth-inner">
-        <div className="auth-logo">
-          <Link to="/" className="auth-logo-link">habla</Link>
-          <p className="auth-logo-sub">Practice Spanish with AI</p>
-        </div>
+          {error && <AuthNotice error>{error}</AuthNotice>}
 
-        <div className="auth-card">
-          <h1 className="auth-card-title">Forgot your password?</h1>
-          <p className="auth-card-desc">
-            Enter your account email and we’ll send you a link to reset your password.
-          </p>
-          <div className="auth-divider" />
+          <AuthSubmit disabled={loading}>
+            {loading ? 'Sending link…' : 'Send reset link'}
+          </AuthSubmit>
+        </form>
+      )}
 
-          {sent ? (
-            <p className="auth-form-success" role="status">
-              If an account exists for that email, a password reset link is on its way.
-            </p>
-          ) : (
-            <form noValidate onSubmit={handleSubmit(onSubmit)}>
-              <div className="auth-field">
-                <label htmlFor="reset-email" className="auth-label">Email</label>
-                <input
-                  id="reset-email"
-                  type="email"
-                  placeholder="you@example.com"
-                  className="auth-input"
-                  autoComplete="email"
-                  aria-invalid={Boolean(errors.email)}
-                  aria-describedby={errors.email ? 'reset-email-error' : undefined}
-                  {...register('email')}
-                />
-                {errors.email && (
-                  <p id="reset-email-error" className="auth-field-error">
-                    {errors.email.message}
-                  </p>
-                )}
-              </div>
-
-              {error && <p className="auth-form-error" role="alert">{error}</p>}
-
-              <button type="submit" className="auth-btn" disabled={loading}>
-                {loading ? 'Sending link…' : 'Send reset link'}
-              </button>
-            </form>
-          )}
-
-          <p className="auth-toggle">
-            <Link to="/login" className="auth-inline-link">Back to sign in</Link>
-          </p>
-        </div>
-      </div>
-    </div>
+      <p className="mt-5 text-center text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">
+        <Link to="/login" className="font-semibold text-(--atlas-petrol) underline underline-offset-[3px]">Back to sign in</Link>
+      </p>
+    </AuthShell>
   )
 }

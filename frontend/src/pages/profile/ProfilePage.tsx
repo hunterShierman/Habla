@@ -7,6 +7,12 @@ import { useAuthStore } from '@/store/authStore'
 import type { Session } from '@/types'
 import './ProfilePage.css'
 
+const profileCard = 'prof-card overflow-hidden rounded-[20px] border border-primary/10 bg-white/72 backdrop-blur-[22px]'
+const profileHeader = 'border-b border-primary/7 px-6 pt-5 pb-4'
+const profileTitle = 'text-[15px] font-bold tracking-[-.2px] text-(--atlas-ink-soft)'
+const profileBody = 'px-6 py-5'
+const preferenceControl = 'w-full rounded-[10px] border border-primary/20 bg-white/90 px-3 py-2.5 text-(--atlas-ink-soft)'
+
 
 /**
  * Loads account sessions and renders practice preferences and session summary.
@@ -84,23 +90,23 @@ export function ProfilePage() {
 
   return (
     <>
-      <div className="prof-wrap">
+      <div className="relative overflow-hidden pt-2 pb-12">
         <div className="prof-orb1" />
         <div className="prof-orb2" />
 
-        <div className="prof-content">
-          <h1 className="prof-page-title">Profile</h1>
+        <div className="prof-content relative z-1 mx-auto flex max-w-[640px] flex-col gap-5">
+          <h1 className="font-sans text-[22px] font-bold tracking-[-.4px] text-(--atlas-ink-soft)">Profile</h1>
 
-          <div className="prof-card">
-            <div className="prof-card-header">
-              <h2 className="prof-card-title">Practice preferences</h2>
+          <div className={profileCard}>
+            <div className={profileHeader}>
+              <h2 className={profileTitle}>Practice preferences</h2>
             </div>
-            <div className="prof-card-body">
-              <div className="prof-preference-form">
-                <label className="prof-preference-field">
-                  <span className="prof-preference-label">CEFR level</span>
+            <div className={profileBody}>
+              <div className="grid gap-[18px]">
+                <label className="grid gap-[7px]">
+                  <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">CEFR level</span>
                   <select
-                    className="prof-preference-select"
+                    className={preferenceControl}
                     value={cefrLevel}
                     onChange={(event) => setCefrLevel(event.target.value as typeof cefrLevel)}
                   >
@@ -109,19 +115,19 @@ export function ProfilePage() {
                     ))}
                   </select>
                 </label>
-                <div className="prof-preference-field">
-                  <span className="prof-preference-label">Dialect</span>
-                  <div className="prof-preference-static">
+                <div className="grid gap-[7px]">
+                  <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">Dialect</span>
+                  <div className={preferenceControl}>
                     {profile.dialect_preference ?? 'General Spanish · no regional preference'}
                   </div>
-                  <p className="prof-preference-help">
+                  <p className="text-[12px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_55%,transparent)]">
                     Regional dialect choices are not available yet.
                   </p>
                 </div>
-                <label className="prof-preference-field">
-                  <span className="prof-preference-label">Coaching style</span>
+                <label className="grid gap-[7px]">
+                  <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">Coaching style</span>
                   <select
-                    className="prof-preference-select"
+                    className={preferenceControl}
                     value={coachingMode}
                     onChange={(event) => setCoachingMode(event.target.value as typeof coachingMode)}
                   >
@@ -130,17 +136,17 @@ export function ProfilePage() {
                     <option value="correction-focused">Correction-focused</option>
                   </select>
                 </label>
-                <div className="prof-preference-actions">
+                <div className="flex items-center gap-3">
                   <button
                     type="button"
-                    className="prof-btn-primary"
+                    className="prof-btn-primary inline-block cursor-pointer rounded-full px-5 py-2 text-[13px] font-semibold whitespace-nowrap text-white"
                     disabled={savingPreferences}
                     onClick={savePreferences}
                   >
                     {savingPreferences ? 'Saving…' : 'Save preferences'}
                   </button>
                   {MOCK_MODE && (
-                    <span className="prof-preference-status">Changes are local to this demo.</span>
+                    <span className="text-[12px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">Changes are local to this demo.</span>
                   )}
                 </div>
               </div>
@@ -148,41 +154,41 @@ export function ProfilePage() {
           </div>
 
           {/* Practice summary */}
-          <div className="prof-card">
-            <div className="prof-card-header">
-              <h2 className="prof-card-title">Practice summary</h2>
+          <div className={profileCard}>
+            <div className={profileHeader}>
+              <h2 className={profileTitle}>Practice summary</h2>
             </div>
-            <div className="prof-card-body">
-              <div className="prof-stats-row">
-                <div className="prof-stat">
-                  <div className="prof-stat-num">{profile.conversations_used}</div>
-                  <div className="prof-stat-label">Conversations</div>
+            <div className={profileBody}>
+              <div className="flex justify-center gap-6">
+                <div className="text-center">
+                  <div className="prof-stat-num text-[26px] leading-[1.1] font-bold">{profile.conversations_used}</div>
+                  <div className="mt-0.5 text-[11px] font-medium tracking-[.3px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_45%,transparent)] uppercase">Conversations</div>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Recent sessions */}
-          <div className="prof-card">
-            <div className="prof-card-header">
-              <h2 className="prof-card-title">Recent sessions</h2>
+          <div className={profileCard}>
+            <div className={profileHeader}>
+              <h2 className={profileTitle}>Recent sessions</h2>
             </div>
-            <div className="prof-card-body">
+            <div className={profileBody}>
               {sessions.length === 0 ? (
-                <p className="prof-sessions-empty">No sessions yet.</p>
+                <p className="text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_40%,transparent)]">No sessions yet.</p>
               ) : (
-                <ul className="prof-session-list">
+                <ul className="flex flex-col">
                   {sessions.map((session) => (
-                    <li key={session.id} className="prof-session-item">
-                      <span className="prof-session-date">
+                    <li key={session.id} className="flex items-center justify-between gap-3 border-b border-primary/7 py-3 first:pt-0 last:border-b-0 last:pb-0">
+                      <span className="text-[13px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">
                         {new Date(session.started_at).toLocaleDateString()}
                       </span>
-                      <span className="prof-session-duration">
+                      <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">
                         {session.duration_seconds !== null
                           ? `${Math.round(session.duration_seconds / 60)}m`
                           : '—'}
                       </span>
-                      <span className="prof-session-date">{session.status}</span>
+                      <span className="text-[13px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">{session.status}</span>
                     </li>
                   ))}
                 </ul>

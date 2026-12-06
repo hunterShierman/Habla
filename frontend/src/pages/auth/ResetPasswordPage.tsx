@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { MOCK_MODE, supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
-import './LoginPage.css'
+import { AuthInput, AuthNotice, AuthShell, AuthSubmit } from './AuthShell'
 
 const resetPasswordSchema = z
   .object({
@@ -70,98 +70,76 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-orb" />
-      <div className="auth-orb-sm1" />
-      <div className="auth-orb-sm2" />
-
-      <div className="auth-inner">
-        <div className="auth-logo">
-          <Link to="/" className="auth-logo-link">habla</Link>
-          <p className="auth-logo-sub">Practice Spanish with AI</p>
+    <AuthShell
+      title={success ? 'Password updated' : 'Choose a new password'}
+      description={success ? 'Your password has been changed. Redirecting you to Habla…' : 'Enter and confirm your new password.'}
+    >
+      {MOCK_MODE ? (
+        <AuthNotice error>
+          Password recovery is unavailable while using mock mode.
+        </AuthNotice>
+      ) : authLoading ? (
+        <AuthNotice>Checking your recovery link…</AuthNotice>
+      ) : !session ? (
+        <div>
+          <AuthNotice error>
+            This password reset link is invalid or has expired. Request a new one to continue.
+          </AuthNotice>
+          <Link to="/forgot-password" className="font-semibold text-(--atlas-petrol) underline underline-offset-[3px]">
+            Request another reset link
+          </Link>
         </div>
-
-        <div className="auth-card">
-          <h1 className="auth-card-title">
-            {success ? 'Password updated' : 'Choose a new password'}
-          </h1>
-          <p className="auth-card-desc">
-            {success
-              ? 'Your password has been changed. Redirecting you to Habla…'
-              : 'Enter and confirm your new password.'}
-          </p>
-          <div className="auth-divider" />
-
-          {MOCK_MODE ? (
-            <p className="auth-form-error" role="alert">
-              Password recovery is unavailable while using mock mode.
-            </p>
-          ) : authLoading ? (
-            <p className="auth-form-success" role="status">Checking your recovery link…</p>
-          ) : !session ? (
-            <div>
-              <p className="auth-form-error" role="alert">
-                This password reset link is invalid or has expired. Request a new one to continue.
+      ) : success ? (
+        <AuthNotice>
+          Password updated successfully.
+        </AuthNotice>
+      ) : (
+        <form noValidate onSubmit={handleSubmit(onSubmit)}>
+          <div className="mb-[18px]">
+            <label htmlFor="new-password" className="mb-[7px] block text-[13px] font-semibold text-(--atlas-petrol-dark)">New password</label>
+            <AuthInput
+              id="new-password"
+              type="password"
+              autoComplete="new-password"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? 'new-password-error' : undefined}
+              {...register('password')}
+            />
+            {errors.password && (
+              <p id="new-password-error" className="mt-[5px] text-[12px] text-[#e53e3e]">
+                {errors.password.message}
               </p>
-              <Link to="/forgot-password" className="auth-inline-link">
-                Request another reset link
-              </Link>
-            </div>
-          ) : success ? (
-            <p className="auth-form-success" role="status">
-              Password updated successfully.
-            </p>
-          ) : (
-            <form noValidate onSubmit={handleSubmit(onSubmit)}>
-              <div className="auth-field">
-                <label htmlFor="new-password" className="auth-label">New password</label>
-                <input
-                  id="new-password"
-                  type="password"
-                  className="auth-input"
-                  autoComplete="new-password"
-                  aria-invalid={Boolean(errors.password)}
-                  aria-describedby={errors.password ? 'new-password-error' : undefined}
-                  {...register('password')}
-                />
-                {errors.password && (
-                  <p id="new-password-error" className="auth-field-error">
-                    {errors.password.message}
-                  </p>
-                )}
-              </div>
+            )}
+          </div>
 
-              <div className="auth-field">
-                <label htmlFor="confirm-password" className="auth-label">Confirm new password</label>
-                <input
-                  id="confirm-password"
-                  type="password"
-                  className="auth-input"
-                  autoComplete="new-password"
-                  aria-invalid={Boolean(errors.confirmPassword)}
-                  aria-describedby={errors.confirmPassword ? 'confirm-password-error' : undefined}
-                  {...register('confirmPassword')}
-                />
-                {errors.confirmPassword && (
-                  <p id="confirm-password-error" className="auth-field-error">
-                    {errors.confirmPassword.message}
-                  </p>
-                )}
-              </div>
+          <div className="mb-[18px]">
+            <label htmlFor="confirm-password" className="mb-[7px] block text-[13px] font-semibold text-(--atlas-petrol-dark)">Confirm new password</label>
+            <AuthInput
+              id="confirm-password"
+              type="password"
+              autoComplete="new-password"
+              aria-invalid={Boolean(errors.confirmPassword)}
+              aria-describedby={errors.confirmPassword ? 'confirm-password-error' : undefined}
+              {...register('confirmPassword')}
+            />
+            {errors.confirmPassword && (
+              <p id="confirm-password-error" className="mt-[5px] text-[12px] text-[#e53e3e]">
+                {errors.confirmPassword.message}
+              </p>
+            )}
+          </div>
 
-              {error && <p className="auth-form-error" role="alert">{error}</p>}
+          {error && <AuthNotice error>{error}</AuthNotice>}
 
-              <button type="submit" className="auth-btn" disabled={saving}>
-                {saving ? 'Updating password…' : 'Update password'}
-              </button>
-            </form>
-          )}
+          <AuthSubmit disabled={saving}>
+            {saving ? 'Updating password…' : 'Update password'}
+          </AuthSubmit>
+        </form>
+      )}
 
-          <p className="auth-toggle">
-            <Link to="/login" className="auth-inline-link">Back to sign in</Link>
-          </p>
-        </div>
-      </div>
-    </div>
+      <p className="mt-5 text-center text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">
+        <Link to="/login" className="font-semibold text-(--atlas-petrol) underline underline-offset-[3px]">Back to sign in</Link>
+      </p>
+    </AuthShell>
   )
 }

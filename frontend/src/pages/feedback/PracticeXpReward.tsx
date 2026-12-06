@@ -57,13 +57,13 @@ export function PracticeXpReward({ award, total }: { award: number; total: numbe
   const level = reachedNewLevel ? after.level : before.level
   const heading = celebrating ? 'Level up!' : 'Practice XP'
 
-  return <section className="practice-xp-reward" data-level-up={celebrating}>
+  return <section className="practice-xp-reward rounded-[18px] border border-(--xp-track) bg-(--xp-surface) px-[clamp(16px,4vw,32px)] py-4 text-(--xp-accent)" data-level-up={celebrating}>
     <p className="sr-only" role="status">
       {leveledUp ? `Level up! You reached Level ${after.level}.` : `Level ${after.level}.`}
       {' '}{award} XP earned. {after.progress} of {after.threshold} XP toward Level {after.level + 1}.
     </p>
-    <div className="practice-xp-visual" aria-hidden="true">
-      <div className="practice-xp-ring" style={{
+    <div className="flex items-center gap-[clamp(14px,4vw,28px)]" aria-hidden="true">
+      <div className="practice-xp-ring relative isolate grid aspect-square w-[clamp(84px,16vw,112px)] shrink-0 place-items-center rounded-full tabular-nums" style={{
         '--xp-progress': `${100 * progress / threshold}%`,
         '--xp-pulse-duration': `${LEVEL_UP_HOLD_MS}ms`,
       } as CSSProperties}>
@@ -71,8 +71,8 @@ export function PracticeXpReward({ award, total }: { award: number; total: numbe
       </div>
       <div className="practice-xp-details">
         <h2>{heading}</h2>
-        <strong>Level {level}</strong>
-        <p>{Math.floor(progress)} / {threshold} XP</p>
+        <strong className="block text-[1.55rem] leading-[1.25]">Level {level}</strong>
+        <p className="text-[.85rem] tabular-nums">{Math.floor(progress)} / {threshold} XP</p>
       </div>
     </div>
   </section>

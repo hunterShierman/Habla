@@ -5,27 +5,36 @@ import { buttonVariants } from '@/components/ui/button'
 import { scenarioAsset } from '@/lib/liveSessions'
 import type { LiveScenario } from '@/lib/liveSessions'
 import { MOCK_MODE } from '@/lib/supabase'
+import { cn } from '@/lib/utils'
 
 const cafePreview = {
   title: 'Un Café, por Favor', description: 'Order your morning coffee, choose a pastry, and ask for the bill.',
-  level: 'Beginner', duration: '5 min', category: 'Food & drink', color: 'peach',
+  level: 'Beginner', duration: '5 min', category: 'Food & drink',
 }
 
 type Preview = typeof cafePreview
 
 function ScenarioCard({ scenario, image, id }: { scenario: Preview; image: string; id?: string }) {
   const content = <>
-    <img src={scenarioAsset(image)} alt="" className="scenario-preview-image" width="1024" height="512" />
-    <div className="scenario-preview-body">
-      <h3>{scenarioTitle(scenario.title)}</h3>
-      <p className="scenario-preview-description">{scenario.description}</p>
-      <div className="scenario-preview-meta"><span>{scenario.level}</span><span>{scenario.duration}</span></div>
+    <img src={scenarioAsset(image)} alt="" className="block aspect-[2.45/1] h-auto w-full object-cover" width="1024" height="512" />
+    <div className="flex flex-col gap-2 p-4">
+      <h3 className="text-[19px] leading-[1.2] tracking-normal">{scenarioTitle(scenario.title)}</h3>
+      <p className="min-h-[55px] text-[12px] leading-[1.55] text-[#385152] [@media(max-width:600px)]:min-h-0">{scenario.description}</p>
+      <div className="mt-1 flex items-center justify-between text-[10px]"><span>{scenario.level}</span><span>{scenario.duration}</span></div>
       {id && <span className={buttonVariants({ variant: 'outline' })}>Open scenario</span>}
     </div>
   </>
-  const className = `scenario-preview-card scenario-preview-${scenario.color}`
+  const className = 'overflow-hidden rounded-[18px] border border-border bg-white text-(--atlas-ink-soft)'
   return id
-    ? <Link className={className} to={`/scenarios/${id}`}>{content}</Link>
+    ? <Link
+        className={cn(
+          className,
+          'hover:shadow-[0_6px_18px_rgb(36_89_101/12%)]',
+          'focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--atlas-petrol)',
+          'motion-safe:transition-[translate,box-shadow] motion-safe:duration-180 motion-safe:ease-out motion-safe:hover:-translate-y-[3px]',
+        )}
+        to={`/scenarios/${id}`}
+      >{content}</Link>
     : <article className={className}>{content}</article>
 }
 
@@ -37,7 +46,7 @@ export function ScenarioPreviews({ scenarios }: { scenarios: LiveScenario[] }) {
     scenario: {
       title: scene.title, description: scene.description, level: scene.cefr_level,
       duration: `${scene.estimated_minutes} min`,
-      category: scene.category, color: 'peach',
+      category: scene.category,
     },
   }))
   const cards = [
@@ -47,15 +56,20 @@ export function ScenarioPreviews({ scenarios }: { scenarios: LiveScenario[] }) {
   ]
   const categories = ['All scenarios', ...new Set(cards.map(card => card.scenario.category))]
   const visible = cards.filter(card => category === 'All scenarios' || card.scenario.category === category)
-  return <section aria-labelledby="scenario-preview-title" className="scenario-previews">
-    <div className="dash-browser-header">
-      <div><h2 id="scenario-preview-title" className="dash-section-title">Where Will Spanish Take You?</h2>
-        <p className="dash-section-sub">Everyday places. Real conversations. Pick a scene and step inside.</p></div>
-      <span className="scenario-preview-note">{visible.length} scenarios to explore</span>
+  return <section aria-labelledby="scenario-preview-title">
+    <div className="mb-3 flex flex-col gap-3.5 min-[720px]:flex-row min-[720px]:items-end min-[720px]:justify-between">
+      <div><h2 id="scenario-preview-title" className="text-[29px] leading-[1.2] tracking-[-.3px] text-(--atlas-ink-soft)">Where Will Spanish Take You?</h2>
+        <p className="mt-[3px] text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_62%,transparent)]">Everyday places. Real conversations. Pick a scene and step inside.</p></div>
+      <span className="text-[12px] text-[#455e5e]">{visible.length} scenarios to explore</span>
     </div>
-    <div className="figma-topic-filters" role="group" aria-label="Scenario topics">
-      {categories.map(topic => <button type="button" key={topic} aria-pressed={category === topic} onClick={() => setCategory(topic)}>{topic}</button>)}
+    <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Scenario topics">
+      {categories.map(topic => <button
+        type="button" key={topic} aria-pressed={category === topic} onClick={() => setCategory(topic)}
+        className="cursor-pointer rounded-full bg-[#f1f4f6] px-3 py-[7px] text-[11px] text-(--atlas-ink-soft) aria-pressed:bg-(--atlas-petrol) aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-(--atlas-petrol)"
+      >{topic}</button>)}
     </div>
-    <div className="scenario-preview-grid">{visible.map(card => <ScenarioCard key={card.id ?? card.scenario.title} {...card} />)}</div>
+    <div className="grid grid-cols-1 gap-4 [@media(600px<width<=1000px)]:grid-cols-2 [@media(width>1000px)]:grid-cols-4">
+      {visible.map(card => <ScenarioCard key={card.id ?? card.scenario.title} {...card} />)}
+    </div>
   </section>
 }

@@ -6,8 +6,11 @@ import { MOCK_SCENARIOS } from '@/lib/mockData'
 import { useConversationStore } from '@/store/conversationStore'
 import { SESSION_DURATION_SECONDS } from '@/types'
 import { LiveConversationPage } from './LiveConversationPage'
-import './ConversationPage.css'
+import { conversationContent, conversationControls, conversationFrame, conversationSetting, conversationTitle } from './conversationStyles'
+import { cn } from '@/lib/utils'
 
+
+const demoButton = 'conv-btn inline-flex cursor-pointer items-center gap-2 rounded-full px-7 py-3 text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-55'
 
 /**
  * Loads a scenario and renders the timed roleplay session interface.
@@ -110,31 +113,36 @@ function DemoConversationPage() {
 
   return (
     <>
-      <div className="conv-wrap">
+      <div className={cn(conversationFrame, 'pb-12')}>
         <div className="conv-orb1" />
         <div className="conv-orb2" />
 
-        <div className="conv-content">
+        <div className={cn(conversationContent, 'gap-6')}>
           {scenario && (
-            <div className="conv-header">
-              <h1 className="conv-title">{scenarioTitle(scenario.title)}</h1>
-              <p className="conv-setting">{scenario.setting}</p>
+            <div className="text-center">
+              <h1 className={cn(conversationTitle, 'text-(--atlas-ink-soft)')}>{scenarioTitle(scenario.title)}</h1>
+              <p className={cn(conversationSetting, 'text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]')}>{scenario.setting}</p>
             </div>
           )}
 
-          <div className={`conv-timer${isUrgent ? ' conv-timer-urgent' : ''}`}>
+          <div className={cn('conv-timer text-[52px] leading-none font-bold tracking-[-2px] tabular-nums', isUrgent && 'conv-timer-urgent')}>
             {formatTime(elapsedSeconds)}
           </div>
 
-          <div className="conv-transcript">
+          <div className="flex max-h-[300px] min-h-[200px] w-full flex-col gap-3 overflow-y-auto rounded-[20px] border border-primary/10 bg-white/72 p-5 shadow-[0_2px_24px_color-mix(in_srgb,var(--atlas-petrol)_6%,transparent)] backdrop-blur-[22px]">
             {transcript.length === 0 ? (
-              <div className="conv-transcript-empty">
+              <div className="flex h-full min-h-40 items-center justify-center text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_40%,transparent)]">
                 {status === 'idle' ? 'Press Start to begin your conversation' : 'Connecting…'}
               </div>
             ) : (
               transcript.map((msg, i) => (
-                <div key={i} className={`conv-bubble-row conv-bubble-row-${msg.role}`}>
-                  <div className={`conv-bubble conv-bubble-${msg.role}`}>
+                <div key={i} className={cn('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
+                  <div className={cn(
+                    'max-w-[80%] rounded-2xl px-4 py-2.5 text-[14px] leading-[1.5]',
+                    msg.role === 'user'
+                      ? 'rounded-br-[4px] bg-linear-[135deg,var(--atlas-petrol),var(--atlas-petrol-light)] text-white'
+                      : 'rounded-bl-[4px] border border-primary/12 bg-white/90 text-(--atlas-ink-soft)',
+                  )}>
                     {msg.content}
                   </div>
                 </div>
@@ -142,31 +150,31 @@ function DemoConversationPage() {
             )}
           </div>
 
-          <div className="conv-controls">
+          <div className={conversationControls}>
             {status === 'idle' && (
-              <button className="conv-btn" onClick={startSession}>
+              <button className={demoButton} onClick={startSession}>
                 Start Conversation
               </button>
             )}
             {status === 'connecting' && (
-              <button className="conv-btn" disabled>Connecting…</button>
+              <button className={demoButton} disabled>Connecting…</button>
             )}
             {status === 'active' && (
               <>
                 <button
-                  className={`conv-btn${isMicActive ? '' : ' conv-btn-secondary'}`}
+                  className={cn(demoButton, !isMicActive && 'conv-btn-secondary')}
                   onClick={() => setMicActive(!isMicActive)}
                 >
                   <span className="conv-mic-dot" />
                   {isMicActive ? 'Mute' : 'Unmute'}
                 </button>
-                <button className="conv-btn conv-btn-end" onClick={endSession}>
+                <button className={cn(demoButton, 'conv-btn-end')} onClick={endSession}>
                   End Session
                 </button>
               </>
             )}
             {status === 'ending' && (
-              <button className="conv-btn" disabled>Saving…</button>
+              <button className={demoButton} disabled>Saving…</button>
             )}
           </div>
         </div>

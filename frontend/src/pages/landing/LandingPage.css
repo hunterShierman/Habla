@@ -104,16 +104,10 @@
   }
   .lp-nav-link:hover { color:var(--atlas-ink); }
 
-  /* Card hover lifts */
-  .lp-feature-card { transition: transform .22s, box-shadow .22s; }
-  .lp-feature-card:hover {
+  .lp-hover-card { transition: transform .22s, box-shadow .22s; }
+  .lp-hover-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 40px color-mix(in srgb, var(--atlas-petrol) 10%, transparent) !important;
-  }
-  .lp-testi-card { transition: transform .22s, box-shadow .22s; }
-  .lp-testi-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 40px color-mix(in srgb, var(--atlas-petrol) 10%, transparent) !important;
+    box-shadow: 0 8px 40px color-mix(in srgb, var(--atlas-petrol) 10%, transparent);
   }
 
   /* Scrollbar */
@@ -121,20 +115,10 @@
   ::-webkit-scrollbar-track { background:var(--atlas-paper); }
   ::-webkit-scrollbar-thumb { background:var(--atlas-mist); border-radius:3px; }
 
-  /* Responsive breakpoints */
-  @media(max-width:900px) {
-    .lp-hero-grid    { flex-direction:column !important; }
-    .lp-mockup-wrap  { display:none !important; }
-    .lp-feat-grid    { grid-template-columns:repeat(2,1fr) !important; }
-    .lp-testi-grid   { grid-template-columns:1fr !important; }
-    .lp-steps-grid   { grid-template-columns:1fr !important; }
-    .lp-nav-links    { display:none !important; }
-    .lp-footer-inner { flex-direction:column !important; align-items:flex-start !important; }
+  @media (max-width: 520px) {
+    .lp-hero-stats { gap: 20px !important; }
   }
-  @media(max-width:520px) {
-    .lp-feat-grid  { grid-template-columns:1fr !important; }
-    .lp-hero-stats { gap:20px !important; }
-  }
+
   .lp-hero-map {
     position: absolute;
     inset: 0 0 auto auto;
@@ -146,10 +130,6 @@
     pointer-events: none;
   }
 
-  .lp-hero-grid {
-    position: relative;
-  }
-
   @media (max-width: 760px) {
     .lp-hero-map {
       inset: auto 0 0 auto;
@@ -157,4 +137,9 @@
       height: 57%;
       opacity: .14;
     }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lp-fade-up, .lp-float, .lp-orb-glow, .lp-rec-dot, .lp-wave-bar { animation: none; }
+    .lp-hover-card:hover, .lp-btn-primary:hover { transform: none; }
   }

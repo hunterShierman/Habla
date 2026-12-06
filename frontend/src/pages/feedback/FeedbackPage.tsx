@@ -6,6 +6,10 @@ import { ButtonLink } from '@/components/ui/button-link'
 import type { Feedback } from '@/types'
 import './FeedbackPage.css'
 
+const feedbackCard = 'fb-card overflow-hidden rounded-[20px] border border-primary/10 bg-white/72 backdrop-blur-[22px]'
+const feedbackHeader = 'border-b border-primary/7 px-6 pt-5 pb-4'
+const feedbackTitle = 'text-[15px] font-bold tracking-[-.2px] text-(--atlas-ink-soft)'
+
 
 /**
  * Loads feedback for the route's conversation and renders its scores and coaching notes.
@@ -48,14 +52,14 @@ export function FeedbackPage() {
   if (loading) {
     return (
       <>
-        <div className="fb-wrap">
+        <div className="relative overflow-hidden pt-2 pb-12">
           <div className="fb-orb1" />
           <div className="fb-orb2" />
-          <div className="fb-content">
-            <div className="fb-state">
-              <div className="fb-spinner" />
-              <p className="fb-state-title">Analyzing your conversation…</p>
-              <p className="fb-state-sub">This takes about 10 seconds</p>
+          <div className="fb-content relative z-1 mx-auto flex max-w-[640px] flex-col gap-5">
+            <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+              <div className="size-9 rounded-full border-[3px] border-(--atlas-petrol-light)/18 border-t-(--atlas-petrol-light) motion-safe:animate-[spin_800ms_linear_infinite]" />
+              <p className="text-[17px] font-bold tracking-[-.3px] text-(--atlas-ink-soft)">Analyzing your conversation…</p>
+              <p className="text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_45%,transparent)]">This takes about 10 seconds</p>
             </div>
           </div>
         </div>
@@ -66,12 +70,12 @@ export function FeedbackPage() {
   if (!feedback) {
     return (
       <>
-        <div className="fb-wrap">
+        <div className="relative overflow-hidden pt-2 pb-12">
           <div className="fb-orb1" />
           <div className="fb-orb2" />
-          <div className="fb-content">
-            <div className="fb-state">
-              <p className="fb-state-title">Feedback not available yet.</p>
+          <div className="fb-content relative z-1 mx-auto flex max-w-[640px] flex-col gap-5">
+            <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+              <p className="text-[17px] font-bold tracking-[-.3px] text-(--atlas-ink-soft)">Feedback not available yet.</p>
               <ButtonLink to="/dashboard" variant="outline">Back to dashboard</ButtonLink>
             </div>
           </div>
@@ -88,26 +92,26 @@ export function FeedbackPage() {
 
   return (
     <>
-      <div className="fb-wrap">
+      <div className="relative overflow-hidden pt-2 pb-12">
         <div className="fb-orb1" />
         <div className="fb-orb2" />
 
-        <div className="fb-content">
+        <div className="fb-content relative z-1 mx-auto flex max-w-[640px] flex-col gap-5">
           {/* Scores */}
-          <div className="fb-card">
-            <div className="fb-card-header">
-              <h2 className="fb-card-title">Session scores</h2>
+          <div className={feedbackCard}>
+            <div className={feedbackHeader}>
+              <h2 className={feedbackTitle}>Session scores</h2>
             </div>
-            <div className="fb-card-body">
-              <div className="fb-score-row">
+            <div className="px-6 py-5">
+              <div className="flex flex-col gap-4">
                 {scores.map((score) => (
-                  <div key={score.label} className="fb-score-item">
-                    <div className="fb-score-meta">
-                      <span className="fb-score-label">{score.label}</span>
-                      <span className="fb-score-value">{score.value}/100</span>
+                  <div key={score.label}>
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">{score.label}</span>
+                      <span className="text-[13px] font-bold text-[color-mix(in_srgb,var(--atlas-ink-soft)_55%,transparent)]">{score.value}/100</span>
                     </div>
-                    <div className="fb-progress-track">
-                      <div className="fb-progress-fill" style={{ width: `${score.value}%` }} />
+                    <div className="h-[7px] overflow-hidden rounded-full bg-(--atlas-petrol-light)/10">
+                      <div className="h-full rounded-full bg-linear-to-r from-(--atlas-petrol) to-(--atlas-petrol-light) motion-safe:transition-[width] motion-safe:duration-800 motion-safe:ease-[cubic-bezier(.16,1,.3,1)]" style={{ width: `${score.value}%` }} />
                     </div>
                   </div>
                 ))}
@@ -117,20 +121,20 @@ export function FeedbackPage() {
 
           {/* Corrections */}
           {feedback.corrections.length > 0 && (
-            <div className="fb-card">
-              <div className="fb-card-header">
-                <h2 className="fb-card-title">Corrections</h2>
+            <div className={feedbackCard}>
+              <div className={feedbackHeader}>
+                <h2 className={feedbackTitle}>Corrections</h2>
               </div>
-              <div className="fb-card-body">
-                <div className="fb-corrections">
+              <div className="px-6 py-5">
+                <div className="flex flex-col gap-3">
                   {feedback.corrections.map((c, i) => (
-                    <div key={i} className="fb-correction-item">
-                      <div className="fb-correction-badges">
-                        <span className="fb-badge-wrong">{c.original}</span>
-                        <span className="fb-correction-arrow">→</span>
-                        <span className="fb-badge-right">{c.corrected}</span>
+                    <div key={i} className="rounded-[14px] border border-primary/10 bg-white/60 px-4 py-3.5">
+                      <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                        <span className="inline-block rounded-full border border-[#fca5a5]/50 bg-[#fca5a5]/28 px-2.5 py-[3px] text-[12px] font-semibold text-[#7f1d1d]">{c.original}</span>
+                        <span className="text-[12px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_35%,transparent)]">→</span>
+                        <span className="inline-block rounded-full border border-[#86efac]/50 bg-[#86efac]/28 px-2.5 py-[3px] text-[12px] font-semibold text-[#14532d]">{c.corrected}</span>
                       </div>
-                      <p className="fb-correction-explanation">{c.explanation}</p>
+                      <p className="text-[12.5px] leading-[1.5] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">{c.explanation}</p>
                     </div>
                   ))}
                 </div>
@@ -140,15 +144,15 @@ export function FeedbackPage() {
 
           {/* What went well */}
           {feedback.highlights.length > 0 && (
-            <div className="fb-card">
-              <div className="fb-card-header">
-                <h2 className="fb-card-title">What went well</h2>
+            <div className={feedbackCard}>
+              <div className={feedbackHeader}>
+                <h2 className={feedbackTitle}>What went well</h2>
               </div>
-              <div className="fb-card-body">
-                <div className="fb-highlights">
+              <div className="px-6 py-5">
+                <div className="flex flex-col gap-2">
                   {feedback.highlights.map((h, i) => (
-                    <div key={i} className="fb-highlight-item">
-                      <span className="fb-highlight-check">✓</span>
+                    <div key={i} className="flex items-start gap-2.5 text-[13.5px] leading-[1.5] text-(--atlas-petrol-dark)">
+                      <span className="mt-px shrink-0 text-[14px] text-[#16a34a]">✓</span>
                       {h}
                     </div>
                   ))}
@@ -159,17 +163,17 @@ export function FeedbackPage() {
 
           {/* Phrases to learn */}
           {feedback.phrases_to_learn.length > 0 && (
-            <div className="fb-card">
-              <div className="fb-card-header">
-                <h2 className="fb-card-title">Phrases to practice</h2>
+            <div className={feedbackCard}>
+              <div className={feedbackHeader}>
+                <h2 className={feedbackTitle}>Phrases to practice</h2>
               </div>
-              <div className="fb-card-body">
-                <div className="fb-phrases">
+              <div className="px-6 py-5">
+                <div className="flex flex-col gap-2.5">
                   {feedback.phrases_to_learn.map((p, i) => (
-                    <div key={i} className="fb-phrase-item">
-                      <p className="fb-phrase-es">{p.spanish}</p>
-                      <p className="fb-phrase-en">{p.english}</p>
-                      <p className="fb-phrase-example">"{p.example}"</p>
+                    <div key={i} className="rounded-[14px] border border-primary/10 bg-primary/5 px-4 py-3.5">
+                      <p className="mb-[3px] text-[14px] font-semibold text-(--atlas-ink-soft)">{p.spanish}</p>
+                      <p className="mb-1 text-[12.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">{p.english}</p>
+                      <p className="text-[12px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_40%,transparent)] italic">"{p.example}"</p>
                     </div>
                   ))}
                 </div>
@@ -177,7 +181,7 @@ export function FeedbackPage() {
             </div>
           )}
 
-          <ButtonLink to="/dashboard" className="fb-back-btn">Back to dashboard</ButtonLink>
+          <ButtonLink to="/dashboard" className="fb-back-btn block h-auto w-full cursor-pointer rounded-full border-0 px-7 py-[13px] text-center text-[15px] font-semibold text-white no-underline">Back to dashboard</ButtonLink>
         </div>
       </div>
     </>

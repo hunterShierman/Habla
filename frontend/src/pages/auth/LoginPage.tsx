@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
-import './LoginPage.css'
+import { AuthInput, AuthNotice, AuthShell, AuthSubmit } from './AuthShell'
 
 const authSchema = z.object({
   email: z.string().trim().email('Enter a valid email'),
@@ -83,109 +83,85 @@ export function LoginPage() {
   }
 
   return (
-    <>
-      <div className="auth-page">
-        <div className="auth-orb" />
-        <div className="auth-orb-sm1" />
-        <div className="auth-orb-sm2" />
-
-        <div className="auth-inner">
-          <div className="auth-logo">
-            <Link to="/" className="auth-logo-link">habla</Link>
-            <p className="auth-logo-sub">Practice Spanish with AI</p>
-          </div>
-
-          <div className="auth-card">
-            <h1 className="auth-card-title">
-              {mode === 'signin' ? 'Welcome back' : 'Create an account'}
-            </h1>
-            <p className="auth-card-desc">
-              {mode === 'signin'
-                ? 'Sign in to continue your practice'
-                : 'Create your account to start practicing'}
-            </p>
-            <div className="auth-divider" />
-
-            {confirmationSent ? (
-              <p className="auth-form-success" role="status">
-                Check your email for a confirmation link. Click it to verify your account and
-                return to Habla.
-              </p>
-            ) : (
-            <form noValidate onSubmit={handleSubmit(onSubmit)}>
-              <div className="auth-field">
-                <label htmlFor="email" className="auth-label">Email</label>
-                <input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  className="auth-input"
-                  autoComplete="email"
-                  aria-invalid={Boolean(errors.email)}
-                  aria-describedby={errors.email ? 'email-error' : undefined}
-                  {...register('email')}
-                />
-                {errors.email && (
-                  <p id="email-error" className="auth-field-error">{errors.email.message}</p>
-                )}
-              </div>
-
-              <div className="auth-field">
-                <label htmlFor="password" className="auth-label">Password</label>
-                <input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  className="auth-input"
-                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  aria-invalid={Boolean(errors.password)}
-                  aria-describedby={errors.password ? 'password-error' : undefined}
-                  {...register('password')}
-                />
-                {errors.password && (
-                  <p id="password-error" className="auth-field-error">{errors.password.message}</p>
-                )}
-              </div>
-
-              {mode === 'signin' && (
-                <p className="auth-forgot">
-                  <Link to="/forgot-password" className="auth-inline-link">
-                    Forgot your password?
-                  </Link>
-                </p>
-              )}
-
-              {error && (
-                <p className="auth-form-error" role="alert">{error}</p>
-              )}
-
-              <button type="submit" className="auth-btn" disabled={loading}>
-                {loading
-                  ? mode === 'signin' ? 'Signing in…' : 'Creating account…'
-                  : mode === 'signin' ? 'Sign in' : 'Create account'}
-              </button>
-            </form>
+    <AuthShell
+      title={mode === 'signin' ? 'Welcome back' : 'Create an account'}
+      description={mode === 'signin' ? 'Sign in to continue your practice' : 'Create your account to start practicing'}
+    >
+      {confirmationSent ? (
+        <AuthNotice>
+          Check your email for a confirmation link. Click it to verify your account and
+          return to Habla.
+        </AuthNotice>
+      ) : (
+        <form noValidate onSubmit={handleSubmit(onSubmit)}>
+          <div className="mb-[18px]">
+            <label htmlFor="email" className="mb-[7px] block text-[13px] font-semibold text-(--atlas-petrol-dark)">Email</label>
+            <AuthInput
+              id="email"
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'email-error' : undefined}
+              {...register('email')}
+            />
+            {errors.email && (
+              <p id="email-error" className="mt-[5px] text-[12px] text-[#e53e3e]">{errors.email.message}</p>
             )}
-
-            <p className="auth-toggle">
-              {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
-              <button
-                type="button"
-                className="auth-toggle-btn"
-                disabled={loading}
-                onClick={() => {
-                  setMode(mode === 'signin' ? 'signup' : 'signin')
-                  setError(null)
-                  setConfirmationSent(false)
-                  clearErrors()
-                }}
-              >
-                {mode === 'signin' ? 'Sign up' : 'Sign in'}
-              </button>
-            </p>
           </div>
-        </div>
-      </div>
-    </>
+
+          <div className="mb-[18px]">
+            <label htmlFor="password" className="mb-[7px] block text-[13px] font-semibold text-(--atlas-petrol-dark)">Password</label>
+            <AuthInput
+              id="password"
+              type="password"
+              placeholder="••••••••"
+              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? 'password-error' : undefined}
+              {...register('password')}
+            />
+            {errors.password && (
+              <p id="password-error" className="mt-[5px] text-[12px] text-[#e53e3e]">{errors.password.message}</p>
+            )}
+          </div>
+
+          {mode === 'signin' && (
+            <p className="-mt-1.5 mb-4 text-right text-[13px]">
+              <Link to="/forgot-password" className="font-semibold text-(--atlas-petrol) underline underline-offset-[3px]">
+                Forgot your password?
+              </Link>
+            </p>
+          )}
+
+          {error && (
+            <AuthNotice error>{error}</AuthNotice>
+          )}
+
+          <AuthSubmit disabled={loading}>
+            {loading
+              ? mode === 'signin' ? 'Signing in…' : 'Creating account…'
+              : mode === 'signin' ? 'Sign in' : 'Create account'}
+          </AuthSubmit>
+        </form>
+      )}
+
+      <p className="mt-5 text-center text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">
+        {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
+        <button
+          type="button"
+          className="font-semibold text-(--atlas-petrol) underline underline-offset-[3px]"
+          disabled={loading}
+          onClick={() => {
+            setMode(mode === 'signin' ? 'signup' : 'signin')
+            setError(null)
+            setConfirmationSent(false)
+            clearErrors()
+          }}
+        >
+          {mode === 'signin' ? 'Sign up' : 'Sign in'}
+        </button>
+      </p>
+    </AuthShell>
   )
 }

@@ -154,7 +154,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   :is(button, [role='button'], summary, input[type='button'], input[type='submit'], input[type='reset'],
-    a.group\/button, a.lp-btn-primary, a.lp-btn-ghost, a.dash-btn, a.dash-btn-secondary, a.fb-back-btn):not(:disabled, [aria-disabled='true'], [data-disabled]):hover {
+    a.group\/button, a.lp-btn-primary, a.lp-btn-ghost, a.dash-btn, a.fb-back-btn):not(:disabled, [aria-disabled='true'], [data-disabled]):hover {
     cursor: pointer;
 
     @media (prefers-reduced-motion: no-preference) {

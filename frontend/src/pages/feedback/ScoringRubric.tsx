@@ -1,3 +1,4 @@
+import { recapPanel } from './recapStyles'
 import rubric from '../../../../backend/system-prompts/rubric.md?raw'
 import { dimensionLabels } from '@/lib/feedback'
 import type { SessionFeedback } from '@/lib/feedback'
@@ -14,10 +15,10 @@ const columns = Object.entries(dimensionLabels).map(([key, label]) => {
 /** Show the shared grading anchors and the learner's selected rating for each skill. */
 export function ScoringRubric({ feedback }: { feedback: SessionFeedback }) {
   const missing = columns.filter(column => feedback.dimensions[column.key].rating === null)
-  return <section className="recap-rubric" aria-labelledby="recap-rubric-heading">
+  return <section className={`${recapPanel} recap-rubric min-w-0`} aria-labelledby="recap-rubric-heading">
     <h2 id="recap-rubric-heading">Scoring Rubric</h2>
-    <p className="recap-section-intro">Highlighted cells show your rating for each skill at {feedback.assessment_cefr_level}. Scroll across to explore all five rating levels.</p>
-    <div className="recap-rubric-scroll" tabIndex={0} role="region" aria-label="Scoring rubric table">
+    <p className="mb-4 text-[.875rem]">Highlighted cells show your rating for each skill at {feedback.assessment_cefr_level}. Scroll across to explore all five rating levels.</p>
+    <div className="overflow-x-auto rounded-xl border border-(--atlas-paper-edge) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--atlas-petrol)" tabIndex={0} role="region" aria-label="Scoring rubric table">
       <table>
         <caption className="sr-only">Rubric version {feedback.rubric_version}. Ratings range from zero to four. Your ratings are labeled and highlighted.</caption>
         <thead><tr><th scope="col">Skill</th>{[0, 1, 2, 3, 4].map(level => <th scope="col" key={level}>{level} / 4</th>)}</tr></thead>
@@ -26,13 +27,13 @@ export function ScoringRubric({ feedback }: { feedback: SessionFeedback }) {
           {[0, 1, 2, 3, 4].map(level => {
             const selected = feedback.dimensions[column.key].rating === level
             return <td key={level} className={selected ? 'recap-rubric-selected' : undefined}>
-              {selected && <strong className="recap-rubric-marker">Your rating</strong>}
+              {selected && <strong className="mb-1.5 block text-(--atlas-petrol)">Your rating</strong>}
               <p>{column.anchors[level]}.</p>
             </td>
           })}
         </tr>)}</tbody>
       </table>
     </div>
-    {missing.length > 0 && <p className="recap-rubric-missing">Not enough evidence to rate {missing.map(column => column.label.toLowerCase()).join(', ')}. These rows have no highlighted cell.</p>}
+    {missing.length > 0 && <p className="mt-3 text-[.875rem]">Not enough evidence to rate {missing.map(column => column.label.toLowerCase()).join(', ')}. These rows have no highlighted cell.</p>}
   </section>
 }

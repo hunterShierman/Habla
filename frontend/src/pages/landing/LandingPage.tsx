@@ -29,7 +29,7 @@ const C = {
 function WaveformBars() {
   const scales = [.42,.68,1,.88,.58,.95,.7,.45,.82,.62,1,.72,.52,.9,.76,.38,.85,.58,.74,.48]
   return (
-    <div style={{ display:'flex', alignItems:'center', gap:3, height:38 }}>
+    <div className="flex h-[38px] items-center gap-[3px]">
       {scales.map((s, i) => (
         <div
           key={i}
@@ -55,9 +55,9 @@ function WaveformBars() {
  */
 function Stars({ n = 5 }: { n?: number }) {
   return (
-    <div style={{ display:'flex', gap:3 }}>
+    <div className="flex gap-[3px]">
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} style={{ color:C.vivid, fontSize:14 }}>★</span>
+        <span key={i} className="text-[14px] text-(--atlas-petrol-light)">★</span>
       ))}
     </div>
   )
@@ -113,10 +113,10 @@ export function LandingPage() {
   return (
     <>
 
-      <div style={{ fontFamily:"'DM Sans',sans-serif", background:'var(--page-gradient)', color:C.void, minHeight:'100vh', overflowX:'hidden' }}>
+      <div className="app-surface min-h-screen overflow-x-hidden text-(--atlas-ink)">
 
         {/* ── Background: soft blue-green glows + noise texture ── */}
-        <div aria-hidden style={{ position:'fixed', inset:0, pointerEvents:'none', zIndex:0, overflow:'hidden' }}>
+        <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
           <div style={{ position:'absolute', top:-240, left:-240, width:750, height:750, borderRadius:'50%',
             background:`radial-gradient(circle,color-mix(in srgb,${C.glow} 33.33%,transparent) 0%,transparent 68%)` }} />
           <div style={{ position:'absolute', top:'38%', right:-320, width:820, height:820, borderRadius:'50%',
@@ -132,33 +132,26 @@ export function LandingPage() {
         </div>
 
         {/* ════════ NAV ════════ */}
-        <nav style={{
-          position:'sticky', top:0, zIndex:100,
-          padding:'0 clamp(20px,4vw,48px)', height:70,
-          display:'flex', alignItems:'center', justifyContent:'space-between',
-          backdropFilter:'blur(24px)', WebkitBackdropFilter:'blur(24px)',
-          background:'color-mix(in srgb, var(--atlas-paper) 82%, transparent)',
-          borderBottom:`1px solid color-mix(in srgb, var(--atlas-petrol) 8%, transparent)`,
-        }}>
-          <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+        <nav className="sticky top-0 z-100 flex h-[70px] items-center justify-between border-b border-primary/8 bg-(--atlas-paper)/82 px-[clamp(20px,4vw,48px)] backdrop-blur-[24px]">
+          <div className="flex items-center gap-2.5">
             <div style={{ width:36, height:36, borderRadius:10, background:`linear-gradient(135deg,${C.rich},${C.vivid})`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:18 }}>💬</div>
             <span style={{ fontFamily:"var(--habla-heading-font)", fontSize:24, fontWeight:700, letterSpacing:'-0.5px', color:C.void }}>habla</span>
           </div>
 
-          <div className="lp-nav-links" style={{ display:'flex', gap:32, alignItems:'center' }}>
+          <div className="flex items-center gap-8 [@media(max-width:900px)]:hidden">
             <a href="#how-it-works" className="lp-nav-link">How it works</a>
             <a href="#features"     className="lp-nav-link">Features</a>
             <a href="#testimonials" className="lp-nav-link">Reviews</a>
           </div>
 
-          <div style={{ display:'flex', gap:14, alignItems:'center' }}>
+          <div className="flex items-center gap-3.5">
             <Link to="/login" className="lp-nav-link">Sign in</Link>
             <Link to="/login" className="lp-btn-primary" style={{ padding:'10px 22px', fontSize:14 }}>Get started</Link>
           </div>
         </nav>
 
         {/* ════════ HERO ════════ */}
-        <section style={{ position:'relative', zIndex:1, maxWidth:1180, margin:'0 auto', padding:'clamp(64px,10vw,110px) clamp(20px,4vw,48px) 80px' }}>
+        <section className="relative z-1 mx-auto max-w-[1180px] px-[clamp(20px,4vw,48px)] pt-[clamp(64px,10vw,110px)] pb-20">
           <svg className="lp-hero-map" viewBox="0 0 760 560" aria-hidden="true" fill="none">
             <g stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
               <path d="M-20 125 276 9 772 54M-14 177 284 60 773 103M-10 228 296 111 773 151M3 281 307 162 777 201M39 324 320 214 776 250M97 357 334 267 779 299M163 390 347 322 780 351M206 425 362 371 781 400M258 459 376 423 780 447M309 492 390 476 779 495M370 534 405 526 780 544" />
@@ -168,10 +161,10 @@ export function LandingPage() {
               <path d="M-20 355Q156 301 267 259T475 217Q580 216 780 113" strokeWidth="3" />
             </g>
           </svg>
-          <div className="lp-hero-grid" style={{ display:'flex', gap:60, alignItems:'center' }}>
+          <div className="relative flex items-center gap-15 [@media(max-width:900px)]:flex-col">
 
             {/* Left copy */}
-            <div style={{ flex:1, minWidth:0 }}>
+            <div className="min-w-0 flex-1">
               <div className="lp-fade-up" style={{
                 animationDelay:'.08s',
                 display:'inline-flex', alignItems:'center', gap:8,
@@ -214,7 +207,7 @@ export function LandingPage() {
                 Build real confidence, fast.
               </p>
 
-              <div className="lp-fade-up" style={{ animationDelay:'.48s', display:'flex', gap:16, flexWrap:'wrap', alignItems:'center' }}>
+              <div className="lp-fade-up flex flex-wrap items-center gap-4 [animation-delay:.48s]">
                 <Link to="/login" className="lp-btn-primary">Start speaking →</Link>
                 <a href="#how-it-works" className="lp-btn-ghost">See how it works</a>
               </div>
@@ -233,13 +226,13 @@ export function LandingPage() {
             </div>
 
             {/* Right mockup */}
-            <div className="lp-mockup-wrap lp-float" style={{ flex:'0 0 420px', position:'relative', paddingBottom:40 }}>
+            <div className="lp-float relative flex-[0_0_420px] pb-10 [@media(max-width:900px)]:hidden">
               <div className="lp-orb-glow" style={{ position:'absolute', inset:-50, borderRadius:'50%', background:`radial-gradient(circle,color-mix(in srgb,${C.bright} 15.69%,transparent) 0%,transparent 70%)`, zIndex:-1 }} />
 
               {/* Main card */}
-              <div className="lp-glass" style={{ padding:28, maxWidth:420, position:'relative', overflow:'hidden' }}>
+              <div className="lp-glass relative max-w-[420px] overflow-hidden p-7">
 
-                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:22 }}>
+                <div className="mb-[22px] flex items-start justify-between">
                   <div>
                     <div style={{ fontSize:11, color:MUTED, textTransform:'uppercase', letterSpacing:'1.5px', marginBottom:5 }}>Active session</div>
                     <div style={{ fontSize:15, fontWeight:600, color:C.void }}>Ordering at a Restaurant</div>
@@ -248,23 +241,23 @@ export function LandingPage() {
                 </div>
 
                 {/* Chat */}
-                <div style={{ display:'flex', flexDirection:'column', gap:12, marginBottom:20 }}>
+                <div className="mb-5 flex flex-col gap-3">
 
-                  <div style={{ display:'flex', gap:10, alignItems:'flex-end' }}>
+                  <div className="flex items-end gap-2.5">
                     <div style={{ width:30, height:30, borderRadius:'50%', flexShrink:0, background:`linear-gradient(135deg,${C.rich},${C.vivid})`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:14 }}>🤖</div>
                     <div style={{ background:`color-mix(in srgb, var(--atlas-petrol-light) 9%, transparent)`, border:`1px solid color-mix(in srgb, var(--atlas-petrol-light) 12%, transparent)`, borderRadius:'4px 16px 16px 16px', padding:'10px 14px', fontSize:14, color:C.void, lineHeight:1.5, maxWidth:'78%' }}>
                       ¡Buenos días! ¿Qué le apetece tomar hoy?
                     </div>
                   </div>
 
-                  <div style={{ display:'flex', gap:10, alignItems:'flex-end', justifyContent:'flex-end' }}>
+                  <div className="flex items-end justify-end gap-2.5">
                     <div style={{ background:`color-mix(in srgb, var(--atlas-petrol) 10%, transparent)`, border:`1px solid color-mix(in srgb, var(--atlas-petrol) 14%, transparent)`, borderRadius:'16px 4px 16px 16px', padding:'10px 14px', fontSize:14, color:C.void, lineHeight:1.5, maxWidth:'78%' }}>
                       Um… quiero un café, por favor.
                     </div>
                     <div style={{ width:30, height:30, borderRadius:'50%', flexShrink:0, background:`color-mix(in srgb, var(--atlas-glow) 40%, transparent)`, border:`1px solid color-mix(in srgb, var(--atlas-petrol) 15%, transparent)`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:13 }}>👤</div>
                   </div>
 
-                  <div style={{ display:'flex', gap:10, alignItems:'flex-end' }}>
+                  <div className="flex items-end gap-2.5">
                     <div style={{ width:30, height:30, borderRadius:'50%', flexShrink:0, background:`linear-gradient(135deg,${C.rich},${C.vivid})`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:14 }}>🤖</div>
                     <div style={{ background:`color-mix(in srgb, var(--atlas-petrol-light) 9%, transparent)`, border:`1px solid color-mix(in srgb, var(--atlas-petrol-light) 12%, transparent)`, borderRadius:'4px 16px 16px 16px', padding:'10px 14px', fontSize:14, color:C.void, lineHeight:1.5, maxWidth:'78%' }}>
                       ¡Claro! ¿Solo o con leche?
@@ -281,10 +274,10 @@ export function LandingPage() {
               </div>
 
               {/* Score card */}
-              <div className="lp-glass-sm" style={{ position:'absolute', bottom:-24, right:-28, padding:'14px 18px', minWidth:165 }}>
+              <div className="lp-glass-sm absolute -right-7 -bottom-6 min-w-[165px] px-[18px] py-3.5">
                 <div style={{ fontSize:10, color:MUTED, marginBottom:10, textTransform:'uppercase', letterSpacing:'1.5px' }}>Session score</div>
                 {([['Grammar',82],['Fluency',74],['Vocab',89]] as [string,number][]).map(([label, val]) => (
-                  <div key={label} style={{ display:'flex', alignItems:'center', gap:7, marginBottom:6 }}>
+                  <div key={label} className="mb-1.5 flex items-center gap-[7px]">
                     <div style={{ fontSize:11, color:MUTED, width:46 }}>{label}</div>
                     <div style={{ flex:1, height:4, background:'color-mix(in srgb, var(--atlas-petrol) 10%, transparent)', borderRadius:2, overflow:'hidden' }}>
                       <div style={{ height:'100%', width:`${val}%`, background:`linear-gradient(to right,${C.rich},${C.vivid})`, borderRadius:2 }} />
@@ -299,18 +292,18 @@ export function LandingPage() {
         </section>
 
         {/* ════════ HOW IT WORKS ════════ */}
-        <section id="how-it-works" style={{ position:'relative', zIndex:1, padding:'100px clamp(20px,4vw,48px)' }}>
-          <div style={{ maxWidth:1100, margin:'0 auto' }}>
-            <div style={{ textAlign:'center', marginBottom:64 }}>
+        <section id="how-it-works" className="relative z-1 px-[clamp(20px,4vw,48px)] py-25">
+          <div className="mx-auto max-w-[1100px]">
+            <div className="mb-16 text-center">
               <div style={{ fontSize:11, fontWeight:600, textTransform:'uppercase', letterSpacing:'3.5px', color:C.vivid, marginBottom:16 }}>How Habla works</div>
               <h2 style={{ fontFamily:"var(--habla-heading-font)", fontSize:'clamp(36px,5vw,62px)', fontWeight:700, color:C.void, margin:0, letterSpacing:'-1.5px' }}>
                 Three steps to <em className="lp-glow-text">fluency</em>
               </h2>
             </div>
 
-            <div className="lp-steps-grid" style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:28 }}>
+            <div className="grid grid-cols-[repeat(3,1fr)] gap-7 [@media(max-width:900px)]:grid-cols-1">
               {STEPS.map((step) => (
-                <div key={step.n} className="lp-glass" style={{ padding:36 }}>
+                <div key={step.n} className="lp-glass p-9">
                   <div style={{ fontFamily:"var(--habla-heading-font)", fontSize:76, fontWeight:700, color:`color-mix(in srgb, var(--atlas-petrol-light) 12%, transparent)`, lineHeight:1, marginBottom:4, userSelect:'none' }}>{step.n}</div>
                   <h3 style={{ fontSize:20, fontWeight:600, color:C.void, margin:'0 0 12px' }}>{step.title}</h3>
                   <p style={{ fontSize:15, lineHeight:1.75, color:MUTED, margin:0 }}>{step.desc}</p>
@@ -321,18 +314,18 @@ export function LandingPage() {
         </section>
 
         {/* ════════ FEATURES ════════ */}
-        <section id="features" style={{ position:'relative', zIndex:1, padding:'80px clamp(20px,4vw,48px)' }}>
-          <div style={{ maxWidth:1100, margin:'0 auto' }}>
-            <div style={{ textAlign:'center', marginBottom:64 }}>
+        <section id="features" className="relative z-1 px-[clamp(20px,4vw,48px)] py-20">
+          <div className="mx-auto max-w-[1100px]">
+            <div className="mb-16 text-center">
               <div style={{ fontSize:11, fontWeight:600, textTransform:'uppercase', letterSpacing:'3.5px', color:C.vivid, marginBottom:16 }}>Everything you need</div>
               <h2 style={{ fontFamily:"var(--habla-heading-font)", fontSize:'clamp(36px,5vw,62px)', fontWeight:700, color:C.void, margin:0, letterSpacing:'-1.5px' }}>
                 Built for <em className="lp-glow-text">speakers</em>,<br />not just learners
               </h2>
             </div>
 
-            <div className="lp-feat-grid" style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:20 }}>
+            <div className="grid grid-cols-1 gap-5 [@media(520px<width<=900px)]:grid-cols-2 [@media(width>900px)]:grid-cols-3">
               {FEATURES.map((f) => (
-                <div key={f.title} className="lp-glass lp-feature-card" style={{ padding:28 }}>
+                <div key={f.title} className="lp-glass lp-hover-card p-7">
                   <div style={{ fontSize:34, marginBottom:16 }}>{f.icon}</div>
                   <h3 style={{ fontSize:18, fontWeight:600, color:C.void, margin:'0 0 10px' }}>{f.title}</h3>
                   <p style={{ fontSize:14, lineHeight:1.75, color:MUTED, margin:0 }}>{f.desc}</p>
@@ -343,18 +336,18 @@ export function LandingPage() {
         </section>
 
         {/* ════════ TESTIMONIALS ════════ */}
-        <section id="testimonials" style={{ position:'relative', zIndex:1, padding:'100px clamp(20px,4vw,48px)' }}>
-          <div style={{ maxWidth:1100, margin:'0 auto' }}>
-            <div style={{ textAlign:'center', marginBottom:64 }}>
+        <section id="testimonials" className="relative z-1 px-[clamp(20px,4vw,48px)] py-25">
+          <div className="mx-auto max-w-[1100px]">
+            <div className="mb-16 text-center">
               <div style={{ fontSize:11, fontWeight:600, textTransform:'uppercase', letterSpacing:'3.5px', color:C.vivid, marginBottom:16 }}>What learners say</div>
               <h2 style={{ fontFamily:"var(--habla-heading-font)", fontSize:'clamp(36px,5vw,62px)', fontWeight:700, color:C.void, margin:0, letterSpacing:'-1.5px' }}>
                 Real people.<br /><em className="lp-glow-text">Real progress.</em>
               </h2>
             </div>
 
-            <div className="lp-testi-grid" style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:24 }}>
+            <div className="grid grid-cols-[repeat(3,1fr)] gap-6 [@media(max-width:900px)]:grid-cols-1">
               {TESTIMONIALS.map((t) => (
-                <div key={t.name} className="lp-glass lp-testi-card" style={{ padding:32, display:'flex', flexDirection:'column' }}>
+                <div key={t.name} className="lp-glass lp-hover-card flex flex-col p-8">
                   <Stars />
                   <p style={{ fontSize:15, lineHeight:1.85, color:'color-mix(in srgb, var(--atlas-ink-soft) 72%, transparent)', margin:'18px 0 24px', fontStyle:'italic', flex:1 }}>
                     "{t.quote}"
@@ -363,7 +356,7 @@ export function LandingPage() {
                     <div style={{ width:44, height:44, borderRadius:'50%', flexShrink:0, background:`linear-gradient(135deg,${t.accentColor},${C.vivid})`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:14, fontWeight:700, color:'#fff' }}>
                       {t.initials}
                     </div>
-                    <div style={{ flex:1, minWidth:0 }}>
+                    <div className="min-w-0 flex-1">
                       <div style={{ fontSize:14, fontWeight:600, color:C.void }}>{t.name}</div>
                       <div style={{ fontSize:11, color:MUTED, marginTop:2 }}>{t.location} · {t.months} with Habla</div>
                     </div>
@@ -376,7 +369,7 @@ export function LandingPage() {
         </section>
 
         {/* ════════ FINAL CTA ════════ */}
-        <section style={{ position:'relative', zIndex:1, padding:'0 clamp(20px,4vw,48px) 120px' }}>
+        <section className="relative z-1 px-[clamp(20px,4vw,48px)] pb-30">
           <div style={{
             maxWidth:820, margin:'0 auto', textAlign:'center',
             padding:'80px clamp(28px,5vw,64px)',
@@ -404,12 +397,12 @@ export function LandingPage() {
 
         {/* ════════ FOOTER ════════ */}
         <footer style={{ position:'relative', zIndex:1, borderTop:`1px solid color-mix(in srgb, var(--atlas-petrol) 8%, transparent)` }}>
-          <div className="lp-footer-inner" style={{ maxWidth:1100, margin:'0 auto', padding:'44px clamp(20px,4vw,48px)', display:'flex', justifyContent:'space-between', alignItems:'center', gap:24 }}>
-            <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+          <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-6 px-[clamp(20px,4vw,48px)] py-11 [@media(max-width:900px)]:flex-col [@media(max-width:900px)]:items-start">
+            <div className="flex items-center gap-2.5">
               <div style={{ width:30, height:30, borderRadius:8, background:`linear-gradient(135deg,${C.rich},${C.vivid})`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:14 }}>💬</div>
               <span style={{ fontFamily:"var(--habla-heading-font)", fontSize:20, fontWeight:700, color:C.void }}>habla</span>
             </div>
-            <div style={{ display:'flex', gap:28, flexWrap:'wrap' }}>
+            <div className="flex flex-wrap gap-7">
               {['Privacy','Terms','Contact','Blog'].map(l => (
                 <a key={l} href="#" className="lp-nav-link" style={{ fontSize:13 }}>{l}</a>
               ))}

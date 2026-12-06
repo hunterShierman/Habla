@@ -1,3 +1,5 @@
+import { conversationContent, conversationControls, conversationFrame, conversationSetting, conversationTitle } from './conversationStyles'
+import { cn } from '@/lib/utils'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, Ref } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -26,13 +28,11 @@ interface Attempt {
 }
 
 function Transcript({ turns, partner, panelRef }: { turns: TranscriptTurn[]; partner: string; panelRef: Ref<HTMLDivElement> }) {
-  return <div className="conv-transcript" ref={panelRef} aria-label="Conversation transcript">
-    {turns.length === 0 && <p className="conv-transcript-empty">Your conversation will appear here.</p>}
-    {turns.map(turn => <div key={turn.id} className={`conv-bubble-row conv-bubble-row-${turn.role}`}>
-      <div className={`conv-bubble conv-bubble-${turn.role}`}>
-        <strong>{turn.role === 'user' ? 'You' : partner}{turn.partial && ' (partial)'}</strong>
-        <div lang="es">{turn.content}</div>
-      </div>
+  return <div className="mt-3 flex max-h-[300px] w-full flex-col gap-3 overflow-y-auto wrap-anywhere" ref={panelRef} aria-label="Conversation transcript">
+    {turns.length === 0 && <p className="grid min-h-40 place-items-center text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_40%,transparent)]">Your conversation will appear here.</p>}
+    {turns.map(turn => <div className="text-[14px] leading-[1.5]" key={turn.id}>
+      <strong>{turn.role === 'user' ? 'You' : partner}{turn.partial && ' (partial)'}</strong>
+      <div lang="es">{turn.content}</div>
     </div>)}
   </div>
 }
@@ -271,41 +271,41 @@ function LiveConversationView({ scenario, remaining, status, speaking, notice, t
 
   useLayoutEffect(scrollTranscriptToBottom, [turns])
 
-  return <div className="conv-wrap conv-wrap-live">
+  return <div className={cn(conversationFrame, 'isolate min-h-[calc(100dvh-8rem)] rounded-3xl px-4 pb-6')}>
     {scenario.background && <div
       aria-hidden="true"
       className="conv-scenario-background"
       style={{ backgroundImage: `url("${scenarioAsset(scenario.background)}")` }}
     />}
-    <header className="conv-header conv-live-header">
-      <h1 className="conv-title">{scenarioTitle(scenario.title)}</h1>
-      <p className="conv-setting">{scenario.cefr_level} · {Math.ceil(scenario.duration_seconds / 60)} min</p>
+    <header className="conv-live-header relative max-w-[600px] text-center text-(--atlas-ink-soft)">
+      <h1 className={conversationTitle}>{scenarioTitle(scenario.title)}</h1>
+      <p className={conversationSetting}>{scenario.cefr_level} · {Math.ceil(scenario.duration_seconds / 60)} min</p>
       <p>{scenario.role_description}</p>
     </header>
-    <div className="conv-content">
-      {caption && <div className="conv-live-caption" ref={captionRef}>
-        <strong>{scenario.partner_name}</strong>
-        <p lang="es">{caption}</p>
+    <div className={cn(conversationContent, 'conv-live-panel mt-auto gap-3 rounded-[14px] border border-white/62 bg-white/64 px-[clamp(14px,3vw,24px)] py-3.5 text-[#17252b]')}>
+      {caption && <div className="max-h-36 w-full overflow-y-auto wrap-anywhere" ref={captionRef}>
+        <strong className="text-[.875rem] text-[#2a5059]">{scenario.partner_name}</strong>
+        <p className="mt-1.5 text-[clamp(1.125rem,3vw,1.375rem)] leading-[1.4]" lang="es">{caption}</p>
       </div>}
       {notice && <p role="alert">{notice}</p>}
-      <div className="conv-live-footer">
-        <div className="conv-live-meta">
-          <p className="conv-live-status" role="status">
+      <div className="conv-live-footer flex w-full flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="flex flex-[1_1_12rem] items-center gap-3">
+          <p className="flex items-center gap-2 text-[.875rem]" role="status">
             {status && <span aria-hidden="true" className={`conv-live-wave${speaking ? ' conv-live-wave-speaking' : ''}`}>
               <span /><span /><span />
             </span>}
             {status}
           </p>
-          <span className={`conv-live-timer${remaining <= 30 ? ' conv-live-timer-urgent' : ''}`}>
+          <span className={cn('ml-auto text-[.875rem] tabular-nums', remaining <= 30 ? 'font-bold text-[#7e281f]' : 'font-semibold text-[#34454e]')}>
             {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')} left
           </span>
         </div>
-        <div className="conv-controls">{children}</div>
+        <div className={conversationControls}>{children}</div>
       </div>
-      {turns.length > 0 && <details className="conv-live-transcript" onToggle={event => {
+      {turns.length > 0 && <details className="group w-full border-t border-[#17252b]/20 pt-3" onToggle={event => {
         if (event.currentTarget.open) scrollTranscriptToBottom()
       }}>
-        <summary><span className="conv-show-transcript">Show transcript</span><span className="conv-hide-transcript">Hide transcript</span></summary>
+        <summary className="w-fit cursor-pointer text-[.875rem] font-semibold text-[#2a5059]"><span className="group-open:hidden">Show transcript</span><span className="hidden group-open:inline">Hide transcript</span></summary>
         <Transcript turns={turns} partner={scenario.partner_name} panelRef={transcriptRef} />
       </details>}
     </div>
