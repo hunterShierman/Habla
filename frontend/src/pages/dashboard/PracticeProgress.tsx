@@ -3,9 +3,7 @@ import { scenarioAsset } from '@/lib/liveSessions'
 import type { LiveScenario } from '@/lib/liveSessions'
 import { scenarioTitle } from '@/lib/scenarioTitle'
 import { getPracticeLevel } from '@/lib/practiceLevel'
-import type { Profile, Session } from '@/types'
-
-const WEEKLY_GOAL_MINUTES = 30
+import type { Profile } from '@/types'
 
 export function LevelProgress({ profile }: { profile: Profile }) {
   const xp = Math.max(0, profile.total_xp)
@@ -21,47 +19,6 @@ export function LevelProgress({ profile }: { profile: Profile }) {
       <div className="dash-level-label"><strong>Level {level}</strong><span>{progress} / {threshold} XP</span></div>
       <progress value={progress} max={threshold} aria-label="XP toward next level" />
       <span>{threshold - progress} XP to level {level + 1}</span>
-    </section>
-  )
-}
-
-export function PracticeActivity({ sessions, loading, failed }: { sessions: Session[]; loading: boolean; failed: boolean }) {
-  const now = new Date()
-  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  weekStart.setDate(weekStart.getDate() - (weekStart.getDay() + 6) % 7)
-  const days = Array.from({ length: 7 }, (_, index) => {
-    const start = new Date(weekStart)
-    start.setDate(start.getDate() + index)
-    const end = new Date(start)
-    end.setDate(end.getDate() + 1)
-    const seconds = sessions.reduce((total, session) => {
-      const date = new Date(session.started_at)
-      return date >= start && date < end && session.status !== 'active'
-        ? total + Math.max(0, session.duration_seconds ?? 0) : total
-    }, 0)
-    return { date: start, minutes: seconds / 60 }
-  })
-  const minutes = days.reduce((total, day) => total + day.minutes, 0)
-  const scale = Math.max(10, ...days.map(day => day.minutes))
-  return (
-    <section className="dash-activity" aria-labelledby="activity-heading" aria-busy={loading}>
-      <div className="dash-panel-heading"><h2 id="activity-heading">Practice Activity</h2><span>This week</span></div>
-      {failed ? <p role="status">Practice Activity could not be loaded. Refresh to try again.</p> : loading ? <p role="status">Loading your activity...</p> : <>
-        <p className="dash-activity-total"><strong>{Math.round(minutes * 10) / 10}</strong> / {WEEKLY_GOAL_MINUTES} min weekly goal</p>
-        <div className="dash-activity-chart" aria-label="Daily practice minutes">
-          {days.map(day => {
-            const label = day.date.toLocaleDateString(undefined, { weekday: 'short' })
-            const value = Math.round(day.minutes * 10) / 10
-            return <div className="dash-activity-day" key={label}>
-              <span className="dash-activity-value">{value}</span>
-              <div className="dash-activity-track"><div className={day.date.toDateString() === now.toDateString() ? 'dash-activity-bar is-today' : 'dash-activity-bar'} style={{ height: `${day.minutes / scale * 100}%` }} /></div>
-              <span>{label}</span>
-            </div>
-          })}
-        </div>
-        <progress value={Math.min(minutes, WEEKLY_GOAL_MINUTES)} max={WEEKLY_GOAL_MINUTES} aria-label="Weekly practice goal" />
-        <p className="dash-panel-caption">{minutes >= WEEKLY_GOAL_MINUTES ? 'Weekly goal reached. Keep the conversation going!' : minutes === 0 ? 'Your first conversation starts this week\'s progress.' : `${Math.ceil(WEEKLY_GOAL_MINUTES - minutes)} more minutes to your weekly goal.`}</p>
-      </>}
     </section>
   )
 }

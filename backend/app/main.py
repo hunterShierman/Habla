@@ -13,6 +13,7 @@ from app.auth import get_current_user
 from app.errors import BackendError, Conflict, InvalidOperation, NotFound, StorageUnavailable, Unavailable
 from app.routes.coaching import router as coaching_router
 from app.routes.live_sessions import router as live_sessions_router
+from app.routes.practice import router as practice_router
 from app.schemas.auth import AuthenticatedUser
 from app.settings import Settings
 
@@ -82,6 +83,7 @@ def create_app(
     app.include_router(api_router)
     app.include_router(live_sessions_router, prefix="/api")
     app.include_router(coaching_router, prefix="/api")
+    app.include_router(practice_router, prefix="/api")
 
     @app.exception_handler(BackendError)
     async def handle_backend_error(_: Request, error: BackendError) -> JSONResponse:

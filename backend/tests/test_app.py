@@ -1,6 +1,8 @@
+import json
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import date, timedelta
 from uuid import uuid4
 
 import httpx
@@ -33,6 +35,45 @@ def configured_settings() -> Settings:
         supabase_url="https://project.supabase.co",
         supabase_publishable_key="test-publishable-key",
     )
+
+
+@pytest.mark.anyio
+async def test_weekly_practice_uses_the_signed_in_users_database_session() -> None:
+    monday = date(2026, 11, 30)
+    summary = {
+        "today": "2026-12-05", "time_zone": "America/Toronto", "goal_seconds": 1800,
+        "days": [{"date": (monday + timedelta(days=i)).isoformat(),
+                  "scenario_count": 0, "practice_seconds": 0} for i in range(7)],
+        "this_week_seconds": 0, "last_week_seconds": 0, "current_streak": 0, "best_streak": 0,
+    }
+    upstream_calls = []
+
+    def upstream(request: httpx.Request) -> httpx.Response:
+        assert request.headers["Authorization"] == "Bearer learner"
+        path = request.url.path
+        upstream_calls.append((request.method, path))
+        if path == "/auth/v1/user":
+            return httpx.Response(200, json={"id": str(uuid4())})
+        if path.endswith("/initialize_practice_time_zone"):
+            zone = json.loads(request.content)["p_time_zone"]
+            return httpx.Response(200, json=None if zone == "Invalid/Zone" else summary["time_zone"])
+        assert path == "/rest/v1/rpc/read_weekly_practice"
+        return httpx.Response(200, json=summary)
+
+    app = create_app(configured_settings(), auth_transport=httpx.MockTransport(upstream))
+    headers = {"Authorization": "Bearer learner"}
+    async with api_client(app) as client:
+        assert (await client.get("/api/practice/weekly")).status_code == 401
+        assert not upstream_calls
+        for zone, status in (("Invalid/Zone", 422), ("America/Toronto", 200)):
+            result = await client.patch("/api/practice/time-zone", headers=headers, json={"time_zone": zone})
+            assert result.status_code == status
+        response = await client.get("/api/practice/weekly", headers=headers)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-store"
+        assert response.json() == summary
+
+    assert upstream_calls[-2:] == [("GET", "/auth/v1/user"), ("GET", "/rest/v1/rpc/read_weekly_practice")]
 
 
 @pytest.mark.anyio

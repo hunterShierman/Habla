@@ -691,20 +691,50 @@
 .figma-dashboard progress::-webkit-progress-value { background: var(--dash-petrol); border-radius: 20px; }
 .figma-dashboard progress::-moz-progress-bar { background: var(--dash-petrol); border-radius: 20px; }
 .dash-progress-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; margin-top: 24px; }
-.dash-activity { --activity-surface: var(--dash-paper); --activity-bar: #a2bdb9; --activity-track: var(--atlas-wash); }
 .dash-activity, .dash-quest { padding: 24px; background: var(--activity-surface, var(--dash-paper)); border: 1px solid var(--dash-paper-edge); border-radius: 18px; }
 .dash-panel-heading h2 { margin: 0; font: 600 29px/1.2 var(--habla-heading-font); }
 .dash-level .dash-panel-heading,
 .dash-activity .dash-panel-heading { padding-bottom: 10px; border-bottom: 1px solid var(--dash-paper-edge); }
 .dash-panel-heading > span { font-size: 11px; color: var(--dash-muted); white-space: nowrap; }
-.dash-activity-total { font-size: 12px; color: var(--dash-muted); margin: 15px 0; }
-.dash-activity-total strong { color: var(--dash-ink); font-size: 30px; font-weight: 600; margin-right: 5px; }
-.dash-activity-chart { display: flex; gap: 14px; align-items: flex-end; padding: 4px 0 12px; }
-.dash-activity-day { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 11px; color: var(--dash-muted); }
-.dash-activity-track { height: 95px; width: min(100%, 35px); display: flex; align-items: flex-end; background: var(--activity-track); border-radius: 6px; overflow: hidden; }
-.dash-activity-bar { width: 100%; background: var(--activity-bar); border-radius: 6px 6px 0 0; }
-.dash-activity-bar.is-today { background: var(--dash-petrol); }
-.dash-activity-value { font-variant-numeric: tabular-nums; }
+.dash-activity.dash-week {
+  --week-teal: #204f59;
+  --week-soft-teal: #9dc3bd;
+  --week-paper-edge: #dfddd2;
+  --week-gold: #efb447;
+  padding: clamp(14px, 2.4vw, 28px);
+  border-color: var(--week-paper-edge);
+  border-radius: 24px;
+}
+.dash-week .dash-panel-heading { padding: 0; border: 0; }
+.dash-week .dash-panel-heading h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+.dash-week .dash-panel-heading > span { font-size: clamp(.75rem, 1.5vw, .95rem); }
+.dash-week-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(14px, 3vw, 36px); margin-top: 18px; }
+.dash-week-goal { display: flex; align-items: center; gap: clamp(12px, 2vw, 24px); }
+.dash-week-ring { display: grid; position: relative; isolation: isolate; align-content: center; justify-items: center; flex: 0 0 auto; width: clamp(84px, 10vw, 128px); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--week-teal) var(--week-progress), #dceae6 0); }
+.dash-week-ring::before { content: ''; position: absolute; inset: 9.5%; z-index: -1; border-radius: inherit; background: var(--dash-paper); }
+.dash-week-ring strong { font: 650 clamp(1.75rem, 3.5vw, 2.75rem)/1 var(--habla-heading-font); font-variant-numeric: tabular-nums; }
+.dash-week-ring span { color: var(--dash-muted); font-size: clamp(.7rem, 1.3vw, .95rem); }
+.dash-week-goal-copy { display: grid; gap: 8px; justify-items: start; }
+.dash-week-goal-copy h3 { font-size: clamp(.95rem, 1.8vw, 1.25rem); font-weight: 700; line-height: 1.35; }
+.dash-week-goal-copy p { font-size: .85rem; color: var(--dash-muted); }
+.dash-week-goal-copy p[data-positive='true'] { color: #28664e; }
+.dash-week-streak { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px 10px; margin-bottom: 12px; }
+.dash-week-streak span { color: var(--dash-muted); font-size: .72rem; }
+.dash-week-streak strong { color: #fff; background: var(--week-teal); padding: 3px 12px; border-radius: 99px; font-size: .8rem; }
+.dash-week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, .85vw, 10px); list-style: none; margin: 0; padding: 0; }
+.dash-week-days li { min-width: 0; text-align: center; }
+.dash-week-track { display: flex; align-items: flex-end; height: clamp(64px, 9vw, 112px); margin-bottom: 6px; }
+.dash-week-bar { width: 100%; height: 8px; border-radius: 10px; background: var(--week-paper-edge); }
+.dash-week-bar[data-state='practiced'] { height: var(--day-height); min-height: 8px; background: var(--week-soft-teal); }
+.dash-week-bar[data-state='practiced'][data-recent='true'] { background: var(--week-teal); }
+.dash-week-bar[data-state='future'] { height: 100%; border: 2px dashed #cbc7b9; background: transparent; }
+.dash-week-days li[aria-current='date'] .dash-week-bar { outline: 2px solid var(--week-gold); outline-offset: 1px; }
+.dash-week-day-label, .dash-week-day-detail { display: block; overflow-wrap: anywhere; }
+.dash-week-day-label { font-size: clamp(.67rem, 1.4vw, .94rem); font-weight: 700; }
+.dash-week-day-detail { color: var(--dash-muted); font-size: clamp(.62rem, 1.2vw, .8rem); }
+@media (max-width: 760px) {
+  .dash-week-overview { grid-template-columns: minmax(0, 1fr); }
+}
 .dash-panel-caption, .dash-quest > p { color: var(--dash-muted); font-size: 12px; line-height: 1.6; }
 .dash-quest-stops { list-style: none; padding: 0; margin: 18px 0 22px; display: flex; flex-direction: column; gap: 13px; }
 .dash-quest-stops li { display: flex; align-items: center; gap: 10px; font-size: 13px; }
@@ -713,7 +743,7 @@
 .dash-quest-success { font-weight: 600; }
 .dash-bottom-single { grid-template-columns: 1fr; }
 @media (max-width: 1050px) { .figma-welcome { flex-wrap: wrap; } .dash-level { margin-left: 0; } }
-@media (max-width: 700px) { .dash-progress-grid { grid-template-columns: 1fr; } .dash-level { width: 100%; max-width: none; } .dash-panel-heading { flex-wrap: wrap; gap: 5px; } .dash-activity-chart { gap: 8px; } }
+@media (max-width: 700px) { .dash-progress-grid { grid-template-columns: 1fr; } .dash-level { width: 100%; max-width: none; } .dash-panel-heading { flex-wrap: wrap; gap: 5px; } }
 
 .dash-overview-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: stretch; }
 .dash-overview-grid .dash-level { display: flex; flex-direction: column; min-width: 0; max-width: none; width: 100%; margin: 0; padding: 24px; border-radius: 18px; }

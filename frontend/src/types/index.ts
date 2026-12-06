@@ -2,6 +2,7 @@ export interface Profile {
   id: string
   username: string | null
   total_xp: number
+  time_zone?: string | null
   level: number
   conversations_used: number
   cefr_level: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
