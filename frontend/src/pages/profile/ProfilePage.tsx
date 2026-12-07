@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { toast } from 'sonner'
 import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { MOCK_CONVERSATIONS } from '@/lib/mockData'
@@ -25,12 +26,14 @@ export function ProfilePage() {
   const [sessions, setSessions] = useState<Session[]>([])
   const [cefrLevel, setCefrLevel] = useState(profile?.cefr_level ?? 'A1')
   const [coachingMode, setCoachingMode] = useState(profile?.coaching_mode ?? 'balanced')
+  const [weeklyGoal, setWeeklyGoal] = useState(String(profile?.weekly_goal_minutes ?? 30))
   const [savingPreferences, setSavingPreferences] = useState(false)
 
   useEffect(() => {
     if (!profile) return
     setCefrLevel(profile.cefr_level)
     setCoachingMode(profile.coaching_mode)
+    setWeeklyGoal(String(profile.weekly_goal_minutes ?? 30))
   }, [profile])
 
   useEffect(() => {
@@ -68,16 +71,19 @@ export function ProfilePage() {
   const currentProfile = profile
 
   /**
-   * Persists CEFR and coaching preferences, updating the local auth profile on success.
+   * Persists practice preferences, updating the local auth profile on success.
    *
    * @returns A promise that resolves after persistence and user feedback.
    */
-  async function savePreferences() {
+  async function savePreferences(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (savingPreferences) return
     setSavingPreferences(true)
     try {
       await savePracticePreferences(currentProfile, {
         cefr_level: cefrLevel,
         coaching_mode: coachingMode,
+        weekly_goal_minutes: Number(weeklyGoal),
       })
       toast.success('Preferences saved.')
     } catch (error) {
@@ -102,7 +108,7 @@ export function ProfilePage() {
               <h2 className={profileTitle}>Practice preferences</h2>
             </div>
             <div className={profileBody}>
-              <div className="grid gap-[18px]">
+              <form className="grid gap-[18px]" onSubmit={savePreferences}>
                 <label className="grid gap-[7px]">
                   <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">CEFR level</span>
                   <select
@@ -136,12 +142,25 @@ export function ProfilePage() {
                     <option value="correction-focused">Correction-focused</option>
                   </select>
                 </label>
+                <label className="grid gap-[7px]">
+                  <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">Weekly goal (minutes)</span>
+                  <input
+                    className={preferenceControl}
+                    type="number"
+                    min={1}
+                    max={1440}
+                    step={1}
+                    required
+                    value={weeklyGoal}
+                    onChange={(event) => setWeeklyGoal(event.target.value)}
+                    disabled={savingPreferences}
+                  />
+                </label>
                 <div className="flex items-center gap-3">
                   <button
-                    type="button"
+                    type="submit"
                     className="prof-btn-primary inline-block cursor-pointer rounded-full px-5 py-2 text-[13px] font-semibold whitespace-nowrap text-white"
                     disabled={savingPreferences}
-                    onClick={savePreferences}
                   >
                     {savingPreferences ? 'Saving…' : 'Save preferences'}
                   </button>
@@ -149,7 +168,7 @@ export function ProfilePage() {
                     <span className="text-[12px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">Changes are local to this demo.</span>
                   )}
                 </div>
-              </div>
+              </form>
             </div>
           </div>
 

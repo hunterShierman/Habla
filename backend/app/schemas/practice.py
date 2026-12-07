@@ -15,6 +15,10 @@ class PracticeDay(BaseModel):
     practice_seconds: int
 
 
+class WeeklyGoal(BaseModel):
+    goal_minutes: int = Field(strict=True, ge=1, le=1440)
+
+
 class WeeklyPractice(BaseModel):
     today: date
     time_zone: str

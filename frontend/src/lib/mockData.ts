@@ -9,6 +9,7 @@ export const MOCK_PROFILE: Profile = {
   cefr_level: 'A1',
   dialect_preference: null,
   coaching_mode: 'balanced',
+  weekly_goal_minutes: 30,
   created_at: new Date().toISOString(),
 }
 

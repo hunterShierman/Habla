@@ -16,3 +16,9 @@ class PracticeService:
 
     async def read_weekly(self) -> dict:
         return await self.practice.read_weekly()
+
+    async def set_weekly_goal(self, minutes: int) -> int:
+        saved = await self.practice.set_weekly_goal(minutes)
+        if saved is None:
+            raise InvalidOperation("Could not save your weekly goal.")
+        return saved

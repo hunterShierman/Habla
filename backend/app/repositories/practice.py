@@ -12,3 +12,6 @@ class PracticeRepository:
 
     async def read_weekly(self) -> dict:
         return await self.rest.call("GET", "rpc/read_weekly_practice")
+
+    async def set_weekly_goal(self, minutes: int) -> int | None:
+        return await self.rest.call("POST", "rpc/set_weekly_practice_goal", json={"p_minutes": minutes})

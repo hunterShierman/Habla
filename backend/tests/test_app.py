@@ -57,6 +57,11 @@ async def test_weekly_practice_uses_the_signed_in_users_database_session() -> No
         if path.endswith("/initialize_practice_time_zone"):
             zone = json.loads(request.content)["p_time_zone"]
             return httpx.Response(200, json=None if zone == "Invalid/Zone" else summary["time_zone"])
+        if path == "/rest/v1/rpc/set_weekly_practice_goal":
+            assert request.method == "POST"
+            assert json.loads(request.content) == {"p_minutes": 45}
+            summary["goal_seconds"] = 2700
+            return httpx.Response(200, json=45)
         assert path == "/rest/v1/rpc/read_weekly_practice"
         return httpx.Response(200, json=summary)
 
@@ -64,7 +69,13 @@ async def test_weekly_practice_uses_the_signed_in_users_database_session() -> No
     headers = {"Authorization": "Bearer learner"}
     async with api_client(app) as client:
         assert (await client.get("/api/practice/weekly")).status_code == 401
+        goal_path = "/api/practice/weekly-goal"
+        assert (await client.patch(goal_path, json={"goal_minutes": 45})).status_code == 401
         assert not upstream_calls
+        for invalid_goal in (0, 1441, 1.5, True, "45"):
+            response = await client.patch(goal_path, headers=headers, json={"goal_minutes": invalid_goal})
+            assert response.status_code == 422
+        assert all(path == "/auth/v1/user" for _, path in upstream_calls)
         for zone, status in (("Invalid/Zone", 422), ("America/Toronto", 200)):
             result = await client.patch("/api/practice/time-zone", headers=headers, json={"time_zone": zone})
             assert result.status_code == status
@@ -72,6 +83,14 @@ async def test_weekly_practice_uses_the_signed_in_users_database_session() -> No
         assert response.status_code == 200
         assert response.headers["cache-control"] == "no-store"
         assert response.json() == summary
+        assert response.json()["goal_seconds"] == 1800
+
+        response = await client.patch(goal_path, headers=headers, json={"goal_minutes": 45})
+        assert response.status_code == 200
+        assert response.json() == {"goal_minutes": 45}
+        response = await client.get("/api/practice/weekly", headers=headers)
+        assert response.status_code == 200
+        assert response.json()["goal_seconds"] == 2700
 
     assert upstream_calls[-2:] == [("GET", "/auth/v1/user"), ("GET", "/rest/v1/rpc/read_weekly_practice")]
 
