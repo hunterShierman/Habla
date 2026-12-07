@@ -24,13 +24,11 @@ const preferenceControl = 'w-full rounded-[10px] border border-primary/20 bg-whi
 export function ProfilePage() {
   const { user, profile } = useAuthStore()
   const [sessions, setSessions] = useState<Session[]>([])
-  const [cefrLevel, setCefrLevel] = useState(profile?.cefr_level ?? 'A1')
   const [weeklyGoal, setWeeklyGoal] = useState(String(profile?.weekly_goal_minutes ?? 30))
   const [savingPreferences, setSavingPreferences] = useState(false)
 
   useEffect(() => {
     if (!profile) return
-    setCefrLevel(profile.cefr_level)
     setWeeklyGoal(String(profile.weekly_goal_minutes ?? 30))
   }, [profile])
 
@@ -79,7 +77,6 @@ export function ProfilePage() {
     setSavingPreferences(true)
     try {
       await savePracticePreferences(currentProfile, {
-        cefr_level: cefrLevel,
         weekly_goal_minutes: Number(weeklyGoal),
       })
       toast.success('Preferences saved.')
@@ -106,18 +103,6 @@ export function ProfilePage() {
             </div>
             <div className={profileBody}>
               <form className="grid gap-[18px]" onSubmit={savePreferences}>
-                <label className="grid gap-[7px]">
-                  <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">CEFR level</span>
-                  <select
-                    className={preferenceControl}
-                    value={cefrLevel}
-                    onChange={(event) => setCefrLevel(event.target.value as typeof cefrLevel)}
-                  >
-                    {['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((level) => (
-                      <option key={level} value={level}>{level}</option>
-                    ))}
-                  </select>
-                </label>
                 <label className="grid gap-[7px]">
                   <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">Weekly goal (minutes)</span>
                   <input

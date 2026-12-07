@@ -6,7 +6,6 @@ export const MOCK_PROFILE: Profile = {
   total_xp: 450,
   level: 3,
   conversations_used: 5,
-  cefr_level: 'A1',
   weekly_goal_minutes: 30,
   created_at: new Date().toISOString(),
 }

@@ -17,19 +17,8 @@ export function LevelProgress({ profile }: { profile: Profile }) {
         <h2 className={panelTitle} id="level-heading">Practice level</h2>
         <span className="text-[11px] whitespace-nowrap text-(--dash-muted)">{xp} total XP</span>
       </div>
-      <div className="mt-5 mb-4 flex items-baseline gap-4">
-        <strong className="text-[48px] leading-none font-semibold tracking-[-2px] text-(--atlas-petrol)">{profile.cefr_level}</strong>
-        <span className="text-[13px] text-(--dash-muted)">Current Spanish level</span>
-      </div>
-      <div className="mb-6 flex gap-1.5" aria-label="CEFR levels">
-        {(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const).map(cefr => <span
-          key={cefr} aria-current={profile.cefr_level === cefr ? 'step' : undefined}
-          className="flex-1 rounded-lg bg-accent px-1 py-[9px] text-center text-[12px] text-(--dash-muted) aria-[current=step]:bg-(--atlas-petrol) aria-[current=step]:font-semibold aria-[current=step]:text-white"
-        >{cefr}</span>)}
-      </div>
-
-      <div className="mt-auto flex items-baseline justify-between gap-4">
-        <strong className="text-[14px]">Level {level}</strong>
+      <strong className="mt-5 mb-4 text-[48px] leading-none font-semibold tracking-[-2px] text-(--atlas-petrol)">Level {level}</strong>
+      <div className="mt-auto flex justify-end">
         <span className="text-[11px] text-(--dash-muted)">{progress} / {threshold} XP</span>
       </div>
       <progress className="dash-level-progress my-2.5 block h-[7px] w-full overflow-hidden rounded-full border-0 bg-accent accent-(--atlas-petrol)" value={progress} max={threshold} aria-label="XP toward next level" />

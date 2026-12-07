@@ -1,14 +1,14 @@
 # Habla
 
-Habla is a Spanish practice app focused on realistic, personalized spoken
-roleplay and clear language coaching. Learners choose a proficiency level,
-speak with an AI character in context, and review targeted feedback afterward.
+Habla helps learners with a foundation in Spanish practice speaking alongside
+a class or independent study. Learners choose a short roleplay, speak with an
+AI character, and review feedback on that conversation.
 
 ## Product scope
 
-The first release is focused on a complete spoken learning loop:
+Each practice session follows three steps:
 
-1. Set a CEFR level.
+1. Choose a scenario. Its CEFR label indicates the conversation difficulty.
 2. Have a live spoken Spanish conversation in a roleplay scenario.
 3. Review feedback on natural phrasing, grammar, register, and vocabulary.
 
@@ -113,11 +113,11 @@ and roleplay prompts in [`backend/system-prompts/scenarios`](./backend/system-pr
 The API serves catalog entries whose matching Supabase scenario rows are active.
 Keep the row IDs stable so previous attempts stay linked when content changes.
 
-The migration creates a profile with CEFR level A1 whenever a user signs up.
-The profile screen lets users change their CEFR level and weekly practice goal.
+Signing up creates a profile. Learners can change their weekly practice goal
+in Profile. The dashboard shows their numbered practice level based on XP.
 
 For an existing deployment, release the updated frontend before applying the
-migration that drops the coaching preference. Older open tabs need to reload
+migrations that drop the retired profile preferences. Older open tabs need to reload
 before saving practice preferences.
 
 For local authentication, enable email confirmations in Supabase Auth and use

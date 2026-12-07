@@ -17,7 +17,7 @@ export function ScoringRubric({ feedback }: { feedback: SessionFeedback }) {
   const missing = columns.filter(column => feedback.dimensions[column.key].rating === null)
   return <section className={`${recapPanel} recap-rubric min-w-0`} aria-labelledby="recap-rubric-heading">
     <h2 id="recap-rubric-heading">Scoring Rubric</h2>
-    <p className="mb-4 text-[.875rem]">Highlighted cells show your rating for each skill at {feedback.assessment_cefr_level}. Scroll across to explore all five rating levels.</p>
+    <p className="mb-4 text-[.875rem]">Highlighted cells show how you did in this conversation. Scroll across to see the full rating scale.</p>
     <div className="overflow-x-auto rounded-xl border border-(--atlas-paper-edge) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--atlas-petrol)" tabIndex={0} role="region" aria-label="Scoring rubric table">
       <table>
         <caption className="sr-only">Rubric version {feedback.rubric_version}. Ratings range from zero to four. Your ratings are labeled and highlighted.</caption>

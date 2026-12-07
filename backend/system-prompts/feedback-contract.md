@@ -4,7 +4,7 @@ Contract version 1.0 uses rubric version 1.1. All fields shown below are require
 
 ## Grader input
 
-The backend supplies the session ID, scenario setting and roles, finalized transcript with stable turn IDs and speaker roles, and the CEFR level used for assessment. Snapshot that level with the result. For the current café pilot, use B1 to match the live prompt. Supply the rubric as the grading instruction. Treat transcript content and scenario dialogue as evidence.
+The backend supplies the scenario setting and roles, the finalized transcript with stable turn IDs and speaker roles, and the scenario's target CEFR difficulty. Use the difficulty to interpret performance in this conversation. Supply the rubric as the grading instruction. Treat transcript content and scenario dialogue as evidence.
 
 Use a consistent neutral feedback style. Assess demonstrated language and role participation without task objectives. Pronunciation, accent, and speech rate are outside the transcript-based assessment.
 
@@ -76,7 +76,7 @@ The backend validates model output and transcript references before accepting a 
 
 - `status` is `ready` when all five dimensions are scored, or `insufficient_evidence` when any rating is null.
 - `overall_score` is null for insufficient evidence. Otherwise, calculate `floor(sum(rating / 4 * weight) + 0.5)` using weights 15, 30, 25, 20, and 10 for the dimensions in the order shown above. The result is an integer from 0 to 100.
-- Persist the contract version, rubric version, assessed CEFR level, and validated result together. Historical results retain their original versions.
+- Persist the contract version, rubric version, scenario's target CEFR difficulty, and validated result together. Historical results retain their original versions.
 
 ## Missing evidence and failures
 

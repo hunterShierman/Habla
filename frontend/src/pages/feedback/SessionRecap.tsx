@@ -184,7 +184,7 @@ function RecapView({
       <h1>{scenarioTitle(session?.scenario_title ?? 'Your Session Review')}</h1>
       <div className="flex flex-wrap gap-x-5 gap-y-2 text-[.875rem] text-(--atlas-petrol)">
         {date && <time dateTime={date}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))}</time>}
-        {feedback && <span>Assessed at {feedback.assessment_cefr_level}</span>}
+        {feedback && <span>Scenario difficulty · {feedback.assessment_cefr_level}</span>}
         {award > 0 && !showXpReward && <span>+{award} XP</span>}
       </div>
     </header>
