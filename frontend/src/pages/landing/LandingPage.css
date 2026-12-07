@@ -207,8 +207,6 @@
   box-shadow: 1px 9px 19px #19344635;
 }
 
-.lp-postcard img { width: 100%; height: 100%; object-fit: contain; }
-
 .lp-postcard:nth-child(1) { left: 42.37%; top: 24.32%; width: 48.47%; height: 45.91%; transform: rotate(16deg); }
 .lp-postcard:nth-child(2) { left: 31.36%; top: 18.86%; width: 52.03%; height: 49.09%; transform: rotate(7deg); }
 .lp-postcard:nth-child(3) { left: 19.83%; top: 22.95%; width: 55.59%; height: 53.18%; transform: rotate(-3deg); }

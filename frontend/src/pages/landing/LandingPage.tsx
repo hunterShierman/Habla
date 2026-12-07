@@ -1,6 +1,7 @@
 import { ArrowRight, CirclePlay, MessageCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cities } from '@/pages/cities/cities'
+import '@/pages/cities/postcardArtwork.css'
 import './LandingPage.css'
 
 const postcards = [...cities].reverse()
@@ -63,11 +64,13 @@ export function LandingPage() {
               <div className="lp-postcard-deck" aria-hidden="true">
                 {postcards.map(({ slug, image }, index) => (
                   <div className="lp-postcard" key={slug}>
-                    <img
-                      src={`${import.meta.env.BASE_URL}images/${encodeURIComponent(image)}`}
-                      alt=""
-                      fetchPriority={index === postcards.length - 1 ? 'high' : 'auto'}
-                    />
+                    <div className="postcard-artwork-crop" data-city={slug}>
+                      <img
+                        src={`${import.meta.env.BASE_URL}images/${encodeURIComponent(image)}`}
+                        alt=""
+                        fetchPriority={index === postcards.length - 1 ? 'high' : 'auto'}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
