@@ -113,9 +113,8 @@ and roleplay prompts in [`backend/system-prompts/scenarios`](./backend/system-pr
 The API serves catalog entries whose matching Supabase scenario rows are active.
 Keep the row IDs stable so previous attempts stay linked when content changes.
 
-The migration creates a profile with CEFR level A1 and no regional dialect
-preference whenever a user signs up. The profile screen lets users change their
-CEFR level and weekly practice goal. Regional dialect choices are deferred.
+The migration creates a profile with CEFR level A1 whenever a user signs up.
+The profile screen lets users change their CEFR level and weekly practice goal.
 
 For an existing deployment, release the updated frontend before applying the
 migration that drops the coaching preference. Older open tabs need to reload

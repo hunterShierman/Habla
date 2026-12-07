@@ -118,15 +118,6 @@ export function ProfilePage() {
                     ))}
                   </select>
                 </label>
-                <div className="grid gap-[7px]">
-                  <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">Dialect</span>
-                  <div className={preferenceControl}>
-                    {profile.dialect_preference ?? 'General Spanish · no regional preference'}
-                  </div>
-                  <p className="text-[12px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_55%,transparent)]">
-                    Regional dialect choices are not available yet.
-                  </p>
-                </div>
                 <label className="grid gap-[7px]">
                   <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">Weekly goal (minutes)</span>
                   <input
