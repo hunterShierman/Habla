@@ -1,12 +1,6 @@
-.city-itinerary {
+.dash-panel.city-itinerary {
   min-width: 0;
-  padding: 1.15rem;
-  border: 1px solid #e2d6c6;
-  border-top: 4px solid var(--city-accent);
-  border-radius: 14px;
-  background: #fffaf3;
-  color: #302720;
-  box-shadow: 0 8px 22px rgb(61 36 21 / 10%);
+  border-top: 3px solid var(--city-accent);
 }
 
 .city-itinerary-stop {
@@ -16,31 +10,32 @@
   gap: 0.65rem;
   min-height: 4.5rem;
   padding: 0.45rem;
-  border: 1px solid #e7d9cb;
-  border-radius: 9px;
-  background: white;
+  border: 1px solid var(--dash-edge);
+  border-radius: 12px;
+  background: var(--dash-cloud);
 }
 
 .city-itinerary-stop img {
   width: 3.25rem;
   height: 3.25rem;
   border-radius: 5px;
-  background: #e7d9cb;
+  background: var(--dash-chip);
   object-fit: cover;
 }
 
-.city-itinerary-stop p,
+.city-itinerary-stop p { color: var(--dash-muted); }
+
 .city-itinerary-stop > svg {
-  color: var(--city-accent);
+  color: var(--dash-orange-edge);
 }
 
 .city-itinerary-stop:hover,
 .city-itinerary-stop[data-active='true'] {
   border-color: var(--city-accent);
-  background: color-mix(in srgb, var(--city-accent) 8%, white);
+  background: var(--dash-chip);
 }
 
 .city-itinerary-stop:focus-visible {
-  outline: 2px solid var(--city-accent);
+  outline: 2px solid var(--dash-ink);
   outline-offset: 2px;
 }

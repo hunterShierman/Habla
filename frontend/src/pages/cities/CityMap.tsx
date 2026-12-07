@@ -164,14 +164,14 @@ export function CityMap({ city, pins, retry, onPreviewChange }: {
     return () => markers.forEach(marker => marker.remove())
   }, [city, navigate, onPreviewChange, pins, status])
 
-  return <section className="grid min-w-0 gap-3" aria-label={`Map of ${city.name}`}>
+  return <section className="dash-panel grid min-w-0 gap-3" aria-label={`Map of ${city.name}`}>
     {status === 'loading' && <p role="status">Loading map…</p>}
     {status === 'failed' && <div className="flex flex-wrap items-center gap-3" role="status">
       <p>Couldn’t load the map. You can still browse the itinerary.</p>
       <Button variant="outline" onClick={retry}>Retry map</Button>
     </div>}
     <div ref={containerRef} hidden={status === 'failed'} aria-label={`${city.name} scenario map`}
-      className="h-[clamp(280px,52vh,520px)] w-full overflow-hidden rounded-lg" />
+      className="h-[clamp(280px,52vh,520px)] w-full overflow-hidden rounded-2xl" />
     {status === 'ready' && <Button variant="outline" className="w-fit" onClick={() => {
       const map = mapRef.current
       map?.jumpTo({ center: new LngLatBounds(city.bounds).getCenter(), zoom: minimumZoom })

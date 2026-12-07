@@ -11,7 +11,7 @@ import { ScoringRubric } from './ScoringRubric'
 import { PracticeXpReward } from './PracticeXpReward'
 
 const noteComparison = 'grid grid-cols-2 gap-4 [@media(max-width:640px)]:grid-cols-1'
-const recapState = 'rounded-xl bg-(--atlas-paper-raised) p-5 [&_button]:mt-3'
+const recapState = recapPanel + ' [&_button]:mt-3'
 
 function Wording({ label, value, tone }: {
   label: string
@@ -19,9 +19,9 @@ function Wording({ label, value, tone }: {
   tone: 'original' | 'practice' | 'positive'
 }) {
   const surface = {
-    original: 'border-(--atlas-paper-edge) bg-white text-(--atlas-ink-soft)',
-    practice: 'border-[#ccdeed] bg-[#eaf2fa] text-[#233e58]',
-    positive: 'border-(--atlas-paper-edge) bg-accent text-(--atlas-ink-soft)',
+    original: 'border-(--dash-edge) bg-(--dash-cloud)',
+    practice: 'border-(--dash-edge) bg-(--dash-chip)',
+    positive: 'border-[#bee0d0] bg-[#e4f3ec]',
   }[tone]
 
   return <div className={`rounded-[10px] border px-4 py-3 ${surface}`}>
@@ -182,7 +182,7 @@ function RecapView({
         {session?.scenario_id ? 'Back to scenario' : 'Back to practice'}
       </Link>
       <h1>{scenarioTitle(session?.scenario_title ?? 'Your Session Review')}</h1>
-      <div className="flex flex-wrap gap-x-5 gap-y-2 text-[.875rem] text-(--atlas-petrol)">
+      <div className="recap-meta flex flex-wrap gap-2 text-[.875rem]">
         {date && <time dateTime={date}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))}</time>}
         {feedback && <span>Scenario difficulty · {feedback.assessment_cefr_level}</span>}
         {award > 0 && !showXpReward && <span>+{award} XP</span>}
@@ -202,7 +202,7 @@ function RecapView({
       {onGenerate && <Button onClick={onGenerate}>Generate feedback</Button>}
     </div>}
     {feedback && <>
-      <div className={`${recapPanel} grid grid-cols-[220px_minmax(0,1fr)] items-start gap-8 shadow-(--surface-shadow) [@media(max-width:640px)]:grid-cols-1 [@media(max-width:640px)]:gap-5`}>
+      <div className={`${recapPanel} grid grid-cols-[220px_minmax(0,1fr)] items-start gap-8 [@media(max-width:640px)]:grid-cols-1 [@media(max-width:640px)]:gap-5`}>
         <section className="py-6 text-center text-(--atlas-ink-soft) [@media(max-width:640px)]:p-5 [&>p:last-child]:mt-3 [&>p:last-child]:text-[.875rem]">
           <h2>Overall Score</h2>
           <div className="recap-score-ring relative mx-auto my-4 aspect-square w-[170px] max-w-full" style={{ '--score': feedback.overall_score ?? 0 } as CSSProperties}
@@ -225,7 +225,7 @@ function RecapView({
             return <div className="grid grid-cols-[minmax(160px,1fr)_minmax(60px,180px)_90px] items-center gap-4 border-t border-(--atlas-paper-edge) py-4 text-[.95rem] first:border-t-0 [@media(max-width:640px)]:grid-cols-[minmax(0,1fr)_minmax(40px,80px)_75px] [@media(max-width:640px)]:gap-2" key={key}>
               <span>{label}</span>
               <span className="h-2 overflow-hidden rounded-sm bg-(--atlas-paper-edge)" aria-hidden="true">
-                <span className="block h-full rounded-[inherit] bg-(--atlas-petrol)" style={{ width: `${(rating ?? 0) * 25}%` }} />
+                <span className="block h-full rounded-[inherit] bg-(--dash-orange-edge)" style={{ width: `${(rating ?? 0) * 25}%` }} />
               </span>
               <span className="text-right text-[.875rem] tabular-nums">{rating === null ? 'Not scored' : `${rating} / 4`}</span>
             </div>
@@ -274,8 +274,8 @@ function RecapView({
       </article>)}
     </details>}
     <nav className={recapActions} aria-label="After your session">
-      {session?.scenario_id && <Link className={buttonVariants()} to={`/scenarios/${session.scenario_id}/live`}>Practice again</Link>}
-      <Link className={buttonVariants({ variant: 'outline' })} to="/dashboard">Back to dashboard</Link>
+      {session?.scenario_id && <Link className="dash-featured-action" to={`/scenarios/${session.scenario_id}/live`}>Practice again</Link>}
+      <Link className={buttonVariants({ variant: 'outline', className: 'recap-secondary-action' })} to="/dashboard">Back to dashboard</Link>
     </nav>
   </div>
 }

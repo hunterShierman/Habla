@@ -85,7 +85,7 @@ export function ResetPasswordPage() {
           <AuthNotice error>
             This password reset link is invalid or has expired. Request a new one to continue.
           </AuthNotice>
-          <Link to="/forgot-password" className="font-semibold text-(--atlas-petrol) underline underline-offset-[3px]">
+          <Link to="/forgot-password" className="font-semibold text-(--dash-ink) underline underline-offset-[3px]">
             Request another reset link
           </Link>
         </div>
@@ -96,7 +96,7 @@ export function ResetPasswordPage() {
       ) : (
         <form noValidate onSubmit={handleSubmit(onSubmit)}>
           <div className="mb-[18px]">
-            <label htmlFor="new-password" className="mb-[7px] block text-[13px] font-semibold text-(--atlas-petrol-dark)">New password</label>
+            <label htmlFor="new-password" className="mb-[7px] block text-[13px] font-semibold text-(--dash-ink)">New password</label>
             <AuthInput
               id="new-password"
               type="password"
@@ -106,14 +106,14 @@ export function ResetPasswordPage() {
               {...register('password')}
             />
             {errors.password && (
-              <p id="new-password-error" className="mt-[5px] text-[12px] text-[#e53e3e]">
+              <p id="new-password-error" className="mt-[5px] text-[12px] text-(--dash-orange-edge)">
                 {errors.password.message}
               </p>
             )}
           </div>
 
           <div className="mb-[18px]">
-            <label htmlFor="confirm-password" className="mb-[7px] block text-[13px] font-semibold text-(--atlas-petrol-dark)">Confirm new password</label>
+            <label htmlFor="confirm-password" className="mb-[7px] block text-[13px] font-semibold text-(--dash-ink)">Confirm new password</label>
             <AuthInput
               id="confirm-password"
               type="password"
@@ -123,7 +123,7 @@ export function ResetPasswordPage() {
               {...register('confirmPassword')}
             />
             {errors.confirmPassword && (
-              <p id="confirm-password-error" className="mt-[5px] text-[12px] text-[#e53e3e]">
+              <p id="confirm-password-error" className="mt-[5px] text-[12px] text-(--dash-orange-edge)">
                 {errors.confirmPassword.message}
               </p>
             )}
@@ -137,8 +137,8 @@ export function ResetPasswordPage() {
         </form>
       )}
 
-      <p className="mt-5 text-center text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">
-        <Link to="/login" className="font-semibold text-(--atlas-petrol) underline underline-offset-[3px]">Back to sign in</Link>
+      <p className="mt-5 text-center text-[13.5px] text-(--dash-muted)">
+        <Link to="/login" className="font-semibold text-(--dash-ink) underline underline-offset-[3px]">Back to sign in</Link>
       </p>
     </AuthShell>
   )

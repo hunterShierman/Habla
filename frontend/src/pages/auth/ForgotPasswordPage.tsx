@@ -71,7 +71,7 @@ export function ForgotPasswordPage() {
       ) : (
         <form noValidate onSubmit={handleSubmit(onSubmit)}>
           <div className="mb-[18px]">
-            <label htmlFor="reset-email" className="mb-[7px] block text-[13px] font-semibold text-(--atlas-petrol-dark)">Email</label>
+            <label htmlFor="reset-email" className="mb-[7px] block text-[13px] font-semibold text-(--dash-ink)">Email</label>
             <AuthInput
               id="reset-email"
               type="email"
@@ -82,7 +82,7 @@ export function ForgotPasswordPage() {
               {...register('email')}
             />
             {errors.email && (
-              <p id="reset-email-error" className="mt-[5px] text-[12px] text-[#e53e3e]">
+              <p id="reset-email-error" className="mt-[5px] text-[12px] text-(--dash-orange-edge)">
                 {errors.email.message}
               </p>
             )}
@@ -96,8 +96,8 @@ export function ForgotPasswordPage() {
         </form>
       )}
 
-      <p className="mt-5 text-center text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">
-        <Link to="/login" className="font-semibold text-(--atlas-petrol) underline underline-offset-[3px]">Back to sign in</Link>
+      <p className="mt-5 text-center text-[13.5px] text-(--dash-muted)">
+        <Link to="/login" className="font-semibold text-(--dash-ink) underline underline-offset-[3px]">Back to sign in</Link>
       </p>
     </AuthShell>
   )

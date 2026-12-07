@@ -221,7 +221,7 @@ function LiveAttempt({ scenario }: { scenario: LiveScenario }) {
     : phase === 'saving' ? 'Saving your transcript…' : ''
 
   return <LiveConversationView scenario={scenario} remaining={remaining} status={status} speaking={phase === 'active' && speaking} notice={notice} turns={turns} liveCaption={liveCaption}>
-    {phase === 'idle' && <Button onClick={() => void start()}>Start conversation</Button>}
+    {phase === 'idle' && <Button className="conv-live-primary" onClick={() => void start()}>Start conversation</Button>}
     {phase === 'active' && <LiveControls muted={muted} onToggleMute={() => {
       active.current?.live.setMuted(!muted)
       setMuted(!muted)
@@ -237,7 +237,7 @@ function LiveAttempt({ scenario }: { scenario: LiveScenario }) {
       active.current = null
       setPhase('idle')
     }}>Cancel</Button>}
-    {phase === 'ended' && <Button onClick={() => {
+    {phase === 'ended' && <Button className="conv-live-primary" onClick={() => {
       if (active.current) void save(active.current)
     }}>Retry save</Button>}
   </LiveConversationView>
@@ -271,20 +271,20 @@ function LiveConversationView({ scenario, remaining, status, speaking, notice, t
 
   useLayoutEffect(scrollTranscriptToBottom, [turns])
 
-  return <div className={cn(conversationFrame, 'isolate min-h-[calc(100dvh-8rem)] rounded-3xl px-4 pb-6', !scenario.background && 'bg-white')}>
+  return <div className={cn(conversationFrame, 'isolate min-h-[calc(100dvh-8rem)] rounded-3xl px-4 pb-6', !scenario.background && 'bg-(--dash-cloud)')}>
     {scenario.background && <div
       aria-hidden="true"
       className="conv-scenario-background"
       style={{ backgroundImage: `url("${scenarioAsset(scenario.background)}")` }}
     />}
-    <header className="conv-live-header relative max-w-[600px] text-center text-(--atlas-ink-soft)">
+    <header className="conv-live-header relative max-w-[600px] text-center text-(--dash-ink)">
       <h1 className={conversationTitle}>{scenarioTitle(scenario.title)}</h1>
       <p className={conversationSetting}>{scenario.cefr_level} · {Math.ceil(scenario.duration_seconds / 60)} min</p>
       <p>{scenario.role_description}</p>
     </header>
-    <div className={cn(conversationContent, 'conv-live-panel mt-auto gap-3 rounded-[14px] border border-white/62 bg-white/64 px-[clamp(14px,3vw,24px)] py-3.5 text-[#17252b]')}>
+    <div className={cn(conversationContent, 'conv-live-panel mt-auto gap-3 rounded-[14px] border border-(--dash-edge) px-[clamp(14px,3vw,24px)] py-3.5 text-(--dash-ink)')}>
       {caption && <div className="max-h-36 w-full overflow-y-auto wrap-anywhere" ref={captionRef}>
-        <strong className="text-[.875rem] text-[#2a5059]">{scenario.partner_name}</strong>
+        <strong className="text-[.875rem] text-(--dash-ink)">{scenario.partner_name}</strong>
         <p className="mt-1.5 text-[clamp(1.125rem,3vw,1.375rem)] leading-[1.4]" lang="es">{caption}</p>
       </div>}
       {notice && <p role="alert">{notice}</p>}
@@ -296,16 +296,16 @@ function LiveConversationView({ scenario, remaining, status, speaking, notice, t
             </span>}
             {status}
           </p>
-          <span className={cn('ml-auto text-[.875rem] tabular-nums', remaining <= 30 ? 'font-bold text-[#7e281f]' : 'font-semibold text-[#34454e]')}>
+          <span className={cn('ml-auto text-[.875rem] tabular-nums', remaining <= 30 ? 'font-bold text-(--dash-orange-edge)' : 'font-semibold text-(--dash-muted)')}>
             {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')} left
           </span>
         </div>
         <div className={conversationControls}>{children}</div>
       </div>
-      {turns.length > 0 && <details className="group w-full border-t border-[#17252b]/20 pt-3" onToggle={event => {
+      {turns.length > 0 && <details className="group w-full border-t border-(--dash-edge) pt-3" onToggle={event => {
         if (event.currentTarget.open) scrollTranscriptToBottom()
       }}>
-        <summary className="w-fit cursor-pointer text-[.875rem] font-semibold text-[#2a5059]"><span className="group-open:hidden">Show transcript</span><span className="hidden group-open:inline">Hide transcript</span></summary>
+        <summary className="w-fit cursor-pointer text-[.875rem] font-semibold text-(--dash-ink)"><span className="group-open:hidden">Show transcript</span><span className="hidden group-open:inline">Hide transcript</span></summary>
         <Transcript turns={turns} partner={scenario.partner_name} panelRef={transcriptRef} />
       </details>}
     </div>
@@ -343,7 +343,7 @@ export function LiveConversationPreview() {
     status={ended ? 'Preview ended' : muted ? 'Mic off' : 'Listening'}
     turns={ended ? [] : previewTurns}
   >
-    {ended ? <Button onClick={() => { setMuted(false); setEnded(false) }}>Restart preview</Button>
+    {ended ? <Button className="conv-live-primary" onClick={() => { setMuted(false); setEnded(false) }}>Restart preview</Button>
       : <LiveControls muted={muted} onToggleMute={() => setMuted(!muted)} onEnd={() => setEnded(true)} />}
   </LiveConversationView>
 }

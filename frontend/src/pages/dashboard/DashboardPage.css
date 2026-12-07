@@ -1,4 +1,5 @@
-.app-surface.practice-shell {
+.app-surface.practice-shell,
+.app-surface.live-practice-shell {
   --dash-sky: #dceef8;
   --dash-cloud: #fdfdfe;
   --dash-ink: #193446;
@@ -23,7 +24,15 @@
   background-repeat: repeat, no-repeat;
 }
 
-.practice-shell > header { background: #d0e6f2; }
+.practice-shell > header,
+.live-practice-shell > header { background: #d0e6f2; }
+
+.app-surface.live-practice-shell {
+  background: #f4f9fd;
+}
+
+.live-practice-shell > header { background: #edf6fc; }
+
 .practice-shell > header > div,
 .practice-shell > main { max-width: 1120px; padding-inline: clamp(16px, 3vw, 32px); }
 .practice-shell > main { padding-block: 40px 64px; }

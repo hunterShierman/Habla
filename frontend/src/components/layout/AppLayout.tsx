@@ -53,9 +53,17 @@ export function AppLayout() {
     location.pathname.startsWith('/cities/')
   const isProfileActive = location.pathname.startsWith('/profile')
   const isDashboard = /^\/dashboard\/?$/i.test(location.pathname)
+  const isScenarioDetail = /^\/scenarios\/[^/]+\/?$/i.test(location.pathname) &&
+    !(import.meta.env.DEV && /^\/scenarios\/preview\/?$/i.test(location.pathname))
+  const isLiveScenario = /^\/scenarios\/[^/]+\/live\/?$/i.test(location.pathname) ||
+    (import.meta.env.DEV && /^\/scenarios\/preview\/?$/i.test(location.pathname))
+  const isSessionFeedback = /^\/sessions\/[^/]+\/?$/i.test(location.pathname) &&
+    !(import.meta.env.DEV && /^\/sessions\/xp-preview\/?$/i.test(location.pathname))
+  const usesPracticeTheme = isDashboard || isProfileActive || isScenarioDetail || isSessionFeedback ||
+    /^\/(?:cities|feedback)\/[^/]+\/?$/i.test(location.pathname)
 
   return (
-    <div className={cn('app-surface min-h-screen text-foreground', (isDashboard || isProfileActive) && 'practice-shell')}>
+    <div className={cn('app-surface min-h-screen text-foreground', usesPracticeTheme && 'practice-shell', isLiveScenario && 'live-practice-shell')}>
       <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-6">
           <Link to="/dashboard" className="flex items-center gap-2.5">

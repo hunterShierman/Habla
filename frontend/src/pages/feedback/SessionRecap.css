@@ -1,13 +1,21 @@
-.recap-header h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.2; }
-.recap-header > a { width: fit-content; margin-bottom: 8px; }
-.session-recap h2 { font-size: 1.5rem; margin-bottom: 14px; }
+.session-recap { color: var(--dash-ink); }
+.session-recap .recap-panel { padding: clamp(16px, 3vw, 28px); }
+.recap-header h1 { font-size: clamp(36px, 5vw, 52px); line-height: 1.05; }
+.recap-header > a { width: fit-content; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
+.recap-meta > * { border-radius: 999px; background: var(--dash-chip); color: var(--dash-ink); padding: 3px 10px; }
+.session-recap h2 { font-size: clamp(24px, 3vw, 30px); margin-bottom: 14px; line-height: 1.15; }
 .session-recap h3 { font-size: 1.125rem; font-weight: 600; }
-.session-recap a:not(.group\/button), .recap-text-button { color: var(--atlas-petrol); text-decoration: underline; text-underline-offset: 3px; }
-.recap-text-button:focus-visible, .session-recap summary:focus-visible { outline: 2px solid var(--atlas-petrol); outline-offset: 4px; }
+.recap-header > a, .recap-text-button { color: var(--dash-ink); text-decoration: underline; text-underline-offset: 3px; }
+.session-recap :is(a, button, summary):focus-visible { outline: 2px solid var(--dash-ink); outline-offset: 4px; }
+.session-recap .recap-secondary-action {
+  min-height: 40px;
+  border-radius: 999px;
+  padding-inline: 14px;
+}
 .recap-score-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
 .recap-score-ring circle { fill: none; stroke-width: 10; }
-.recap-ring-track { stroke: var(--atlas-paper-edge); }
-.recap-ring-fill { stroke: var(--atlas-petrol); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--score)); }
+.recap-ring-track { stroke: var(--dash-chip); }
+.recap-ring-fill { stroke: var(--dash-orange); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--score)); }
 .session-recap summary { cursor: pointer; }
 .recap-transcript > summary { font-size: 1.5rem; font-weight: 600; }
 .recap-transcript > summary span { font-size: .875rem; font-weight: 400; margin-left: 12px; }
@@ -18,11 +26,11 @@
 .recap-rubric th, .recap-rubric td { padding: 14px 12px; text-align: left; vertical-align: top; border-right: 1px solid var(--atlas-paper-edge); border-bottom: 1px solid var(--atlas-paper-edge); }
 .recap-rubric th:last-child, .recap-rubric td:last-child { border-right: 0; }
 .recap-rubric tbody tr:last-child > * { border-bottom: 0; }
-.recap-rubric thead th { background: var(--atlas-paper); font-weight: 600; }
+.recap-rubric thead th { background: var(--dash-chip); font-weight: 600; }
 .recap-rubric th span { display: block; font-size: .7rem; font-weight: 400; margin-top: 6px; }
-.recap-rubric th:first-child { position: sticky; left: 0; width: 140px; min-width: 140px; background: var(--atlas-paper-raised); }
-.recap-rubric td { width: 17%; background: var(--atlas-paper-raised); }
-.recap-rubric td.recap-rubric-selected { background: var(--accent); box-shadow: inset 0 0 0 2px var(--atlas-petrol); }
+.recap-rubric th:first-child { position: sticky; left: 0; width: 140px; min-width: 140px; background: var(--dash-cloud); }
+.recap-rubric td { width: 17%; background: var(--dash-cloud); }
+.recap-rubric td.recap-rubric-selected { background: var(--dash-chip); box-shadow: inset 0 0 0 2px var(--dash-ink); }
 
 @media (prefers-reduced-motion: no-preference) {
   .recap-ring-fill { animation: recapRingFill 900ms ease-out both; }

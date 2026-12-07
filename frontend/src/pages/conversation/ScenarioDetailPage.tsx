@@ -1,12 +1,17 @@
 import { scenarioTitle } from '@/lib/scenarioTitle'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
+import { ButtonLink } from '@/components/ui/button-link'
+import { Skeleton } from '@/components/ui/skeleton'
 import { MOCK_MODE, supabase } from '@/lib/supabase'
 import { MOCK_SCENARIOS } from '@/lib/mockData'
 import { listLiveScenarios, scenarioAsset } from '@/lib/liveSessions'
 import type { LiveScenario } from '@/lib/liveSessions'
 import type { Scenario } from '@/types'
+import './ScenarioDetailPage.css'
+
+const attemptDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
 interface Attempt {
   id: string
@@ -70,44 +75,83 @@ export function ScenarioDetailPage() {
   const live = scenario && 'background' in scenario ? scenario : undefined
   const completed = attempts.some(attempt => attempt.status === 'completed')
 
-  return <div className="mx-auto grid max-w-[1040px] gap-7">
-    <Link to="/dashboard" className="w-fit text-(--atlas-petrol) underline">Back to practice</Link>
-    {loading && <p role="status">Loading scenario…</p>}
-    {error && <div role="alert"><p>{error}</p><Button onClick={() => setRetry(value => value + 1)}>Try again</Button></div>}
-    {!loading && !error && !scenario && <h1>Scenario unavailable</h1>}
-    {scenario && !error && <>
-      <section className="grid grid-cols-2 items-center gap-[clamp(24px,4vw,48px)] [@media(max-width:680px)]:grid-cols-1">
-        {live && <img className="h-[350px] w-full rounded-[20px] object-cover [@media(max-width:680px)]:h-[220px]" src={scenarioAsset(live.background || live.card_image)} alt="" />}
-        <div className="flex flex-col items-start gap-[18px] leading-[1.65]">
-          <p className="text-[0.875rem] text-(--atlas-petrol)">{live
-            ? `${live.city} · ${live.cefr_level} · ${live.estimated_minutes} min`
-            : 'difficulty' in scenario ? `${scenario.difficulty} · About 5 minutes` : null}</p>
-          <h1 className="text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.15]">{scenarioTitle(scenario.title)}</h1>
-          <p>{'introduction' in scenario ? scenario.introduction : scenario.setting}</p>
-          <Link className={buttonVariants({ size: 'lg' })} to={`/scenarios/${id}/live`}>{completed ? 'Practice again' : 'Start conversation'}</Link>
+  const metadata = live
+    ? [live.city, live.cefr_level, live.estimated_minutes + ' min']
+    : scenario && 'difficulty' in scenario ? [scenarioTitle(scenario.difficulty), 'About 5 min'] : []
+  const artwork = live && (live.background || live.card_image)
+
+  return (
+    <div className="scenario-detail">
+      <Link to="/dashboard" className="scenario-back">← Back to practice</Link>
+      {loading && !scenario && <Skeleton className="h-72 rounded-[24px]" role="status" aria-label="Loading scenario" />}
+      {error && (
+        <div className="dash-panel scenario-state" role="alert">
+          <p>{error}</p>
+          <Button variant="outline" onClick={() => setRetry(value => value + 1)}>Try again</Button>
         </div>
-      </section>
-      <section className="border-t border-(--atlas-paper-edge) pt-7" aria-labelledby="attempts-heading">
-        <h2 id="attempts-heading" className="mb-4 text-[1.5rem]">Previous attempts</h2>
-        {attempts.length === 0 && !loading && <p>Your conversations and feedback will appear here after you practice.</p>}
-        <ul>
-          {attempts.map(attempt => {
-            const endedEarly = attempt.status === 'abandoned'
-            const result = attempt.session_feedback?.result
-            return <li className="flex flex-wrap items-center gap-4 border-b border-(--atlas-paper-edge) py-5" key={attempt.id}>
-              <div className="min-w-[200px] flex-1">
-                <time className="font-semibold" dateTime={attempt.started_at}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(attempt.started_at))}</time>
-                <p className="text-[0.875rem]">{attempt.status === 'completed' ? 'Completed' : 'Ended early'}{attempt.duration_seconds !== null && ` · ${Math.floor(attempt.duration_seconds / 60)}m ${attempt.duration_seconds % 60}s`}</p>
-              </div>
-              {endedEarly ? <span className="text-[0.875rem]">Feedback unavailable</span> : <>
-                <span className="text-[0.875rem]">{result ? result.overall_score === null ? 'Not enough evidence for a score' : `${result.overall_score} / 100` : 'Feedback not generated yet'}</span>
-                <Link className={buttonVariants({ variant: 'outline' })} to={`/sessions/${attempt.id}`}>View feedback</Link>
-              </>}
-            </li>
-          })}
-        </ul>
-        {hasMore && <Button className="mt-5" variant="outline" disabled={loading} onClick={() => setLimit(value => value + 20)}>Show older attempts</Button>}
-      </section>
-    </>}
-  </div>
+      )}
+      {!loading && !error && !scenario && <h1 className="dash-greeting">Scenario Unavailable</h1>}
+      {scenario && !error && <>
+        <section className="dash-panel scenario-hero" data-artwork={Boolean(artwork)} aria-labelledby="scenario-title">
+          <div className="scenario-brief">
+            <ul className="scenario-meta" aria-label="Scenario details">
+              {metadata.map(detail => <li key={detail}>{detail}</li>)}
+            </ul>
+            <h1 id="scenario-title">{scenarioTitle(scenario.title)}</h1>
+            <p>{live?.introduction ?? ('setting' in scenario ? scenario.setting : scenario.description)}</p>
+            <Link className="dash-featured-action scenario-start" to={`/scenarios/${id}/live`}>
+              {completed ? 'Practice again' : 'Start conversation'}
+            </Link>
+          </div>
+          {artwork && <img className="scenario-artwork" src={scenarioAsset(artwork)} alt="" />}
+        </section>
+
+        <section className="dash-panel scenario-history" aria-labelledby="attempts-heading" aria-busy={loading}>
+          <h2 id="attempts-heading" className="dash-section-heading">Previous Attempts</h2>
+          {attempts.length === 0 && !loading && (
+            <p className="scenario-muted">Your conversations and feedback will appear here after you practice.</p>
+          )}
+          {attempts.length > 0 && (
+            <ul className="scenario-attempts">
+              {attempts.map(attempt => {
+                const endedEarly = attempt.status === 'abandoned'
+                const result = attempt.session_feedback?.result
+                const date = attemptDate.format(new Date(attempt.started_at))
+                return (
+                  <li className="scenario-attempt" key={attempt.id}>
+                    <div className="scenario-attempt-details">
+                      <time dateTime={attempt.started_at}>{date}</time>
+                      <div>
+                        <span className="scenario-status" data-completed={attempt.status === 'completed'}>
+                          {attempt.status === 'completed' ? 'Completed' : 'Ended early'}
+                        </span>
+                        {attempt.duration_seconds !== null && (
+                          <span className="scenario-muted">{Math.floor(attempt.duration_seconds / 60)}m {attempt.duration_seconds % 60}s</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="scenario-attempt-feedback">
+                      {endedEarly ? <span className="scenario-muted">Feedback unavailable</span> : <>
+                        <span className="scenario-muted">
+                          {result ? result.overall_score === null ? 'Not enough evidence for a score' : `${result.overall_score} / 100` : 'Feedback not generated yet'}
+                        </span>
+                        <ButtonLink variant="outline" className="scenario-feedback" to={`/sessions/${attempt.id}`} aria-label={`View feedback for ${date}`}>
+                          View feedback
+                        </ButtonLink>
+                      </>}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {hasMore && (
+            <Button className="scenario-feedback" variant="outline" disabled={loading} onClick={() => setLimit(value => value + 20)}>
+              {loading ? 'Loading attempts…' : 'Show older attempts'}
+            </Button>
+          )}
+        </section>
+      </>}
+    </div>
+  )
 }

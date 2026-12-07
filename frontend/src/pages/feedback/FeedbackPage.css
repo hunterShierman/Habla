@@ -1,49 +1,14 @@
-.fb-orb1 {
-  position: absolute;
-  width: 540px; height: 540px;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--atlas-petrol-light) 12%, transparent) 0%, color-mix(in srgb, var(--atlas-petrol) 5%, transparent) 50%, transparent 70%);
-  top: -160px; right: -180px;
-  pointer-events: none;
-  animation: fbOrbPulse 6s ease-in-out infinite;
-}
-.fb-orb2 {
-  position: absolute;
-  width: 300px; height: 300px;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--atlas-mist) 9%, transparent) 0%, transparent 70%);
-  bottom: 60px; left: -80px;
-  pointer-events: none;
-  animation: fbOrbPulse 9s ease-in-out infinite reverse;
+﻿.demo-feedback { color: var(--dash-ink); }
+
+.demo-feedback .demo-feedback-panel {
+  display: grid;
+  gap: 16px;
+  padding: clamp(16px, 3vw, 28px);
 }
 
-@keyframes fbOrbPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%       { opacity: .6; transform: scale(1.07); }
-}
-
-@keyframes fbFadeUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.fb-card {
-  box-shadow: 0 2px 24px color-mix(in srgb, var(--atlas-petrol) 6%, transparent);
-}
-
-.fb-back-btn {
-  background: linear-gradient(135deg, var(--atlas-petrol), var(--atlas-petrol-light));
-  box-shadow: 0 4px 24px color-mix(in srgb, var(--atlas-petrol-light) 32%, transparent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .fb-content { animation: fbFadeUp .8s cubic-bezier(.16,1,.3,1) both; }
-  .fb-back-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 36px color-mix(in srgb, var(--atlas-petrol-light) 46%, transparent);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fb-orb1, .fb-orb2 { animation: none; }
+.demo-feedback-example {
+  border: 1px solid var(--dash-edge);
+  border-radius: 14px;
+  background: var(--dash-chip);
+  padding: 12px 14px;
 }

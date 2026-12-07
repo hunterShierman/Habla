@@ -39,15 +39,15 @@ function CityScenarios({ city }: { city: City }) {
 
   return <>
     <header>
-      <h1 className="text-[clamp(1.75rem,4vw,2.5rem)]">{city.name}</h1>
-      <p>{city.country}</p>
+      <h1 className="dash-greeting">{city.name}</h1>
+      <p className="mt-1 text-sm text-(--dash-muted)">{city.country}</p>
     </header>
     <div className="grid items-start gap-5 min-[850px]:grid-cols-[minmax(0,1fr)_minmax(17rem,0.43fr)]"
       style={{ '--city-accent': city.accent } as CSSProperties}>
       <CityMap key={mapAttempt} city={city} pins={pins} onPreviewChange={handlePreviewChange}
         retry={() => setMapAttempt(value => value + 1)} />
-      <section className="city-itinerary grid gap-4" aria-labelledby="city-scenarios-heading">
-        <h2 id="city-scenarios-heading" className="text-2xl leading-tight">Itinerary</h2>
+      <section className="dash-panel city-itinerary grid gap-4" aria-labelledby="city-scenarios-heading">
+        <h2 id="city-scenarios-heading" className="dash-section-heading">Itinerary</h2>
         {loading && <p role="status">Loading scenarios…</p>}
         {error && <div className="flex flex-wrap items-center gap-3" role="alert">
           <p>Couldn’t load scenarios.</p>
@@ -77,7 +77,7 @@ export default function CityPage() {
   const city = cities.find(item => item.slug === slug)
 
   return <div className="mx-auto grid max-w-[1040px] gap-6">
-    <Link to="/dashboard" className="w-fit text-(--atlas-petrol) underline">Back to practice</Link>
+    <Link to="/dashboard" className="w-fit text-sm font-bold text-(--dash-ink) hover:underline">← Back to practice</Link>
     {city ? <CityScenarios key={city.slug} city={city} /> : <h1>City unavailable</h1>}
   </div>
 }

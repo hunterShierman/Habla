@@ -95,7 +95,7 @@ export function LoginPage() {
       ) : (
         <form noValidate onSubmit={handleSubmit(onSubmit)}>
           <div className="mb-[18px]">
-            <label htmlFor="email" className="mb-[7px] block text-[13px] font-semibold text-(--atlas-petrol-dark)">Email</label>
+            <label htmlFor="email" className="mb-[7px] block text-[13px] font-semibold text-(--dash-ink)">Email</label>
             <AuthInput
               id="email"
               type="email"
@@ -106,12 +106,12 @@ export function LoginPage() {
               {...register('email')}
             />
             {errors.email && (
-              <p id="email-error" className="mt-[5px] text-[12px] text-[#e53e3e]">{errors.email.message}</p>
+              <p id="email-error" className="mt-[5px] text-[12px] text-(--dash-orange-edge)">{errors.email.message}</p>
             )}
           </div>
 
           <div className="mb-[18px]">
-            <label htmlFor="password" className="mb-[7px] block text-[13px] font-semibold text-(--atlas-petrol-dark)">Password</label>
+            <label htmlFor="password" className="mb-[7px] block text-[13px] font-semibold text-(--dash-ink)">Password</label>
             <AuthInput
               id="password"
               type="password"
@@ -122,13 +122,13 @@ export function LoginPage() {
               {...register('password')}
             />
             {errors.password && (
-              <p id="password-error" className="mt-[5px] text-[12px] text-[#e53e3e]">{errors.password.message}</p>
+              <p id="password-error" className="mt-[5px] text-[12px] text-(--dash-orange-edge)">{errors.password.message}</p>
             )}
           </div>
 
           {mode === 'signin' && (
             <p className="-mt-1.5 mb-4 text-right text-[13px]">
-              <Link to="/forgot-password" className="font-semibold text-(--atlas-petrol) underline underline-offset-[3px]">
+              <Link to="/forgot-password" className="font-semibold text-(--dash-ink) underline underline-offset-[3px]">
                 Forgot your password?
               </Link>
             </p>
@@ -146,11 +146,11 @@ export function LoginPage() {
         </form>
       )}
 
-      <p className="mt-5 text-center text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">
+      <p className="mt-5 text-center text-[13.5px] text-(--dash-muted)">
         {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
         <button
           type="button"
-          className="font-semibold text-(--atlas-petrol) underline underline-offset-[3px]"
+          className="font-semibold text-(--dash-ink) underline underline-offset-[3px]"
           disabled={loading}
           onClick={() => {
             setMode(mode === 'signin' ? 'signup' : 'signin')

@@ -6,10 +6,7 @@ import { ButtonLink } from '@/components/ui/button-link'
 import type { Feedback } from '@/types'
 import './FeedbackPage.css'
 
-const feedbackCard = 'fb-card overflow-hidden rounded-[20px] border border-primary/10 bg-white/72 backdrop-blur-[22px]'
-const feedbackHeader = 'border-b border-primary/7 px-6 pt-5 pb-4'
-const feedbackTitle = 'text-[15px] font-bold tracking-[-.2px] text-(--atlas-ink-soft)'
-
+const feedbackLayout = 'demo-feedback mx-auto grid max-w-[880px] gap-6'
 
 /**
  * Loads feedback for the route's conversation and renders its scores and coaching notes.
@@ -49,38 +46,24 @@ export function FeedbackPage() {
     return () => clearInterval(poll)
   }, [conversationId])
 
-  if (loading) {
+  if (loading || !feedback) {
     return (
-      <>
-        <div className="relative overflow-hidden pt-2 pb-12">
-          <div className="fb-orb1" />
-          <div className="fb-orb2" />
-          <div className="fb-content relative z-1 mx-auto flex max-w-[640px] flex-col gap-5">
-            <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-              <div className="size-9 rounded-full border-[3px] border-(--atlas-petrol-light)/18 border-t-(--atlas-petrol-light) motion-safe:animate-[spin_800ms_linear_infinite]" />
-              <p className="text-[17px] font-bold tracking-[-.3px] text-(--atlas-ink-soft)">Analyzing your conversation…</p>
-              <p className="text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_45%,transparent)]">This takes about 10 seconds</p>
-            </div>
-          </div>
-        </div>
-      </>
-    )
-  }
-
-  if (!feedback) {
-    return (
-      <>
-        <div className="relative overflow-hidden pt-2 pb-12">
-          <div className="fb-orb1" />
-          <div className="fb-orb2" />
-          <div className="fb-content relative z-1 mx-auto flex max-w-[640px] flex-col gap-5">
-            <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-              <p className="text-[17px] font-bold tracking-[-.3px] text-(--atlas-ink-soft)">Feedback not available yet.</p>
+      <div className={feedbackLayout}>
+        <h1 className="dash-greeting">Session Feedback</h1>
+        <div className="dash-panel grid justify-items-center gap-3 py-12 text-center" role="status">
+          {loading ? (
+            <>
+              <span className="size-8 rounded-full border-[3px] border-(--dash-chip) border-t-(--dash-orange) motion-safe:animate-spin" aria-hidden="true" />
+              <p>Analyzing your conversation…</p>
+            </>
+          ) : (
+            <>
+              <p>Feedback is unavailable for this session.</p>
               <ButtonLink to="/dashboard" variant="outline">Back to dashboard</ButtonLink>
-            </div>
-          </div>
+            </>
+          )}
         </div>
-      </>
+      </div>
     )
   }
 
@@ -91,99 +74,69 @@ export function FeedbackPage() {
   ]
 
   return (
-    <>
-      <div className="relative overflow-hidden pt-2 pb-12">
-        <div className="fb-orb1" />
-        <div className="fb-orb2" />
+    <div className={feedbackLayout}>
+      <h1 className="dash-greeting">Session Feedback</h1>
 
-        <div className="fb-content relative z-1 mx-auto flex max-w-[640px] flex-col gap-5">
-          {/* Scores */}
-          <div className={feedbackCard}>
-            <div className={feedbackHeader}>
-              <h2 className={feedbackTitle}>Session scores</h2>
-            </div>
-            <div className="px-6 py-5">
-              <div className="flex flex-col gap-4">
-                {scores.map((score) => (
-                  <div key={score.label}>
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">{score.label}</span>
-                      <span className="text-[13px] font-bold text-[color-mix(in_srgb,var(--atlas-ink-soft)_55%,transparent)]">{score.value}/100</span>
-                    </div>
-                    <div className="h-[7px] overflow-hidden rounded-full bg-(--atlas-petrol-light)/10">
-                      <div className="h-full rounded-full bg-linear-to-r from-(--atlas-petrol) to-(--atlas-petrol-light) motion-safe:transition-[width] motion-safe:duration-800 motion-safe:ease-[cubic-bezier(.16,1,.3,1)]" style={{ width: `${score.value}%` }} />
-                    </div>
-                  </div>
-                ))}
+      <section className="dash-panel demo-feedback-panel" aria-labelledby="demo-feedback-scores">
+        <h2 id="demo-feedback-scores" className="dash-section-heading">Session Scores</h2>
+        <ul className="grid gap-4">
+          {scores.map(score => (
+            <li key={score.label}>
+              <div className="mb-2 flex justify-between gap-3 text-sm font-semibold">
+                <span>{score.label}</span>
+                <span className="tabular-nums text-(--dash-muted)">{score.value} / 100</span>
               </div>
-            </div>
-          </div>
+              <div className="h-2 overflow-hidden rounded-full bg-(--dash-chip)" aria-hidden="true">
+                <div className="h-full rounded-full bg-(--dash-orange)" style={{ width: `${score.value}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-          {/* Corrections */}
-          {feedback.corrections.length > 0 && (
-            <div className={feedbackCard}>
-              <div className={feedbackHeader}>
-                <h2 className={feedbackTitle}>Corrections</h2>
-              </div>
-              <div className="px-6 py-5">
-                <div className="flex flex-col gap-3">
-                  {feedback.corrections.map((c, i) => (
-                    <div key={i} className="rounded-[14px] border border-primary/10 bg-white/60 px-4 py-3.5">
-                      <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                        <span className="inline-block rounded-full border border-[#fca5a5]/50 bg-[#fca5a5]/28 px-2.5 py-[3px] text-[12px] font-semibold text-[#7f1d1d]">{c.original}</span>
-                        <span className="text-[12px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_35%,transparent)]">→</span>
-                        <span className="inline-block rounded-full border border-[#86efac]/50 bg-[#86efac]/28 px-2.5 py-[3px] text-[12px] font-semibold text-[#14532d]">{c.corrected}</span>
-                      </div>
-                      <p className="text-[12.5px] leading-[1.5] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">{c.explanation}</p>
-                    </div>
-                  ))}
+      {feedback.corrections.length > 0 && (
+        <section className="dash-panel demo-feedback-panel" aria-labelledby="demo-feedback-corrections">
+          <h2 id="demo-feedback-corrections" className="dash-section-heading">Corrections</h2>
+          <ul className="grid gap-3">
+            {feedback.corrections.map((correction, index) => (
+              <li key={index} className="demo-feedback-example">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                  <span className="rounded-lg bg-[#fff0eb] px-3 py-1 text-[#8d2c1e]" lang="es">{correction.original}</span>
+                  <span aria-hidden="true">→</span>
+                  <span className="rounded-lg bg-[#e4f3ec] px-3 py-1 text-[#245745]" lang="es">{correction.corrected}</span>
                 </div>
-              </div>
-            </div>
-          )}
+                <p className="mt-2 text-sm text-(--dash-muted)">{correction.explanation}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-          {/* What went well */}
-          {feedback.highlights.length > 0 && (
-            <div className={feedbackCard}>
-              <div className={feedbackHeader}>
-                <h2 className={feedbackTitle}>What went well</h2>
-              </div>
-              <div className="px-6 py-5">
-                <div className="flex flex-col gap-2">
-                  {feedback.highlights.map((h, i) => (
-                    <div key={i} className="flex items-start gap-2.5 text-[13.5px] leading-[1.5] text-(--atlas-petrol-dark)">
-                      <span className="mt-px shrink-0 text-[14px] text-[#16a34a]">✓</span>
-                      {h}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
+      {feedback.highlights.length > 0 && (
+        <section className="dash-panel demo-feedback-panel" aria-labelledby="demo-feedback-highlights">
+          <h2 id="demo-feedback-highlights" className="dash-section-heading">What Went Well</h2>
+          <ul className="grid list-disc gap-2 pl-5 text-sm marker:text-[#245745]">
+            {feedback.highlights.map((highlight, index) => <li key={index}>{highlight}</li>)}
+          </ul>
+        </section>
+      )}
 
-          {/* Phrases to learn */}
-          {feedback.phrases_to_learn.length > 0 && (
-            <div className={feedbackCard}>
-              <div className={feedbackHeader}>
-                <h2 className={feedbackTitle}>Phrases to practice</h2>
-              </div>
-              <div className="px-6 py-5">
-                <div className="flex flex-col gap-2.5">
-                  {feedback.phrases_to_learn.map((p, i) => (
-                    <div key={i} className="rounded-[14px] border border-primary/10 bg-primary/5 px-4 py-3.5">
-                      <p className="mb-[3px] text-[14px] font-semibold text-(--atlas-ink-soft)">{p.spanish}</p>
-                      <p className="mb-1 text-[12.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">{p.english}</p>
-                      <p className="text-[12px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_40%,transparent)] italic">"{p.example}"</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
+      {feedback.phrases_to_learn.length > 0 && (
+        <section className="dash-panel demo-feedback-panel" aria-labelledby="demo-feedback-phrases">
+          <h2 id="demo-feedback-phrases" className="dash-section-heading">Phrases to Practice</h2>
+          <ul className="grid gap-3">
+            {feedback.phrases_to_learn.map((phrase, index) => (
+              <li key={index} className="demo-feedback-example">
+                <p className="font-semibold" lang="es">{phrase.spanish}</p>
+                <p className="text-sm text-(--dash-muted)">{phrase.english}</p>
+                <p className="mt-1 text-sm italic text-(--dash-muted)" lang="es">“{phrase.example}”</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-          <ButtonLink to="/dashboard" className="fb-back-btn block h-auto w-full cursor-pointer rounded-full border-0 px-7 py-[13px] text-center text-[15px] font-semibold text-white no-underline">Back to dashboard</ButtonLink>
-        </div>
-      </div>
-    </>
+      <ButtonLink to="/dashboard" className="dash-featured-action h-auto min-h-11">Back to dashboard</ButtonLink>
+    </div>
   )
 }

@@ -1,0 +1,138 @@
+﻿.scenario-detail {
+  display: grid;
+  gap: 20px;
+  color: var(--dash-ink);
+}
+
+.scenario-back {
+  justify-self: start;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.scenario-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.scenario-detail .scenario-hero {
+  display: grid;
+  gap: clamp(20px, 4vw, 44px);
+  align-items: center;
+  padding: clamp(18px, 2.7vw, 30px);
+}
+
+.scenario-hero[data-artwork='true'] {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+}
+
+.scenario-brief {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.scenario-brief h1 {
+  font-size: clamp(36px, 4.6vw, 54px);
+  font-weight: 700;
+  line-height: 1.02;
+}
+
+.scenario-brief p {
+  max-width: 52ch;
+  color: var(--dash-muted);
+  line-height: 1.6;
+}
+
+.scenario-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.scenario-meta li,
+.scenario-status {
+  border-radius: 999px;
+  background: var(--dash-chip);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.scenario-start {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 20px;
+}
+
+.scenario-artwork {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 18px;
+  background: var(--dash-chip);
+}
+
+.scenario-detail .scenario-history {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: clamp(18px, 2.7vw, 30px);
+}
+
+.scenario-attempts { width: 100%; }
+
+.scenario-attempt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-block: 14px;
+  border-top: 1px solid var(--dash-edge);
+}
+
+.scenario-attempt-details {
+  display: grid;
+  gap: 6px;
+}
+
+.scenario-attempt time { font-weight: 700; }
+
+.scenario-attempt-details > div,
+.scenario-attempt-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.scenario-muted {
+  color: var(--dash-muted);
+  font-size: 14px;
+}
+
+.scenario-status[data-completed='true'] {
+  color: #245745;
+  background: #dff0e8;
+}
+
+.scenario-detail .scenario-feedback {
+  min-height: 40px;
+  padding-inline: 14px;
+  border-radius: 999px;
+}
+
+.scenario-detail :is(a, button):focus-visible {
+  outline: 2px solid var(--dash-ink);
+  outline-offset: 3px;
+}
+
+.scenario-state {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+@media (max-width: 680px) {
+  .scenario-hero[data-artwork='true'] { grid-template-columns: 1fr; }
+  .scenario-artwork { aspect-ratio: 16 / 9; }
+}

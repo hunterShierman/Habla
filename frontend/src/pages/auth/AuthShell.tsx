@@ -10,19 +10,12 @@ export function AuthShell({ title, description, children }: {
   description: string
   children: ReactNode
 }) {
-  return <div className="app-surface relative flex min-h-screen items-center justify-center overflow-hidden p-6">
-    <div className="auth-orb" aria-hidden="true" />
-    <div className="auth-orb-sm1" aria-hidden="true" />
-    <div className="auth-orb-sm2" aria-hidden="true" />
-    <div className="auth-inner relative z-1 w-full max-w-[400px]">
-      <div className="mb-8 text-center">
-        <Link to="/" className="auth-logo-link text-[36px] font-bold tracking-[-1.5px] no-underline">habla</Link>
-        <p className="mt-1.5 text-[14px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_52%,transparent)]">Practice Spanish with AI</p>
-      </div>
-      <div className="auth-card rounded-[22px] border border-primary/12 bg-white/[.78] px-8 pt-9 pb-8 backdrop-blur-[24px]">
-        <h1 className="mb-1.5 font-sans text-[22px] font-bold tracking-[-.4px] text-(--atlas-ink-soft)">{title}</h1>
-        <p className="mb-7 text-[14px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">{description}</p>
-        <div className="mb-6 h-px bg-linear-to-r from-transparent via-primary/12 to-transparent" aria-hidden="true" />
+  return <div className="app-surface practice-shell auth-shell flex min-h-screen items-center justify-center p-4 sm:p-6">
+    <div className="w-full max-w-[420px]">
+      <Link to="/" aria-label="Habla home" className="mb-5 block w-fit font-heading text-4xl leading-none font-bold">habla</Link>
+      <div className="dash-panel auth-card">
+        <h1 className="mb-2 text-[clamp(30px,6vw,40px)] leading-none">{title}</h1>
+        <p className="mb-6 text-sm leading-relaxed text-(--dash-muted)">{description}</p>
         {children}
       </div>
     </div>
@@ -31,15 +24,13 @@ export function AuthShell({ title, description, children }: {
 
 export function AuthInput(props: ComponentProps<typeof Input>) {
   return <Input {...props} className={cn(
-    'h-auto rounded-xl border-[1.5px] border-primary/18 bg-white/85 px-3.5 py-[11px] text-[15px] text-foreground',
-    'placeholder:text-[color-mix(in_srgb,var(--atlas-ink-soft)_32%,transparent)] md:text-[15px]',
-    'focus-visible:border-(--atlas-petrol-light) focus-visible:ring-(--atlas-petrol-light)/14 aria-invalid:border-primary/18 aria-invalid:ring-0 aria-invalid:focus-visible:border-(--atlas-petrol-light) aria-invalid:focus-visible:ring-3 aria-invalid:focus-visible:ring-(--atlas-petrol-light)/14',
+    'auth-input h-auto rounded-xl bg-(--dash-cloud) px-3.5 py-[11px] text-base',
     props.className,
   )} />
 }
 
 export function AuthSubmit({ children, disabled }: { children: ReactNode; disabled: boolean }) {
-  return <Button type="submit" disabled={disabled} className="auth-submit mt-1 h-auto w-full rounded-full border-0 px-7 py-[13px] text-[16px] font-semibold whitespace-normal text-white disabled:pointer-events-auto disabled:cursor-not-allowed disabled:opacity-60">
+  return <Button type="submit" disabled={disabled} className="dash-featured-action mt-1 h-auto min-h-11 w-full whitespace-normal">
     {children}
   </Button>
 }
@@ -47,6 +38,6 @@ export function AuthSubmit({ children, disabled }: { children: ReactNode; disabl
 export function AuthNotice({ children, error = false }: { children: ReactNode; error?: boolean }) {
   return <p role={error ? 'alert' : 'status'} className={cn(
     'mb-4 rounded-[10px] border px-3.5 py-2.5 text-[13px]',
-    error ? 'border-[#e53e3e]/18 bg-[#e53e3e]/7 text-[#e53e3e]' : 'border-[#166534]/18 bg-[#166534]/7 text-[#166534]',
+    error ? 'border-[#efc5bc] bg-[#fff0eb] text-[#8d2c1e]' : 'border-[#bee0d0] bg-[#e4f3ec] text-[#245745]',
   )}>{children}</p>
 }
