@@ -2,7 +2,7 @@ import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
 import type { Profile } from '@/types'
 
-export type PracticePreferencesUpdate = Pick<Profile, 'cefr_level' | 'coaching_mode' | 'weekly_goal_minutes'>
+export type PracticePreferencesUpdate = Pick<Profile, 'cefr_level' | 'weekly_goal_minutes'>
 
 /**
  * Persists practice preferences to Supabase (unless in mock mode)

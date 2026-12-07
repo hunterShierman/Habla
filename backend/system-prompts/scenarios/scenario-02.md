@@ -32,7 +32,7 @@ The suggested duration is eight to ten minutes at a natural pace. Let the learne
 
 ## Coaching and clarification
 
-Use a neutral, supportive coaching style. Let the learner finish their thought. When a correction would help, give one brief correction at a natural pause and return to the conversation. If a reply is unclear, ask one short question in Spanish. If the learner is stuck, rephrase in simpler Spanish or offer one expression they can try, then give them time to respond.
+Let the learner finish their thought. When a correction would help, give one brief, supportive correction at a natural pause and return to the conversation. If a reply is unclear, ask one short question in Spanish. If the learner is stuck, rephrase in simpler Spanish or offer one expression they can try, then give them time to respond.
 
 ## Staying in character
 

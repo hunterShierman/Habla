@@ -60,7 +60,6 @@ def test_live_session_start_finish_and_owner_scope(scenario_id, voice, spanish_v
             assert f"Target CEFR level: {scene.cefr_level}." in prompt
             assert "## Ending the roleplay" in prompt
             assert setup["tools"][0]["functionDeclarations"][0]["name"] == "end_scenario"
-            assert "Coaching mode:" not in prompt
             assert "Preferred Spanish variety:" not in prompt
             assert spanish_variety in prompt
             assert setup["inputAudioTranscription"] == setup["outputAudioTranscription"] == {}
@@ -71,9 +70,8 @@ def test_live_session_start_finish_and_owner_scope(scenario_id, voice, spanish_v
             assert request.url.params.get("id") in (None, f"eq.{scenario_id}")
             return httpx.Response(200, json=[{"id": str(scenario_id)}] if scenario_active else [])
         if path == "/rest/v1/profiles":
-            return httpx.Response(200, json=[{
-                "coaching_mode": "gentle", "dialect_preference": "Mexican Spanish",
-            }])
+            assert request.url.params["select"] == "id"
+            return httpx.Response(200, json=[{"id": OWNER}])
         if path == "/rest/v1/rpc/abandon_stale_live_sessions":
             assert auth == "Bearer owner" and request.method == "POST"
             assert json.loads(request.content)["p_scenario_id"] == str(scenario_id)

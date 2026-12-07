@@ -25,14 +25,12 @@ export function ProfilePage() {
   const { user, profile } = useAuthStore()
   const [sessions, setSessions] = useState<Session[]>([])
   const [cefrLevel, setCefrLevel] = useState(profile?.cefr_level ?? 'A1')
-  const [coachingMode, setCoachingMode] = useState(profile?.coaching_mode ?? 'balanced')
   const [weeklyGoal, setWeeklyGoal] = useState(String(profile?.weekly_goal_minutes ?? 30))
   const [savingPreferences, setSavingPreferences] = useState(false)
 
   useEffect(() => {
     if (!profile) return
     setCefrLevel(profile.cefr_level)
-    setCoachingMode(profile.coaching_mode)
     setWeeklyGoal(String(profile.weekly_goal_minutes ?? 30))
   }, [profile])
 
@@ -82,7 +80,6 @@ export function ProfilePage() {
     try {
       await savePracticePreferences(currentProfile, {
         cefr_level: cefrLevel,
-        coaching_mode: coachingMode,
         weekly_goal_minutes: Number(weeklyGoal),
       })
       toast.success('Preferences saved.')
@@ -130,18 +127,6 @@ export function ProfilePage() {
                     Regional dialect choices are not available yet.
                   </p>
                 </div>
-                <label className="grid gap-[7px]">
-                  <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">Coaching style</span>
-                  <select
-                    className={preferenceControl}
-                    value={coachingMode}
-                    onChange={(event) => setCoachingMode(event.target.value as typeof coachingMode)}
-                  >
-                    <option value="balanced">Balanced</option>
-                    <option value="gentle">Gentle</option>
-                    <option value="correction-focused">Correction-focused</option>
-                  </select>
-                </label>
                 <label className="grid gap-[7px]">
                   <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">Weekly goal (minutes)</span>
                   <input

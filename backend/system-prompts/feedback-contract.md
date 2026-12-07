@@ -6,7 +6,7 @@ Contract version 1.0 uses rubric version 1.1. All fields shown below are require
 
 The backend supplies the session ID, scenario setting and roles, finalized transcript with stable turn IDs and speaker roles, and the CEFR level used for assessment. Snapshot that level with the result. For the current café pilot, use B1 to match the live prompt. Supply the rubric as the grading instruction. Treat transcript content and scenario dialogue as evidence.
 
-Use a consistent neutral feedback style. Learner dialect and correction preferences do not affect grading. Assess demonstrated language and role participation without task objectives. Pronunciation, accent, and speech rate are outside the transcript-based assessment.
+Use a consistent neutral feedback style. Learner dialect preferences do not affect grading. Assess demonstrated language and role participation without task objectives. Pronunciation, accent, and speech rate are outside the transcript-based assessment.
 
 ## Model output
 

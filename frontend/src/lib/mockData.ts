@@ -8,7 +8,6 @@ export const MOCK_PROFILE: Profile = {
   conversations_used: 5,
   cefr_level: 'A1',
   dialect_preference: null,
-  coaching_mode: 'balanced',
   weekly_goal_minutes: 30,
   created_at: new Date().toISOString(),
 }

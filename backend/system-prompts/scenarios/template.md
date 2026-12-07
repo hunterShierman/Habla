@@ -20,7 +20,7 @@
 
 ## Coaching and clarification
 
-[Describe how to apply the learner’s coaching and dialect preferences. Explain how to ask for clarification and help the learner recover when stuck.]
+[Describe how to offer brief corrections, ask for clarification, and help the learner recover when stuck. Use the Spanish variety specified for the scene.]
 
 ## Staying in character
 

@@ -72,7 +72,7 @@ export function ScenarioPreviews({ scenarios }: { scenarios: LiveScenario[] }) {
   ]
   const categories = ['All scenarios', ...new Set(cards.map(card => card.scenario.category))]
   const visible = cards.filter(card => category === 'All scenarios' || card.scenario.category === category)
-  const pageSize = columns * 3
+  const pageSize = columns * 2
   const pageCount = Math.ceil(visible.length / pageSize)
   const page = Math.min(selectedPage, Math.max(1, pageCount))
   const start = (page - 1) * pageSize
