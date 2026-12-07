@@ -1,7 +1,7 @@
 import { scenarioTitle } from '@/lib/scenarioTitle'
 import { useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { scenarioAsset } from '@/lib/liveSessions'
 import type { LiveScenario } from '@/lib/liveSessions'
 import { MOCK_MODE } from '@/lib/supabase'
@@ -30,15 +30,14 @@ function getColumnCount() {
 
 function ScenarioCard({ scenario, image, id }: { scenario: Preview; image: string; id?: string }) {
   const content = <>
-    <img src={scenarioAsset(image)} alt="" className="block aspect-[2.45/1] h-auto w-full object-cover" width="1024" height="512" />
-    <div className="flex flex-col gap-2 p-4">
+    <img src={scenarioAsset(image)} alt="" className="dash-scenario-image" width="1024" height="512" />
+    <div className="dash-scenario-copy">
       <h3 className="text-[19px] leading-[1.2] tracking-normal">{scenarioTitle(scenario.title)}</h3>
-      <p className="min-h-[55px] text-[12px] leading-[1.55] text-[#385152] [@media(max-width:600px)]:min-h-0">{scenario.description}</p>
-      <div className="mt-1 flex items-center justify-between text-[10px]"><span>{scenario.level}</span><span>{scenario.duration}</span></div>
-      {id && <span className={buttonVariants({ variant: 'outline' })}>Open scenario</span>}
+      <p className="mb-auto text-[13px] leading-[1.55] text-(--dash-muted)">{scenario.description}</p>
+      <div className="mt-3 flex items-center justify-between text-[11px] text-(--dash-muted)"><span>{scenario.level}</span><span>{scenario.duration}</span></div>
     </div>
   </>
-  const className = 'overflow-hidden rounded-[18px] border border-border bg-white text-(--atlas-ink-soft)'
+  const className = 'dash-scenario-card'
   return id
     ? <Link
         className={cn(
@@ -78,9 +77,9 @@ export function ScenarioPreviews({ scenarios }: { scenarios: LiveScenario[] }) {
   const start = (page - 1) * pageSize
   return <section aria-labelledby="scenario-preview-title">
     <div className="mb-3 flex flex-col gap-3.5 min-[720px]:flex-row min-[720px]:items-end min-[720px]:justify-between">
-      <div><h2 id="scenario-preview-title" className="text-[29px] leading-[1.2] tracking-[-.3px] text-(--atlas-ink-soft)">Where Will Spanish Take You?</h2>
-        <p className="mt-[3px] text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_62%,transparent)]">Everyday places. Real conversations. Pick a scene and step inside.</p></div>
-      <span className="text-[12px] text-[#455e5e]">{visible.length} scenarios to explore</span>
+      <div><h2 id="scenario-preview-title" className="dash-section-heading">Where Will Spanish Take You?</h2>
+        <p className="mt-[3px] text-[13.5px] text-(--dash-muted)">Everyday places. Real conversations. Pick a scene and step inside.</p></div>
+      <span className="text-[12px] text-(--dash-muted)">{visible.length} scenarios to explore</span>
     </div>
     <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Scenario topics">
       {categories.map(topic => <button
@@ -88,7 +87,7 @@ export function ScenarioPreviews({ scenarios }: { scenarios: LiveScenario[] }) {
           setCategory(topic)
           setSelectedPage(1)
         }}
-        className="cursor-pointer rounded-full bg-[#f1f4f6] px-3 py-[7px] text-[11px] text-(--atlas-ink-soft) aria-pressed:bg-(--atlas-petrol) aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-(--atlas-petrol)"
+        className="dash-filter"
       >{topic}</button>)}
     </div>
     <div className="grid grid-cols-1 gap-4 [@media(600px<width<=1000px)]:grid-cols-2 [@media(width>1000px)]:grid-cols-4">

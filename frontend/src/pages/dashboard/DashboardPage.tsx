@@ -12,7 +12,7 @@ import { ScenarioPreviews } from './ScenarioPreviews'
 import { CityPostcards } from './CityPostcards'
 import './DashboardPage.css'
 
-const overviewGrid = 'grid grid-cols-[1.25fr_1fr] gap-5 [@media(max-width:700px)]:grid-cols-1'
+const overviewGrid = 'dash-overview-grid'
 
 export function DashboardPage() {
   const profile = useAuthStore(state => state.profile)
@@ -53,22 +53,22 @@ function DashboardContent({ profile }: { profile: Profile }) {
   const greetingHeadline = greetingName ? `¡Hola, ${greetingName}!` : '¡Hola!'
 
   return (
-    <div className="dashboard relative overflow-hidden pt-3 pb-12 text-foreground">
-      <div className="relative z-1 flex flex-col gap-7">
+    <div className="dashboard pb-6">
+      <div className="dash-stack">
         <section className="flex items-center justify-between gap-6 [@media(max-width:1050px)]:flex-wrap [@media(max-width:1000px)]:items-start [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:gap-4" aria-label="Practice overview">
           <div>
-            <h1 className="text-[40px] leading-[1.1] [@media(max-width:600px)]:text-[34px]">{greetingHeadline}</h1>
-            <p className="mt-1 text-[13px]">A little conversation. A little more confidence.</p>
+            <h1 className="dash-greeting">{greetingHeadline}</h1>
+            <p className="mt-1 text-[15px] text-(--dash-muted)">A little conversation. A little more confidence.</p>
           </div>
         </section>
-        {cardsReady ? <div className="dash-top-cards-ready grid gap-7">
-          <WeeklyPractice summary={weekly.summary} failed={weekly.failed} retry={weekly.retry} />
+        {cardsReady ? <div className="dash-top-cards-ready dash-stack">
           <div className={overviewGrid}>
             {featured && <TodaysStop scenario={featured} />}
             {loading && <Skeleton className="h-72 rounded-[18px]" role="status" aria-label="Loading scenarios" />}
-            {error && <div className="min-w-0 rounded-[18px] border border-border bg-white p-6"><p role="alert">{error}</p><Button onClick={retry}>Try again</Button></div>}
+            {error && <div className="dash-panel"><p role="alert">{error}</p><Button onClick={retry}>Try again</Button></div>}
             <LevelProgress profile={profile} />
           </div>
+          <WeeklyPractice summary={weekly.summary} failed={weekly.failed} retry={weekly.retry} />
           <CityPostcards />
         </div> : <div className="grid gap-7" role="status" aria-label="Loading dashboard cards">
           <Skeleton className="h-56 rounded-[24px]" />

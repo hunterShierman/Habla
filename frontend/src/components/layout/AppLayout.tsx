@@ -55,7 +55,7 @@ export function AppLayout() {
   const isDashboard = /^\/dashboard\/?$/i.test(location.pathname)
 
   return (
-    <div className={cn('app-surface min-h-screen text-foreground', isDashboard && '[--background:var(--dashboard-surface)]')}>
+    <div className={cn('app-surface min-h-screen text-foreground', isDashboard && 'dashboard-shell')}>
       <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-6">
           <Link to="/dashboard" className="flex items-center gap-2.5">
