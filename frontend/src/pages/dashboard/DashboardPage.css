@@ -1,4 +1,4 @@
-.app-surface.dashboard-shell {
+.app-surface.practice-shell {
   --dash-sky: #dceef8;
   --dash-cloud: #fdfdfe;
   --dash-ink: #193446;
@@ -23,10 +23,10 @@
   background-repeat: repeat, no-repeat;
 }
 
-.dashboard-shell > header { background: #d0e6f2; }
-.dashboard-shell > header > div,
-.dashboard-shell > main { max-width: 1120px; padding-inline: clamp(16px, 3vw, 32px); }
-.dashboard-shell > main { padding-block: 40px 64px; }
+.practice-shell > header { background: #d0e6f2; }
+.practice-shell > header > div,
+.practice-shell > main { max-width: 1120px; padding-inline: clamp(16px, 3vw, 32px); }
+.practice-shell > main { padding-block: 40px 64px; }
 
 .dash-stack { display: grid; gap: clamp(24px, 4vw, 40px); }
 .dash-greeting { font-size: clamp(36px, 5vw, 52px); line-height: 1; }
@@ -191,13 +191,13 @@
 }
 
 @media (max-width: 620px) {
-  .dashboard-shell > main { padding-block: 28px 40px; }
+  .practice-shell > main { padding-block: 28px 40px; }
   .dash-week-content { grid-template-columns: minmax(0, 1fr); }
   .dash-week-chart { justify-self: center; }
 }
 
 @media (max-width: 450px) {
-  .dashboard-shell > header nav { gap: 10px; }
+  .practice-shell > header nav { gap: 10px; }
   .dash-featured { grid-template-columns: minmax(0, 1fr); }
   .dash-featured-image { height: 176px; }
 }

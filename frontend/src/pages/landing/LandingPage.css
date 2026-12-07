@@ -114,7 +114,7 @@
 }
 
 .lp-hero-copy h1 {
-  font-size: clamp(52px, 5.625vw, 72px);
+  font-size: clamp(46px, 5vw, 64px);
   font-weight: 700;
   line-height: .97;
   letter-spacing: -.028em;
@@ -125,7 +125,7 @@
 .lp-hero-copy p {
   max-width: 390px;
   color: var(--lp-copy);
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -179,57 +179,6 @@
   isolation: isolate;
   width: 100%;
   aspect-ratio: 590 / 440;
-}
-
-.lp-postcard-caption {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: fit-content;
-  max-width: calc(100% - 24px);
-  margin: 4px auto 0;
-  padding: 10px 18px 10px 12px;
-  border: 1px solid var(--lp-line);
-  border-radius: 13px;
-  background: #fff;
-  box-shadow: 0 6px 16px #19344612;
-  text-align: left;
-}
-
-.lp-postcard-caption-pin {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 10px;
-  color: var(--lp-real);
-  background: var(--lp-sky);
-}
-
-.lp-postcard-caption-pin svg {
-  width: 19px;
-  height: 19px;
-  stroke-width: 2;
-}
-
-.lp-postcard-caption-copy {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  line-height: 1.3;
-}
-
-.lp-postcard-caption-label {
-  color: var(--lp-copy);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.lp-postcard-caption-destinations {
-  color: var(--lp-ink);
-  font-size: 14px;
-  font-weight: 700;
 }
 
 .lp-postcard-deck::before {
@@ -349,7 +298,7 @@
 @media (max-width: 600px) {
   .lp-header-inner { min-height: 64px; }
   .lp-hero-copy { gap: 20px; }
-  .lp-hero-copy h1 { font-size: clamp(46px, 10vw, 56px); }
+  .lp-hero-copy h1 { font-size: clamp(38px, 8.5vw, 48px); }
   .lp-how-it-works { min-height: auto; padding-block: 44px 56px; }
   .lp-steps { grid-template-columns: minmax(0, 1fr); }
   .lp-footer-inner { min-height: 76px; }
@@ -376,10 +325,10 @@
   }
 
   .lp-hero-copy { gap: clamp(26px, 2.2vw, 36px); }
-  .lp-hero-copy h1 { font-size: clamp(76px, 6.3vw, 96px); }
+  .lp-hero-copy h1 { font-size: clamp(64px, 5.3vw, 82px); }
   .lp-hero-copy p {
     max-width: 470px;
-    font-size: clamp(20px, 1.45vw, 23px);
+    font-size: clamp(18px, 1.2vw, 20px);
   }
 
   .lp-hero-actions { gap: 24px; }
@@ -391,10 +340,6 @@
   .lp-btn-primary svg { width: 23px; height: 23px; }
   .lp-btn-secondary svg { width: 28px; height: 28px; }
   .lp-hero::after { height: 76px; }
-  .lp-postcard-caption { padding: 12px 20px 12px 14px; }
-  .lp-postcard-caption-pin { width: 40px; height: 40px; }
-  .lp-postcard-caption-label { font-size: 14px; }
-  .lp-postcard-caption-destinations { font-size: 16px; }
 
   .lp-how-it-works {
     min-height: 460px;

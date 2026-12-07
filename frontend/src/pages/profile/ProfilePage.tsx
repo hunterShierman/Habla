@@ -1,182 +1,262 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link, useOutletContext } from 'react-router-dom'
 import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { ButtonLink } from '@/components/ui/button-link'
+import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { supabase, MOCK_MODE } from '@/lib/supabase'
-import { MOCK_CONVERSATIONS } from '@/lib/mockData'
+import { MOCK_CONVERSATIONS, MOCK_FEEDBACK, MOCK_SCENARIOS } from '@/lib/mockData'
 import { savePracticePreferences } from '@/lib/profilePreferences'
+import { scenarioTitle } from '@/lib/scenarioTitle'
 import { useAuthStore } from '@/store/authStore'
-import type { Session } from '@/types'
+import type { Profile, Session } from '@/types'
 import './ProfilePage.css'
 
-const profileCard = 'prof-card overflow-hidden rounded-[20px] border border-primary/10 bg-white/72 backdrop-blur-[22px]'
-const profileHeader = 'border-b border-primary/7 px-6 pt-5 pb-4'
-const profileTitle = 'text-[15px] font-bold tracking-[-.2px] text-(--atlas-ink-soft)'
-const profileBody = 'px-6 py-5'
-const preferenceControl = 'w-full rounded-[10px] border border-primary/20 bg-white/90 px-3 py-2.5 text-(--atlas-ink-soft)'
+const presetGoals = [15, 30, 60, 90]
+const sessionDate = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+const minuteCount = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 })
+const statusLabels = { active: 'In progress', completed: 'Completed', abandoned: 'Abandoned' }
+type RecentSession = Session & { scenarios: { title: string } | null }
 
+const demoSessions: RecentSession[] = MOCK_CONVERSATIONS.map(conversation => ({
+  ...conversation,
+  status: conversation.ended_at ? 'completed' : 'active',
+  scenarios: MOCK_SCENARIOS.find(scenario => scenario.id === conversation.scenario_id) ?? null,
+}))
 
-/**
- * Loads account sessions and renders practice preferences and session summary.
- *
- * @remarks Accepts no props; reads the current user and profile from the auth store.
- * @returns The profile screen, or nothing while the profile is unavailable.
- */
 export function ProfilePage() {
-  const { user, profile } = useAuthStore()
-  const [sessions, setSessions] = useState<Session[]>([])
-  const [weeklyGoal, setWeeklyGoal] = useState(String(profile?.weekly_goal_minutes ?? 30))
-  const [savingPreferences, setSavingPreferences] = useState(false)
+  const profile = useAuthStore(state => state.profile)
+  return profile ? <PracticeProfile key={profile.id} profile={profile} /> : null
+}
+
+function PracticeProfile({ profile }: { profile: Profile }) {
+  const [sessions, setSessions] = useState<RecentSession[] | null>(MOCK_MODE ? demoSessions : null)
+  const [sessionsFailed, setSessionsFailed] = useState(false)
+  const [draft, setDraft] = useState<string>()
+  const [saving, setSaving] = useState(false)
+  const savedGoal = profile.weekly_goal_minutes ?? 30
+  const weeklyGoal = draft ?? String(savedGoal)
 
   useEffect(() => {
-    if (!profile) return
-    setWeeklyGoal(String(profile.weekly_goal_minutes ?? 30))
-  }, [profile])
-
-  useEffect(() => {
-    if (!user) return
-
-    if (MOCK_MODE) {
-      setSessions(MOCK_CONVERSATIONS.map((conversation) => ({
-        id: conversation.id,
-        user_id: conversation.user_id,
-        scenario_id: conversation.scenario_id,
-        status: conversation.ended_at ? 'completed' : 'active',
-        started_at: conversation.started_at,
-        ended_at: conversation.ended_at,
-        duration_seconds: conversation.duration_seconds,
-      })))
-      return
-    }
-
+    if (MOCK_MODE) return
+    const controller = new AbortController()
     supabase
       .from('sessions')
-      .select('id, user_id, scenario_id, status, started_at, ended_at, duration_seconds')
-      .eq('user_id', user.id)
+      .select('id, user_id, scenario_id, status, started_at, ended_at, duration_seconds, scenarios(title)')
+      .eq('user_id', profile.id)
       .order('started_at', { ascending: false })
       .limit(10)
+      .abortSignal(controller.signal)
       .then(({ data, error }) => {
+        if (controller.signal.aborted) return
         if (error) {
-          toast.error(`Could not load sessions: ${error.message}`)
+          setSessionsFailed(true)
           return
         }
-        setSessions((data as Session[]) ?? [])
+        setSessions((data as unknown as RecentSession[]) ?? [])
       })
-  }, [user])
+    return () => controller.abort()
+  }, [profile.id])
 
-  if (!profile) return null
-  const currentProfile = profile
-
-  /**
-   * Persists practice preferences, updating the local auth profile on success.
-   *
-   * @returns A promise that resolves after persistence and user feedback.
-   */
   async function savePreferences(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (savingPreferences) return
-    setSavingPreferences(true)
+    if (saving) return
+    setSaving(true)
     try {
-      await savePracticePreferences(currentProfile, {
-        weekly_goal_minutes: Number(weeklyGoal),
-      })
+      await savePracticePreferences(profile, { weekly_goal_minutes: Number(weeklyGoal) })
+      setDraft(undefined)
       toast.success('Preferences saved.')
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unexpected error.'
-      toast.error(`Could not save preferences: ${message}`)
+    } catch {
+      toast.error('Could not save your weekly goal. Try again.')
     } finally {
-      setSavingPreferences(false)
+      setSaving(false)
     }
   }
 
   return (
-    <>
-      <div className="relative overflow-hidden pt-2 pb-12">
-        <div className="prof-orb1" />
-        <div className="prof-orb2" />
-
-        <div className="prof-content relative z-1 mx-auto flex max-w-[640px] flex-col gap-5">
-          <h1 className="font-sans text-[22px] font-bold tracking-[-.4px] text-(--atlas-ink-soft)">Profile</h1>
-
-          <div className={profileCard}>
-            <div className={profileHeader}>
-              <h2 className={profileTitle}>Practice preferences</h2>
-            </div>
-            <div className={profileBody}>
-              <form className="grid gap-[18px]" onSubmit={savePreferences}>
-                <label className="grid gap-[7px]">
-                  <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">Weekly goal (minutes)</span>
-                  <input
-                    className={preferenceControl}
-                    type="number"
-                    min={1}
-                    max={1440}
-                    step={1}
-                    required
-                    value={weeklyGoal}
-                    onChange={(event) => setWeeklyGoal(event.target.value)}
-                    disabled={savingPreferences}
-                  />
-                </label>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="submit"
-                    className="prof-btn-primary inline-block cursor-pointer rounded-full px-5 py-2 text-[13px] font-semibold whitespace-nowrap text-white"
-                    disabled={savingPreferences}
-                  >
-                    {savingPreferences ? 'Saving…' : 'Save preferences'}
-                  </button>
-                  {MOCK_MODE && (
-                    <span className="text-[12px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">Changes are local to this demo.</span>
-                  )}
-                </div>
-              </form>
-            </div>
-          </div>
-
-          {/* Practice summary */}
-          <div className={profileCard}>
-            <div className={profileHeader}>
-              <h2 className={profileTitle}>Practice summary</h2>
-            </div>
-            <div className={profileBody}>
-              <div className="flex justify-center gap-6">
-                <div className="text-center">
-                  <div className="prof-stat-num text-[26px] leading-[1.1] font-bold">{profile.conversations_used}</div>
-                  <div className="mt-0.5 text-[11px] font-medium tracking-[.3px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_45%,transparent)] uppercase">Conversations</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Recent sessions */}
-          <div className={profileCard}>
-            <div className={profileHeader}>
-              <h2 className={profileTitle}>Recent sessions</h2>
-            </div>
-            <div className={profileBody}>
-              {sessions.length === 0 ? (
-                <p className="text-[13.5px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_40%,transparent)]">No sessions yet.</p>
-              ) : (
-                <ul className="flex flex-col">
-                  {sessions.map((session) => (
-                    <li key={session.id} className="flex items-center justify-between gap-3 border-b border-primary/7 py-3 first:pt-0 last:border-b-0 last:pb-0">
-                      <span className="text-[13px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">
-                        {new Date(session.started_at).toLocaleDateString()}
-                      </span>
-                      <span className="text-[13px] font-semibold text-(--atlas-petrol-dark)">
-                        {session.duration_seconds !== null
-                          ? `${Math.round(session.duration_seconds / 60)}m`
-                          : '—'}
-                      </span>
-                      <span className="text-[13px] text-[color-mix(in_srgb,var(--atlas-ink-soft)_50%,transparent)]">{session.status}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
+    <div className="practice-profile">
+      <header className="profile-heading">
+        <div>
+          <h1>Your Profile</h1>
+          <p>Keep a steady rhythm. Short, regular conversations add up.</p>
         </div>
+        <ButtonLink className="profile-action" to="/dashboard">Start a conversation</ButtonLink>
+      </header>
+
+      <AccountSettings profile={profile} />
+
+      <section className="profile-panel profile-goals" aria-labelledby="profile-goal-heading">
+        <div>
+          <h2 id="profile-goal-heading">Weekly Goal</h2>
+          <p>Pick a target that feels easy to keep.</p>
+        </div>
+        <form className="profile-goal-form" onSubmit={savePreferences}>
+          <div className="profile-presets" role="group" aria-label="Weekly goal presets">
+            {presetGoals.map(goal => (
+              <Button
+                key={goal}
+                type="button"
+                variant="outline"
+                className="profile-preset"
+                aria-pressed={Number(weeklyGoal) === goal}
+                disabled={saving}
+                onClick={() => setDraft(String(goal))}
+              >
+                {goal} min
+              </Button>
+            ))}
+          </div>
+          <div className="profile-goal-controls">
+            <label className="profile-goal-label">
+              Custom goal (minutes)
+              <Input
+                className="profile-goal-input"
+                type="number"
+                min={1}
+                max={1440}
+                step={1}
+                required
+                disabled={saving}
+                value={weeklyGoal}
+                onChange={event => setDraft(event.target.value)}
+              />
+            </label>
+            <Button className="profile-action" type="submit" disabled={saving}>
+              {saving ? 'Saving…' : 'Save preferences'}
+            </Button>
+          </div>
+          {MOCK_MODE && <p className="profile-demo-note">Changes are local to this demo.</p>}
+        </form>
+      </section>
+
+      <section className="profile-panel profile-history" aria-labelledby="profile-history-heading">
+        <h2 id="profile-history-heading">Recent Sessions</h2>
+        {sessionsFailed ? <p role="alert">Could not load recent sessions.</p>
+          : !sessions ? <Skeleton className="mt-3 h-16 w-full" role="status" aria-label="Loading recent sessions" />
+          : sessions.length === 0 ? <p>No sessions yet.</p>
+          : (
+            <div className="profile-history-scroll" role="region" aria-labelledby="profile-history-heading" tabIndex={0}>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Scenario</th>
+                    <th scope="col">Length</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Feedback</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sessions.map(session => {
+                    const title = session.scenarios ? scenarioTitle(session.scenarios.title) : null
+                    const date = sessionDate.format(new Date(session.started_at))
+                    const feedbackUrl = session.status !== 'completed' ? null
+                      : !MOCK_MODE ? '/sessions/' + session.id
+                      : session.id === MOCK_FEEDBACK.conversation_id ? '/feedback/' + session.id : null
+
+                    return <tr key={session.id}>
+                      <td><time dateTime={session.started_at}>{date}</time></td>
+                      <td>{title ?? 'Scenario unavailable'}</td>
+                      <td>{session.duration_seconds === null ? '—' : minuteCount.format(session.duration_seconds / 60) + ' min'}</td>
+                      <td><span className="profile-status" data-status={session.status}>{statusLabels[session.status]}</span></td>
+                      <td>{feedbackUrl
+                        ? <Link className="profile-feedback-link" to={feedbackUrl} aria-label={`View feedback for ${title ?? 'session'} on ${date}`}>View feedback</Link>
+                        : '—'}</td>
+                    </tr>
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+      </section>
+    </div>
+  )
+}
+
+function AccountSettings({ profile }: { profile: Profile }) {
+  const email = useAuthStore(state => state.user?.email)
+  const signOut = useOutletContext<() => Promise<void>>()
+  const [draft, setDraft] = useState<string>()
+  const [saving, setSaving] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const displayName = draft ?? profile.username ?? ''
+  const username = displayName.trim() || null
+
+  async function saveDisplayName(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (saving || signingOut || username === profile.username) return
+    setSaving(true)
+    try {
+      if (!MOCK_MODE) {
+        const { error } = await supabase.from('profiles')
+          .update({ username }).eq('id', profile.id).select('id').single()
+        if (error) throw error
+      }
+      const { profile: current, setProfile } = useAuthStore.getState()
+      if (current?.id === profile.id) {
+        setProfile({ ...current, username })
+        setDraft(undefined)
+        toast.success(username ? 'Display name saved.' : 'Display name cleared.')
+      }
+    } catch {
+      toast.error('Could not save your display name. Try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleSignOut() {
+    setSigningOut(true)
+    try {
+      await signOut()
+    } finally {
+      setSigningOut(false)
+    }
+  }
+
+  return (
+    <section className="profile-panel profile-account" aria-labelledby="profile-account-heading">
+      <h2 id="profile-account-heading">Account Settings</h2>
+      <form className="profile-goal-controls" onSubmit={saveDisplayName}>
+        <label className="profile-goal-label profile-name-label">
+          Display name
+          <Input
+            className="profile-goal-input"
+            autoComplete="nickname"
+            value={displayName}
+            onChange={event => setDraft(event.target.value)}
+            disabled={saving || signingOut}
+          />
+        </label>
+        <Button
+          className="profile-action"
+          type="submit"
+          disabled={saving || signingOut || username === profile.username}
+        >
+          {saving ? 'Saving…' : 'Save display name'}
+        </Button>
+      </form>
+      <dl className="profile-account-email">
+        <dt>Email</dt>
+        <dd>{email ?? 'No email on this account'}</dd>
+      </dl>
+      <div className="profile-presets">
+        {!MOCK_MODE && email && (
+          <ButtonLink variant="outline" className="profile-preset" to="/forgot-password">
+            Reset password
+          </ButtonLink>
+        )}
+        <Button
+          variant="outline"
+          className="profile-preset"
+          onClick={handleSignOut}
+          disabled={saving || signingOut}
+        >
+          {signingOut ? 'Signing out…' : 'Sign out'}
+        </Button>
       </div>
-    </>
+    </section>
   )
 }

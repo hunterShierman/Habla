@@ -1,4 +1,4 @@
-import { ArrowRight, CirclePlay, MapPin, MessageCircle } from 'lucide-react'
+import { ArrowRight, CirclePlay, MessageCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cities } from '@/pages/cities/cities'
 import './LandingPage.css'
@@ -44,9 +44,8 @@ export function LandingPage() {
                 Practice Spanish without the <span className="lp-real">pressure.</span>
               </h1>
               <p>
-                Explore everyday life across the Spanish-speaking world—from cafés and markets to city streets.
-                Practice real conversations with an AI partner, make mistakes without judgment, and build
-                confidence one conversation at a time.
+                Explore everyday life across the Spanish-speaking world, from cafés and markets to city streets.
+                Practice real conversations with an AI partner and build confidence one conversation at a time.
               </p>
               <div className="lp-hero-actions">
                 <Link className="lp-btn-primary" to="/login">
@@ -60,7 +59,7 @@ export function LandingPage() {
               </div>
             </div>
 
-            <figure className="lp-postcard-visual">
+            <div className="lp-postcard-visual">
               <div className="lp-postcard-deck" aria-hidden="true">
                 {postcards.map(({ slug, image }, index) => (
                   <div className="lp-postcard" key={slug}>
@@ -72,18 +71,7 @@ export function LandingPage() {
                   </div>
                 ))}
               </div>
-              <figcaption className="lp-postcard-caption">
-                <span className="lp-postcard-caption-pin">
-                  <MapPin aria-hidden="true" />
-                </span>
-                <span className="lp-postcard-caption-copy">
-                  <span className="lp-postcard-caption-label">Practice Spanish in</span>
-                  <span className="lp-postcard-caption-destinations">
-                    Mexico City, Buenos Aires, Medellín and Barcelona
-                  </span>
-                </span>
-              </figcaption>
-            </figure>
+            </div>
           </div>
         </section>
 

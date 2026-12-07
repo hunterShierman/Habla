@@ -1,58 +1,168 @@
-.prof-orb1 {
-    position: absolute;
-    width: 540px; height: 540px;
-    border-radius: 50%;
-    background: radial-gradient(circle, color-mix(in srgb, var(--atlas-petrol-light) 12%, transparent) 0%, color-mix(in srgb, var(--atlas-petrol) 5%, transparent) 50%, transparent 70%);
-    top: -160px; right: -180px;
-    pointer-events: none;
-    animation: profOrbPulse 6s ease-in-out infinite;
-  }
-  .prof-orb2 {
-    position: absolute;
-    width: 300px; height: 300px;
-    border-radius: 50%;
-    background: radial-gradient(circle, color-mix(in srgb, var(--atlas-mist) 9%, transparent) 0%, transparent 70%);
-    bottom: 60px; left: -80px;
-    pointer-events: none;
-    animation: profOrbPulse 9s ease-in-out infinite reverse;
-  }
-
-  @keyframes profOrbPulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50%       { opacity: .6; transform: scale(1.07); }
-  }
-
-@keyframes profFadeUp {
-    from { opacity: 0; transform: translateY(24px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-.prof-content {
-  animation: profFadeUp .8s cubic-bezier(.16,1,.3,1) both;
+.practice-profile {
+  display: grid;
+  gap: 24px;
+  max-width: 880px;
+  margin-inline: auto;
+  color: var(--dash-ink);
 }
 
-.prof-card {
-  box-shadow: 0 2px 24px color-mix(in srgb, var(--atlas-petrol) 6%, transparent);
+.profile-heading,
+.profile-goal-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
-.prof-stat-num {
-  background: linear-gradient(135deg, var(--atlas-petrol) 0%, var(--atlas-petrol) 45%, var(--atlas-petrol-light) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.profile-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
 }
 
-.prof-btn-primary {
-  background: linear-gradient(135deg, var(--atlas-petrol), var(--atlas-petrol-light));
-  transition: transform .18s, box-shadow .18s;
-  box-shadow: 0 4px 20px color-mix(in srgb, var(--atlas-petrol-light) 28%, transparent);
+.practice-profile h1 {
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 700;
+  line-height: 1;
 }
 
-.prof-btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 28px color-mix(in srgb, var(--atlas-petrol-light) 40%, transparent);
+.practice-profile h2 {
+  font-size: 25px;
+  line-height: 1.15;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .prof-content, .prof-orb1, .prof-orb2 { animation: none; }
+.practice-profile p {
+  margin-top: 5px;
+  color: var(--dash-muted);
+  font-size: 14px;
+}
+
+.profile-panel {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--dash-edge);
+  border-radius: 20px;
+  background: var(--dash-cloud);
+  box-shadow: 0 1px 0 var(--dash-edge);
+}
+
+.profile-goals,
+.profile-goal-form {
+  display: grid;
+  gap: 16px;
+}
+
+.profile-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.profile-goal-controls {
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.profile-goal-label {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 190px);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-goal-label .profile-goal-input {
+  min-height: 44px;
+  border-color: #8faabd;
+  border-radius: 12px;
+}
+
+.practice-profile .profile-action,
+.practice-profile .profile-preset {
+  min-height: 44px;
+  padding-inline: 20px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.practice-profile .profile-action {
+  border-color: var(--dash-orange-edge);
+  background: #c6442e;
+  color: white;
+}
+
+.practice-profile .profile-action:hover { background: #b83d29; }
+
+.practice-profile .profile-preset {
+  border-color: #8faabd;
+  background: var(--dash-cloud);
+  color: var(--dash-ink);
+}
+
+.practice-profile .profile-preset:hover { background: var(--dash-chip); }
+
+.practice-profile .profile-preset[aria-pressed='true'] {
+  border-color: var(--dash-ink);
+  background: var(--dash-ink);
+  color: white;
+}
+
+.practice-profile :is(a, button, input):focus-visible {
+  outline: 2px solid var(--dash-ink);
+  outline-offset: 3px;
+}
+
+.practice-profile .profile-demo-note { margin: 0; font-size: 12px; }
+
+.profile-history { padding-bottom: 12px; }
+
+.profile-history-scroll { overflow-x: auto; }
+.profile-history-scroll:focus-visible { outline: 2px solid var(--dash-ink); }
+
+.profile-history table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.profile-history :is(th, td) { padding-block: 10px; }
+.profile-history :is(th, td):not(:last-child) { padding-right: 8px; }
+.profile-history :is(th, td):last-child { width: 1%; text-align: right; }
+.profile-history th { color: var(--dash-muted); font-size: 12px; font-weight: 700; }
+.profile-history td { border-top: 1px solid var(--dash-edge); }
+.profile-history time, .profile-feedback-link { white-space: nowrap; }
+.profile-feedback-link { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.profile-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--dash-chip);
+  color: var(--dash-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.profile-status[data-status='completed'] { background: #dff0e8; color: #245745; }
+.profile-status[data-status='abandoned'] { background: #f1edf0; color: #5b4b59; }
+
+.profile-account {
+  display: grid;
+  gap: 16px;
+}
+
+.profile-name-label { width: min(100%, 280px); }
+
+.profile-account-email {
+  padding-top: 16px;
+  border-top: 1px solid var(--dash-edge);
+  font-size: 14px;
+}
+
+.profile-account-email dt { font-weight: 600; }
+.profile-account-email dd { margin-top: 4px; color: var(--dash-muted); overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .practice-profile { gap: 16px; }
 }
