@@ -179,7 +179,7 @@
 }
 
 .conv-live-panel {
-  background: color-mix(in srgb, var(--dash-cloud) 92%, var(--dash-sky) 4%);
+  background: color-mix(in srgb, var(--dash-cloud) 64%, transparent);
   backdrop-filter: blur(18px) saturate(120%);
   box-shadow: inset 0 1px 0 var(--dash-cloud), 0 8px 28px rgb(25 52 70 / 20%);
 }

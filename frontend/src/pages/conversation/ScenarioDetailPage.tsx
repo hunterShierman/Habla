@@ -82,7 +82,7 @@ export function ScenarioDetailPage() {
 
   return (
     <div className="scenario-detail">
-      <Link to="/dashboard" className="scenario-back">← Back to practice</Link>
+      <Link to="/dashboard" className="scenario-back">← Back to Practice</Link>
       {loading && !scenario && <Skeleton className="h-72 rounded-[24px]" role="status" aria-label="Loading scenario" />}
       {error && (
         <div className="dash-panel scenario-state" role="alert">

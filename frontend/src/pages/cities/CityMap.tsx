@@ -92,6 +92,10 @@ export function CityMap({ city, pins, retry, onPreviewChange }: {
     const timeout = window.setTimeout(() => setStatus('failed'), 15000)
     map.once('load', () => {
       window.clearTimeout(timeout)
+      // MapLibre starts its compact attribution expanded. Use its own toggle once.
+      map.getContainer()
+        .querySelector<HTMLElement>('details.maplibregl-ctrl-attrib[open] > summary')
+        ?.click()
       setStatus('ready')
     })
     map.on('webglcontextlost', () => setStatus('failed'))

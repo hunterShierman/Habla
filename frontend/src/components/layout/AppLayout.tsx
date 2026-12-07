@@ -47,7 +47,7 @@ export function AppLayout() {
   }
 
   const displayName = profile?.username?.trim() || user?.email || 'Account'
-  const initials = (profile?.username?.slice(0, 2) ?? user?.email?.slice(0, 2) ?? '??').toUpperCase()
+  const initial = Array.from(displayName)[0]?.toLocaleUpperCase() ?? '?'
   const isPracticeActive =
     location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/scenarios') ||
     location.pathname.startsWith('/cities/')
@@ -117,7 +117,7 @@ export function AppLayout() {
               >
                 <Avatar size="sm">
                   <AvatarFallback className="bg-accent text-[11px] font-semibold text-primary">
-                    {initials}
+                    {initial}
                   </AvatarFallback>
                 </Avatar>
                 <ChevronDown className="size-3.5 text-[color-mix(in_srgb,var(--atlas-ink-soft)_58%,transparent)]" />
