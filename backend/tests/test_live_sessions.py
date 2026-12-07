@@ -2,6 +2,7 @@
 
 import json
 from datetime import UTC, datetime
+from uuid import UUID
 
 import httpx
 import pytest
@@ -22,6 +23,16 @@ TURN = "00000000-0000-4000-8000-000000000004"
     (CANTINA_ID, "Charon", "Use everyday Mexican Spanish"),
     (OAXACA_MARKET_ID, "Aoede", "Use everyday Mexican Spanish"),
     (MEDELLIN_RENTAL_ID, "Achird", "Use everyday Colombian Spanish"),
+    (UUID("4587a72c-5858-4941-8648-7726fae1997b"), "Kore", "Use everyday Spanish from Spain"),
+    (UUID("b8f727ea-f9eb-4995-9acd-8e0233c87179"), "Charon", "Use everyday Spanish from Spain"),
+    (UUID("f700664e-f480-4dc7-97b0-d367664a19a4"), "Aoede", "Use everyday Spanish from Spain"),
+    (UUID("e4a36353-b967-4072-83e1-ea2965412234"), "Achird", "Use everyday Mexican Spanish"),
+    (UUID("2ff13b40-b26c-4682-b3bf-13c7976e8fd8"), "Charon", "Use everyday Mexican Spanish"),
+    (UUID("a9689b6c-5e85-4622-8099-1fe6f21d3a25"), "Achird", "Use everyday Mexican Spanish"),
+    (UUID("3c3e98e8-74a6-4ba1-a977-000ab837eb64"), "Kore", "Use everyday Rioplatense Spanish"),
+    (UUID("cccc02aa-d048-4550-91c9-c84bfbac8208"), "Charon", "Use everyday Rioplatense Spanish"),
+    (UUID("9a14c8ba-1ebe-4ef6-b690-628a24e4a956"), "Aoede", "Use everyday Colombian Spanish"),
+    (UUID("04ec162f-654f-4f66-9fb3-d588e221ddd6"), "Achird", "Use everyday Colombian Spanish"),
 ])
 def test_live_session_start_finish_and_owner_scope(scenario_id, voice, spanish_variety):
     session = {}

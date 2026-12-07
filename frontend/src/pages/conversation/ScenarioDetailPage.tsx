@@ -77,7 +77,7 @@ export function ScenarioDetailPage() {
     {!loading && !error && !scenario && <h1>Scenario unavailable</h1>}
     {scenario && !error && <>
       <section className="grid grid-cols-2 items-center gap-[clamp(24px,4vw,48px)] [@media(max-width:680px)]:grid-cols-1">
-        {live && <img className="h-[350px] w-full rounded-[20px] object-cover [@media(max-width:680px)]:h-[220px]" src={scenarioAsset(live.background)} alt="" />}
+        {live && <img className="h-[350px] w-full rounded-[20px] object-cover [@media(max-width:680px)]:h-[220px]" src={scenarioAsset(live.background || live.card_image)} alt="" />}
         <div className="flex flex-col items-start gap-[18px] leading-[1.65]">
           <p className="text-[0.875rem] text-(--atlas-petrol)">{live
             ? `${live.city} · ${live.cefr_level} · ${live.estimated_minutes} min`

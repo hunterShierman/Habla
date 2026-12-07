@@ -271,7 +271,7 @@ function LiveConversationView({ scenario, remaining, status, speaking, notice, t
 
   useLayoutEffect(scrollTranscriptToBottom, [turns])
 
-  return <div className={cn(conversationFrame, 'isolate min-h-[calc(100dvh-8rem)] rounded-3xl px-4 pb-6')}>
+  return <div className={cn(conversationFrame, 'isolate min-h-[calc(100dvh-8rem)] rounded-3xl px-4 pb-6', !scenario.background && 'bg-white')}>
     {scenario.background && <div
       aria-hidden="true"
       className="conv-scenario-background"

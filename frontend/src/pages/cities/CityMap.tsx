@@ -49,13 +49,7 @@ type ScenarioPin = City['pins'][number] & {
   image: string
 }
 
-function showOverview(map: MapLibreMap, city: City, pins: ScenarioPin[]) {
-  const bounds = pins.length > 1
-    ? pins.reduce((extent, pin) => extent.extend(pin.coordinates), new LngLatBounds())
-    : city.bounds
-
-  map.fitBounds(bounds, { padding: 32, maxZoom: 14, duration: 0 })
-}
+const minimumZoom = 9
 
 export function CityMap({ city, pins, retry, onPreviewChange }: {
   city: City
@@ -77,9 +71,10 @@ export function CityMap({ city, pins, retry, onPreviewChange }: {
         container: containerRef.current,
         style: 'https://tiles.openfreemap.org/styles/positron',
         transformStyle: colorCityMap,
-        bounds: city.bounds,
+        center: new LngLatBounds(city.bounds).getCenter(),
+        zoom: minimumZoom,
         maxBounds: city.bounds,
-        minZoom: 9,
+        minZoom: minimumZoom,
         maxZoom: 17,
         dragRotate: false,
         touchPitch: false,
@@ -113,7 +108,6 @@ export function CityMap({ city, pins, retry, onPreviewChange }: {
     const map = mapRef.current
     if (!map || status !== 'ready') return
 
-    showOverview(map, city, pins)
     const markers = pins.map(pin => {
       const image = document.createElement('img')
       image.alt = ''
@@ -179,7 +173,8 @@ export function CityMap({ city, pins, retry, onPreviewChange }: {
     <div ref={containerRef} hidden={status === 'failed'} aria-label={`${city.name} scenario map`}
       className="h-[clamp(280px,52vh,520px)] w-full overflow-hidden rounded-lg" />
     {status === 'ready' && <Button variant="outline" className="w-fit" onClick={() => {
-      if (mapRef.current) showOverview(mapRef.current, city, pins)
+      const map = mapRef.current
+      map?.jumpTo({ center: new LngLatBounds(city.bounds).getCenter(), zoom: minimumZoom })
     }}>Reset map view</Button>}
   </section>
 }

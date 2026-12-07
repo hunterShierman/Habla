@@ -1,7 +1,7 @@
 import { scenarioTitle } from '@/lib/scenarioTitle'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { scenarioAsset } from '@/lib/liveSessions'
 import type { LiveScenario } from '@/lib/liveSessions'
 import { MOCK_MODE } from '@/lib/supabase'
@@ -13,6 +13,20 @@ const cafePreview = {
 }
 
 type Preview = typeof cafePreview
+
+const tabletGrid = '(width > 600px)'
+const desktopGrid = '(width > 1000px)'
+
+function subscribeToGridWidth(onChange: () => void) {
+  const queries = [window.matchMedia(tabletGrid), window.matchMedia(desktopGrid)]
+  queries.forEach(query => query.addEventListener('change', onChange))
+  return () => queries.forEach(query => query.removeEventListener('change', onChange))
+}
+
+function getColumnCount() {
+  if (window.matchMedia(desktopGrid).matches) return 4
+  return window.matchMedia(tabletGrid).matches ? 2 : 1
+}
 
 function ScenarioCard({ scenario, image, id }: { scenario: Preview; image: string; id?: string }) {
   const content = <>
@@ -40,6 +54,8 @@ function ScenarioCard({ scenario, image, id }: { scenario: Preview; image: strin
 
 export function ScenarioPreviews({ scenarios }: { scenarios: LiveScenario[] }) {
   const [category, setCategory] = useState('All scenarios')
+  const [selectedPage, setSelectedPage] = useState(1)
+  const columns = useSyncExternalStore(subscribeToGridWidth, getColumnCount, () => 1)
   const liveCards = scenarios.map(scene => ({
     id: scene.id, image: scene.card_image,
     featured: scene.featured,
@@ -56,6 +72,10 @@ export function ScenarioPreviews({ scenarios }: { scenarios: LiveScenario[] }) {
   ]
   const categories = ['All scenarios', ...new Set(cards.map(card => card.scenario.category))]
   const visible = cards.filter(card => category === 'All scenarios' || card.scenario.category === category)
+  const pageSize = columns * 3
+  const pageCount = Math.ceil(visible.length / pageSize)
+  const page = Math.min(selectedPage, Math.max(1, pageCount))
+  const start = (page - 1) * pageSize
   return <section aria-labelledby="scenario-preview-title">
     <div className="mb-3 flex flex-col gap-3.5 min-[720px]:flex-row min-[720px]:items-end min-[720px]:justify-between">
       <div><h2 id="scenario-preview-title" className="text-[29px] leading-[1.2] tracking-[-.3px] text-(--atlas-ink-soft)">Where Will Spanish Take You?</h2>
@@ -64,12 +84,26 @@ export function ScenarioPreviews({ scenarios }: { scenarios: LiveScenario[] }) {
     </div>
     <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Scenario topics">
       {categories.map(topic => <button
-        type="button" key={topic} aria-pressed={category === topic} onClick={() => setCategory(topic)}
+        type="button" key={topic} aria-pressed={category === topic} onClick={() => {
+          setCategory(topic)
+          setSelectedPage(1)
+        }}
         className="cursor-pointer rounded-full bg-[#f1f4f6] px-3 py-[7px] text-[11px] text-(--atlas-ink-soft) aria-pressed:bg-(--atlas-petrol) aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-(--atlas-petrol)"
       >{topic}</button>)}
     </div>
     <div className="grid grid-cols-1 gap-4 [@media(600px<width<=1000px)]:grid-cols-2 [@media(width>1000px)]:grid-cols-4">
-      {visible.map(card => <ScenarioCard key={card.id ?? card.scenario.title} {...card} />)}
+      {visible.slice(start, start + pageSize).map(card => <ScenarioCard key={card.id ?? card.scenario.title} {...card} />)}
     </div>
+    {pageCount > 1 && <nav className="mt-4 flex flex-wrap justify-end gap-2" aria-label="Scenario pages">
+      {Array.from({ length: pageCount }, (_, index) => index + 1).map(number => <Button
+        key={number}
+        type="button"
+        size="icon"
+        variant={number === page ? 'default' : 'outline'}
+        aria-current={number === page ? 'page' : undefined}
+        aria-label={`Page ${number}`}
+        onClick={() => setSelectedPage(number)}
+      >{number}</Button>)}
+    </nav>}
   </section>
 }
