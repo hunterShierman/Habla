@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { scenarioAsset } from '@/lib/liveSessions'
 import type { LiveScenario } from '@/lib/liveSessions'
 import { MOCK_MODE } from '@/lib/supabase'
+import { useTrialBalance } from '@/lib/useTrialBalance'
 import { cn } from '@/lib/utils'
 
 const cafePreview = {
@@ -52,6 +53,7 @@ function ScenarioCard({ scenario, image, id }: { scenario: Preview; image: strin
 }
 
 export function ScenarioPreviews({ scenarios }: { scenarios: LiveScenario[] }) {
+  const trial = useTrialBalance()
   const [category, setCategory] = useState('All scenarios')
   const [selectedPage, setSelectedPage] = useState(1)
   const columns = useSyncExternalStore(subscribeToGridWidth, getColumnCount, () => 1)
@@ -79,7 +81,10 @@ export function ScenarioPreviews({ scenarios }: { scenarios: LiveScenario[] }) {
     <div className="mb-3 flex flex-col gap-3.5 min-[720px]:flex-row min-[720px]:items-end min-[720px]:justify-between">
       <div><h2 id="scenario-preview-title" className="dash-section-heading">Where Will Spanish Take You?</h2>
         <p className="mt-[3px] text-[13.5px] text-(--dash-muted)">Everyday places. Real conversations. Pick a scene and step inside.</p></div>
-      <span className="text-[12px] text-(--dash-muted)">{visible.length} scenarios to explore</span>
+      <div className="flex flex-col gap-1 min-[720px]:items-end">
+        {trial.label && <p className="text-[13px] font-semibold text-(--dash-ink)" role="status">{trial.label}</p>}
+        <span className="text-[12px] text-(--dash-muted)">{visible.length} scenarios to explore</span>
+      </div>
     </div>
     <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Scenario topics">
       {categories.map(topic => <button

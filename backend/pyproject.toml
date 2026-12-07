@@ -20,6 +20,9 @@ dependencies = [
 dev = [
   "pytest>=8.0,<10.0",
 ]
+browser = [
+  "playwright>=1.50,<2.0",
+]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
@@ -27,4 +30,7 @@ include = ["app*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
-markers = ["supabase: integration tests against a dedicated Supabase project"]
+markers = [
+  "supabase: integration tests against a dedicated Supabase project",
+  "browser: browser tests against local Habla, Supabase, and Mailpit",
+]

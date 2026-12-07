@@ -1,16 +1,20 @@
 """Live scenario and session lifecycle operations."""
 
+import logging
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import httpx
 
-from app.errors import Conflict, InvalidOperation, NotFound, Unavailable
+from app.errors import Conflict, InvalidOperation, NotFound, StorageUnavailable, Unavailable
 from app.integrations.gemini import mint_token, scenario_setup
+from app.repositories.demo_usage import DemoUsage
 from app.repositories.sessions import SessionRepository
 from app.scenarios import SCENARIOS
 from app.schemas.live_sessions import FinishSession, Turn
 from app.settings import Settings
+
+logger = logging.getLogger(__name__)
 
 
 def session_metadata(session: dict) -> dict:
@@ -25,10 +29,17 @@ def session_metadata(session: dict) -> dict:
 
 
 class LiveSessionService:
-    def __init__(self, sessions: SessionRepository, settings: Settings, gemini_client: httpx.AsyncClient):
+    def __init__(
+        self, sessions: SessionRepository, settings: Settings, gemini_client: httpx.AsyncClient,
+        demo: DemoUsage | None = None,
+    ):
         self.sessions = sessions
         self.settings = settings
         self.gemini_client = gemini_client
+        self.demo = demo
+
+    async def trial_balance(self) -> int | None:
+        return await self.demo.balance() if self.demo else None
 
     async def list_scenarios(self) -> list[dict]:
         active = await self.sessions.active_scenario_ids()
@@ -46,13 +57,25 @@ class LiveSessionService:
         if not await self.sessions.has_profile():
             raise Conflict("Practice profile is unavailable.")
         setup = scenario_setup(scenario, self.settings.gemini_live_model)
-        token = await mint_token(
-            self.gemini_client, key.get_secret_value(), setup, scenario.duration_seconds,
-        )
-        now = datetime.now(UTC)
-        cutoff = now - timedelta(seconds=scenario.duration_seconds + 60)
-        await self.sessions.abandon_stale(scenario.id, cutoff)
-        session_id = await self.sessions.create_pending(scenario.id)
+        reservation = await self.demo.reserve("voice") if self.demo else None
+        try:
+            token = await mint_token(
+                self.gemini_client, key.get_secret_value(), setup, scenario.duration_seconds,
+            )
+            cutoff = datetime.now(UTC) - timedelta(seconds=scenario.duration_seconds + 60)
+            await self.sessions.abandon_stale(scenario.id, cutoff)
+            if self.demo and reservation:
+                await self.demo.create_session(reservation, scenario.id)
+                session_id = reservation
+            else:
+                session_id = await self.sessions.create_pending(scenario.id)
+        except Exception:
+            if self.demo and reservation:
+                try:
+                    await self.demo.release(reservation)
+                except StorageUnavailable:
+                    logger.warning("Could not release demo voice reservation")
+            raise
         return {
             "id": session_id, "token": token, "model": setup["model"],
             "duration_seconds": scenario.duration_seconds,

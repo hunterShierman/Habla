@@ -10,6 +10,7 @@ import httpx
 from app.errors import BackendError, Conflict, InvalidOperation, NotFound, StorageUnavailable, Unavailable
 from app.feedback import build_session_feedback, insufficient_feedback
 from app.integrations.gemini import grade
+from app.repositories.demo_usage import DemoUsage
 from app.repositories.feedback import FeedbackRepository
 from app.repositories.sessions import SessionRepository
 from app.scenarios import SCENARIOS
@@ -23,12 +24,13 @@ logger = logging.getLogger(__name__)
 class CoachingService:
     def __init__(
         self, sessions: SessionRepository, feedback: FeedbackRepository,
-        settings: Settings, gemini_client: httpx.AsyncClient,
+        settings: Settings, gemini_client: httpx.AsyncClient, demo: DemoUsage | None = None,
     ):
         self.sessions = sessions
         self.feedback = feedback
         self.settings = settings
         self.gemini_client = gemini_client
+        self.demo = demo
 
     async def read_recap(self, session_id: UUID) -> dict:
         session = await self.sessions.get_owned_recap(session_id)
@@ -79,6 +81,8 @@ class CoachingService:
             rows = await self.sessions.read_transcript(session_id, include_partial_flag=False)
             transcript = [EvidenceTurn.model_validate(row) for row in rows]
             if any(turn.role == "user" and turn.content.strip() for turn in transcript):
+                if self.demo:
+                    await self.demo.reserve("feedback")
                 feedback = await grade(self.gemini_client, self.settings, transcript, scenario)
             else:
                 feedback = insufficient_feedback()

@@ -1,5 +1,6 @@
 """Exercise Habla against real Auth and PostgREST with synthetic Gemini responses."""
 
+import asyncio
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -28,13 +29,16 @@ def expect(response: httpx.Response, status: int) -> httpx.Response:
 
 
 class IntegrationTransport(httpx.AsyncBaseTransport):
-    def __init__(self, supabase: httpx.URL, calls: list[str]):
+    def __init__(self, supabase: httpx.URL, calls: list[str], *, overlap_turns: bool = False):
         self.supabase = supabase
         self.calls = calls
         self.upstream = httpx.AsyncHTTPTransport()
+        self.turn_barrier = asyncio.Barrier(2) if overlap_turns else None
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         if request.url.copy_with(path="", query=None) == self.supabase:
+            if self.turn_barrier and request.method == "POST" and request.url.path == "/rest/v1/session_messages":
+                await asyncio.wait_for(self.turn_barrier.wait(), timeout=5)
             return await self.upstream.handle_async_request(request)
         assert request.url.host == "generativelanguage.googleapis.com"
         if request.url.path == "/v1beta/auth_tokens":
@@ -104,8 +108,11 @@ def test_session_persistence_and_isolation(project, scenario_id, outcome, final_
                 assert rows("profiles", "id", user_id, headers)
             assert rows("profiles", "id", owner_id, other) == []
 
-            start = expect(api.post("/api/live-sessions", headers=owner, json={"scenario_id": str(scenario_id)}), 201)
+            start = expect(api.post("/api/live-sessions", headers=owner, json={
+                "scenario_id": str(scenario_id), "user_id": other_id,
+            }), 201)
             session_id = start.json()["id"]
+            assert rows("sessions", "id", session_id, owner)[0]["user_id"] == owner_id
             live = f"/api/live-sessions/{session_id}"
             recap = f"/api/sessions/{session_id}/recap"
             feedback = f"/api/sessions/{session_id}/feedback"
@@ -142,6 +149,9 @@ def test_session_persistence_and_isolation(project, scenario_id, outcome, final_
                                           headers={**other, "Prefer": "return=representation"},
                                           json=finish), 200)
             assert denied_update.json() == []
+            denied_delete = expect(db.delete("/rest/v1/sessions", params={"id": f"eq.{session_id}"},
+                                            headers={**other, "Prefer": "return=representation"}), 200)
+            assert denied_delete.json() == []
             expect(db.patch("/rest/v1/sessions", params={"id": f"eq.{session_id}"},
                             headers=owner, json={"ended_at": "2026-12-05T12:00:00Z"}), 403)
             expect(db.patch("/rest/v1/sessions", params={"id": f"eq.{session_id}"},
@@ -185,6 +195,80 @@ def test_session_persistence_and_isolation(project, scenario_id, outcome, final_
     finally:
         if session_id:
             expect(db.delete("/rest/v1/sessions", params={"id": f"eq.{session_id}"}, headers=owner), 204)
+
+
+def test_profile_updates_are_owner_scoped(project):
+    settings, db, accounts = project
+    path = "/rest/v1/profiles"
+    with TestClient(create_app(settings, auth_transport=IntegrationTransport(db.base_url, []))) as api:
+        for (owner_id, owner), (_, other) in (accounts, accounts[::-1]):
+            params = {"id": f"eq.{owner_id}", "select": "weekly_goal_minutes"}
+            original, = expect(db.get(path, params=params, headers=owner), 200).json()
+            initial_goal = original["weekly_goal_minutes"]
+            new_goal = 45 if initial_goal != 45 else 60
+            try:
+                response = expect(api.patch("/api/practice/weekly-goal", headers=owner,
+                                            json={"goal_minutes": new_goal}), 200)
+                assert response.json()["goal_minutes"] == new_goal
+                denied = expect(db.patch(path, params=params, headers={**other, "Prefer": "return=representation"},
+                                         json={"weekly_goal_minutes": initial_goal}), 200)
+                assert denied.json() == []
+                assert expect(db.get(path, params=params, headers=owner), 200).json() == [
+                    {"weekly_goal_minutes": new_goal},
+                ]
+            finally:
+                expect(api.patch("/api/practice/weekly-goal", headers=owner,
+                                 json={"goal_minutes": initial_goal}), 200)
+
+
+def test_concurrent_users_keep_transcripts_isolated(project):
+    settings, db, accounts = project
+    transport = IntegrationTransport(db.base_url, [], overlap_turns=True)
+    sessions = []
+    try:
+        with TestClient(create_app(settings, auth_transport=transport)) as api:
+            for _, headers in accounts:
+                created = expect(api.post("/api/live-sessions", headers=headers,
+                                          json={"scenario_id": str(CAFE_ID)}), 201)
+                session_id = created.json()["id"]
+                sessions.append((session_id, headers))
+                expect(api.post(f"/api/live-sessions/{session_id}/ready", headers=headers), 204)
+
+            def save_turn(session):
+                session_id, headers = session
+                turn = {"id": str(uuid4()), "sequence": 0, "role": "user", "content": f"Hola {session_id}"}
+                expect(api.post(f"/api/live-sessions/{session_id}/turns", headers=headers, json=turn), 204)
+                return turn
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                turns = list(pool.map(save_turn, sessions))
+
+            for index, ((session_id, owner), turn) in enumerate(zip(sessions, turns, strict=True)):
+                _, other = sessions[1 - index]
+                live = f"/api/live-sessions/{session_id}"
+                transcript = expect(api.get(live, headers=owner), 200).json()["turns"]
+                assert transcript == [{k: v for k, v in turn.items() if k != "sequence"} | {"partial": False}]
+                expect(api.get(live, headers=other), 404)
+
+                path = "/rest/v1/session_messages"
+                params = {"id": f"eq.{turn['id']}", "select": "content"}
+                new_content = "Buenos días"
+                denied_update = expect(db.patch(path, params=params, headers={**other, "Prefer": "return=representation"},
+                                                json={"content": new_content}), 200)
+                denied_delete = expect(db.delete(path, params=params,
+                                                 headers={**other, "Prefer": "return=representation"}), 200)
+                assert denied_update.json() == denied_delete.json() == []
+                assert expect(db.get(path, params=params, headers=owner), 200).json() == [{"content": turn["content"]}]
+
+                updated = expect(db.patch(path, params=params, headers={**owner, "Prefer": "return=representation"},
+                                          json={"content": new_content}), 200)
+                assert updated.json() == [{"content": new_content}]
+                deleted = expect(db.delete(path, params=params, headers={**owner, "Prefer": "return=representation"}), 200)
+                assert deleted.json() == [{"content": new_content}]
+                assert expect(api.get(live, headers=owner), 200).json()["turns"] == []
+    finally:
+        for session_id, headers in sessions:
+            expect(db.delete("/rest/v1/sessions", params={"id": f"eq.{session_id}"}, headers=headers), 204)
 
 
 def test_concurrent_session_completions_add_both_awards(project):

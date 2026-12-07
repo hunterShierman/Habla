@@ -18,6 +18,12 @@ async def list_scenarios(service: Service):
     return await service.list_scenarios()
 
 
+@router.get("/trial-balance")
+async def trial_balance(response: Response, service: Service):
+    response.headers["Cache-Control"] = "no-store"
+    return {"remaining": await service.trial_balance()}
+
+
 @router.post("", status_code=201)
 async def start_session(body: StartSession, response: Response, service: Service):
     result = await service.start_session(body.scenario_id)

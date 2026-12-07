@@ -8,6 +8,7 @@ import { MOCK_MODE, supabase } from '@/lib/supabase'
 import { MOCK_SCENARIOS } from '@/lib/mockData'
 import { listLiveScenarios, scenarioAsset } from '@/lib/liveSessions'
 import type { LiveScenario } from '@/lib/liveSessions'
+import { useTrialBalance } from '@/lib/useTrialBalance'
 import type { Scenario } from '@/types'
 import './ScenarioDetailPage.css'
 
@@ -23,6 +24,7 @@ interface Attempt {
 
 /** Present a scenario and the current learner's past sessions before starting audio. */
 export function ScenarioDetailPage() {
+  const trial = useTrialBalance()
   const { id } = useParams()
   const [scenario, setScenario] = useState<Scenario | LiveScenario>()
   const [attempts, setAttempts] = useState<Attempt[]>([])
@@ -99,9 +101,10 @@ export function ScenarioDetailPage() {
             </ul>
             <h1 id="scenario-title">{scenarioTitle(scenario.title)}</h1>
             <p>{live?.introduction ?? ('setting' in scenario ? scenario.setting : scenario.description)}</p>
-            <Link className="dash-featured-action scenario-start" to={`/scenarios/${id}/live`}>
+            {!trial.exhausted && <Link className="dash-featured-action scenario-start" to={`/scenarios/${id}/live`}>
               {completed ? 'Practice again' : 'Start conversation'}
-            </Link>
+            </Link>}
+            {trial.label && <p className="scenario-muted" role="status">{trial.label}</p>}
           </div>
           {artwork && <img className="scenario-artwork" src={scenarioAsset(artwork)} alt="" />}
         </section>

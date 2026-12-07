@@ -108,3 +108,51 @@ and isolation through FastAPI and PostgREST. Gemini responses are simulated.
 The tests delete the runs they create using the owner's session token. They
 skip when none of the integration settings are present and fail when only
 some are set.
+
+### Public demo usage limits
+
+Apply the demo usage migration before setting `HABLA_DEMO_USAGE_ENABLED=true`.
+Enable email confirmation in the Supabase project used for the public demo.
+Set `HABLA_SUPABASE_DEMO_SERVICE_ROLE_KEY` to the project's legacy service-role
+key in the backend environment only. This credential calls the quota RPCs.
+Ordinary session, practice, and feedback reads and writes use the signed-in
+user's token. Existing environments can leave demo mode disabled.
+
+Each account gets five voice starts. A credit is spent when the backend issues
+a voice credential, and a failed provider request releases its reservation.
+Unused reservations expire after 75 seconds. Live clients connect to Gemini
+directly, so a disconnect after issuance still uses a credit. Previously
+completed conversations remain eligible for feedback.
+
+The demo allows three voice attempts and two new feedback attempts per account
+in a rolling minute, plus ten new feedback attempts in a rolling day. Set
+`HABLA_DEMO_DAILY_VOICE_CAP` to control site-wide voice attempts over 24 hours
+(default 50). Provider attempts count toward these operational limits, including
+failed calls. Cached feedback does not use quota.
+
+### Browser signup and sign-in test
+
+Run this test with a local Supabase stack and its Mailpit inbox. Apply Habla's
+migrations to that stack. In the local Auth settings, enable email signup and
+email confirmation, set the site URL to the frontend origin, and allow the
+frontend's `/login` redirect. Use the default confirmation email template.
+
+Start the frontend with `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_PUBLISHABLE_KEY` set to the local Supabase values. Use the
+same Supabase URL in the frontend, local Auth confirmation links, and the
+browser test. The auth flow uses Supabase directly.
+
+From `backend/` with its virtual environment active, run:
+
+```powershell
+python -m pip install -e ".[dev,browser]"
+python -m playwright install chromium
+$env:HABLA_BROWSER_APP_URL = "http://localhost:5173"
+$env:HABLA_BROWSER_SUPABASE_URL = "http://127.0.0.1:54321"
+$env:HABLA_BROWSER_MAILPIT_URL = "http://127.0.0.1:54324"
+python -m pytest -m browser -v
+```
+
+Use the addresses printed by your local stack if they differ. The browser
+test skips unless `HABLA_BROWSER_APP_URL` is set. Each run creates a unique
+account and confirmation email in the local stack.

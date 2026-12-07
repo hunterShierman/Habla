@@ -18,6 +18,73 @@ SESSION = "00000000-0000-4000-8000-000000000003"
 TURN = "00000000-0000-4000-8000-000000000004"
 
 
+def test_storage_failure_keeps_bearer_token_private(caplog):
+    token = "private-test-bearer-token"
+    calls = []
+
+    def upstream(request: httpx.Request):
+        path = request.url.path
+        calls.append(path)
+        assert request.headers["Authorization"] == f"Bearer {token}"
+        assert request.headers["apikey"] == "publishable"
+        if path == "/auth/v1/user":
+            return httpx.Response(200, json={"id": OWNER})
+        assert path == "/rest/v1/scenarios"
+        return httpx.Response(503, text=f"Upstream diagnostic containing {token}")
+
+    settings = Settings(
+        _env_file=None, supabase_url="https://supabase.test", supabase_publishable_key="publishable",
+    )
+    app = create_app(settings, auth_transport=httpx.MockTransport(upstream))
+    with caplog.at_level("DEBUG"), TestClient(app) as client:
+        response = client.get("/api/live-sessions/scenarios", headers={"Authorization": f"Bearer {token}"})
+
+    assert calls == ["/auth/v1/user", "/rest/v1/scenarios"]
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Session storage is unavailable."}
+    assert token not in str(response.headers)
+    assert token not in caplog.text
+
+
+@pytest.mark.parametrize(("failure", "detail", "retry_after"), [
+    ("rate limit", "Voice practice is busy. Wait a moment and try again.", "15"),
+    ("outage", "Voice practice is temporarily unavailable. Try again.", None),
+    ("timeout", "Voice practice took too long. Try again.", None),
+    ("malformed", "Voice practice returned an unexpected response. Try again.", None),
+])
+def test_provider_failure_does_not_create_voice_session(failure, detail, retry_after):
+    def upstream(request: httpx.Request):
+        path = request.url.path
+        if path == "/auth/v1/user":
+            return httpx.Response(200, json={"id": OWNER})
+        if path == "/rest/v1/scenarios":
+            return httpx.Response(200, json=[{"id": str(CAFE_ID)}])
+        if path == "/rest/v1/profiles":
+            return httpx.Response(200, json=[{"id": OWNER}])
+        assert path == "/v1beta/auth_tokens"
+        if failure == "timeout":
+            raise httpx.ReadTimeout("provider diagnostic", request=request)
+        if failure == "malformed":
+            return httpx.Response(200, json={"name": None, "internal": "provider diagnostic"})
+        if failure == "rate limit":
+            return httpx.Response(429, headers={"Retry-After": "15"}, text="provider diagnostic")
+        return httpx.Response(503, headers={"Retry-After": "provider diagnostic"})
+
+    settings = Settings(
+        _env_file=None, supabase_url="https://supabase.test",
+        supabase_publishable_key="publishable", gemini_api_key="test-key",
+    )
+    app = create_app(settings, auth_transport=httpx.MockTransport(upstream))
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/live-sessions", headers={"Authorization": "Bearer owner"},
+            json={"scenario_id": str(CAFE_ID)},
+        )
+    assert response.status_code == 503
+    assert response.json() == {"detail": detail}
+    assert response.headers.get("Retry-After") == retry_after
+
+
 @pytest.mark.parametrize(("scenario_id", "voice", "spanish_variety"), [
     (CAFE_ID, "Kore", "Use everyday Spanish from Spain"),
     (CANTINA_ID, "Charon", "Use everyday Mexican Spanish"),

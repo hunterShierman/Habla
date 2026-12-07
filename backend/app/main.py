@@ -10,7 +10,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.auth import get_current_user
-from app.errors import BackendError, Conflict, InvalidOperation, NotFound, StorageUnavailable, Unavailable
+from app.errors import (
+    BackendError, Conflict, InvalidOperation, NotFound, RateLimited, StorageUnavailable,
+    TrialExhausted, Unavailable,
+)
 from app.routes.coaching import router as coaching_router
 from app.routes.live_sessions import router as live_sessions_router
 from app.routes.practice import router as practice_router
@@ -22,6 +25,8 @@ ERROR_STATUS = {
     NotFound: 404,
     Conflict: 409,
     InvalidOperation: 422,
+    TrialExhausted: 403,
+    RateLimited: 429,
     Unavailable: 503,
     StorageUnavailable: 503,
 }
@@ -66,6 +71,7 @@ def create_app(
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH"],
         allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["Retry-After"],
     )
 
     @app.get("/health", tags=["health"], summary="Check API availability")

@@ -19,6 +19,14 @@ class InvalidOperation(BackendError):
     pass
 
 
+class TrialExhausted(BackendError):
+    pass
+
+
+class RateLimited(BackendError):
+    pass
+
+
 class Unavailable(BackendError):
     pass
 

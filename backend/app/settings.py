@@ -3,7 +3,7 @@
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import SecretStr, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     gemini_live_model: str = "gemini-3.8-live"
     gemini_coach_model: str = "gemini-3.8-flash"
+    demo_usage_enabled: bool = False
+    demo_daily_voice_cap: int = Field(default=50, ge=1)
+    supabase_demo_service_role_key: SecretStr | None = None
 
     @model_validator(mode="after")
     def validate_supabase_configuration(self) -> "Settings":
@@ -36,6 +39,8 @@ class Settings(BaseSettings):
                 "HABLA_SUPABASE_URL and HABLA_SUPABASE_PUBLISHABLE_KEY "
                 "must be configured together."
             )
+        if self.demo_usage_enabled and not (self.supabase_url and self.supabase_demo_service_role_key):
+            raise ValueError("Demo usage requires Supabase and HABLA_SUPABASE_DEMO_SERVICE_ROLE_KEY.")
 
         if self.supabase_url:
             parsed = urlsplit(self.supabase_url)
