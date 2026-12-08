@@ -16,7 +16,7 @@ export function PracticeXpPreview() {
     </header>
     <div className={recapActions} role="group" aria-label="Animation controls">
       <Button type="button" onClick={() => replay(50)}>Play XP animation</Button>
-      <Button type="button" variant="outline" onClick={() => replay(100)}>Play level-up animation</Button>
+      <Button type="button" variant="outline" onClick={() => replay(125)}>Play level-up animation</Button>
     </div>
     {preview && <PracticeXpReward key={preview.run} award={50} total={preview.total} />}
   </div>
