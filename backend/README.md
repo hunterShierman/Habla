@@ -95,6 +95,30 @@ The tests cover the health response, configured CORS access, configuration
 validation, protected-route authentication, and safe handling of unexpected
 server errors.
 
+### Live scenario quality tests
+
+From `backend/` with the development dependencies installed, list all 16
+normal conversation paths, run one case, or run the full suite:
+
+```powershell
+python -m evals.run_normal_paths
+python -m evals.run_normal_paths --live scenario-01
+python -m evals.run_normal_paths --live
+```
+
+Only `--live` uses the Gemini API. It reads `HABLA_GEMINI_API_KEY` and the
+configured live model from the environment or `backend/.env`. The runner
+uses the production Live setup, plays scripted learner text, and runs one
+session at a time. It skips coaching feedback and writes no practice
+sessions or XP.
+
+Each run saves JSON transcripts, tool events, usage metadata, and WAV
+recordings under `backend/eval-results.local/`. Open `summary.json` to find
+cases flagged for review. Matching expected phrases can catch missing
+details, but legitimate rewording can also trigger a flag. Listen to the
+recordings to judge natural pacing, character consistency, and CEFR fit.
+Browser audio playback and microphone handling are outside this test.
+
 ### Supabase integration tests
 
 Apply all files in `supabase/migrations` in order to a dedicated test project.

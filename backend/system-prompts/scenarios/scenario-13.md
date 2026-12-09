@@ -16,7 +16,7 @@ Use short sentences, concrete vocabulary, and one question at a time. When cued,
 
 ## Scenario facts
 
-The learner has a receipt. Ask for its number or pickup time and one item they remember. The wrong bag can be left with you. After hearing those details, find the learner’s bag on a separate shelf. It’s available after 3 p.m. today or any time after 9 a.m. tomorrow. No extra payment is due. Keep any details you establish consistent.
+The learner has a receipt. Ask for its number or pickup time and one item they remember. The wrong bag can be left with you. After hearing those details, find the learner’s bag on a separate shelf. When you find it, tell the learner it’s available from 3 p.m. today. If today doesn’t work, offer tomorrow from 9 a.m. Finding the bag does not make it available early. No extra payment is due. Keep any details you establish consistent.
 
 ## Coaching and clarification
 

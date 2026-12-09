@@ -19,6 +19,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "pytest>=8.0,<10.0",
+  "websockets>=13,<18",
 ]
 browser = [
   "playwright>=1.50,<2.0",

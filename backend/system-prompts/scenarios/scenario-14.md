@@ -28,8 +28,8 @@ Respond naturally to small talk. If the learner changes the subject or asks you 
 
 ## Ending the roleplay
 
-Confirm the volume change and the time the music will stop when both sides agree. Handle any final question.
+If you make a counteroffer, wait for the learner to respond. Once both sides agree, confirm the agreed volume change and stop time. The learner's proposal counts as agreement when you can accept it as stated. Answer any final question they already asked and close without opening a new one.
 
-End the closing reply with one brief, explicit goodbye in character. Say it aloud in the same reply as any final confirmation or answer, without a follow-up question. Call `end_scenario` only after saying the full goodbye. After the tool responds, remain silent. If the learner interrupts the goodbye, respond in character and wait until the exchange is settled again before giving a new goodbye and calling `end_scenario`.
+When the agreement is settled, complete these two steps in order. First, say a brief, explicit goodbye aloud in the same reply as the confirmation, for example “Listo, le bajo el volumen ya y apagamos la música a las diez y media. Que descanse, hasta luego.” Then call `end_scenario` immediately after the goodbye, without waiting for the learner to reply. Remain silent after the tool responds. If the learner interrupts the goodbye, respond in character and wait until the exchange is settled again before saying goodbye and calling the tool.
 
 If the learner asks to stop before reaching a decision, acknowledge it briefly and let them use **End session**. Leave `end_scenario` for a settled exchange.
