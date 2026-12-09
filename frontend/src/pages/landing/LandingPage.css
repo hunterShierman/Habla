@@ -33,8 +33,7 @@
   box-shadow: 0 3px 14px #1934460c;
 }
 
-.lp-header-inner,
-.lp-footer-inner {
+.lp-header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -50,16 +49,12 @@
 }
 
 .lp-brand-icon {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border-radius: 9px;
-  color: var(--lp-surface);
-  background: var(--lp-ink);
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
 }
 
-.lp-brand-icon svg { width: 19px; height: 19px; }
+.lp-header .lp-brand { color: var(--habla-brand-navy); }
 
 .lp-nav-links {
   display: flex;
@@ -68,15 +63,13 @@
 }
 
 .lp-nav-links a,
-.lp-hero-actions a,
-.lp-footer-inner > a:last-child {
+.lp-hero-actions a {
   font-size: 14px;
   font-weight: 700;
 }
 
 .lp-nav-links a:hover,
-.lp-hero-actions a:not(.lp-btn-primary):hover,
-.lp-footer-inner > a:last-child:hover {
+.lp-hero-actions a:not(.lp-btn-primary):hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -280,14 +273,6 @@
 .lp-steps h3 { font-size: 28px; font-weight: 700; line-height: 1.15; }
 .lp-steps p { color: var(--lp-copy); line-height: 1.55; }
 
-.lp-footer {
-  border-top: 1px solid var(--lp-line);
-  background: var(--lp-sky);
-}
-
-.lp-footer-inner { min-height: 91px; }
-.lp-footer .lp-brand { font-size: 25px; }
-
 @media (max-width: 900px) {
   .lp-hero-inner { grid-template-columns: minmax(0, 1fr); min-height: auto; padding-block: 52px 72px; }
   .lp-postcard-visual { max-width: 590px; justify-self: center; }
@@ -299,7 +284,6 @@
   .lp-hero-copy h1 { font-size: clamp(38px, 8.5vw, 48px); }
   .lp-how-it-works { min-height: auto; padding-block: 44px 56px; }
   .lp-steps { grid-template-columns: minmax(0, 1fr); }
-  .lp-footer-inner { min-height: 76px; }
 }
 
 @media (min-width: 1440px) {
@@ -310,11 +294,9 @@
 
   .lp-header-inner { min-height: 84px; }
   .lp-brand { font-size: 34px; }
-  .lp-brand-icon { width: 40px; height: 40px; }
-  .lp-brand-icon svg { width: 22px; height: 22px; }
+  .lp-brand-icon { width: 30px; height: 30px; }
   .lp-nav-links a,
-  .lp-hero-actions a,
-  .lp-footer-inner > a:last-child { font-size: 16px; }
+  .lp-hero-actions a { font-size: 16px; }
 
   .lp-hero-inner {
     min-height: clamp(680px, 46vw, 820px);
@@ -350,8 +332,6 @@
   }
   .lp-steps h3 { font-size: 32px; }
   .lp-steps p { font-size: 18px; }
-  .lp-footer-inner { min-height: 110px; }
-  .lp-footer .lp-brand { font-size: 30px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

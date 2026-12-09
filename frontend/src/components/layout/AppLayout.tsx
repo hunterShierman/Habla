@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import { ChevronDown, LogOut, MessageCircle, UserRound } from 'lucide-react'
+import { AudioLines, ChevronDown, LogOut } from 'lucide-react'
 import { toast } from 'sonner'
 import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
@@ -65,15 +65,10 @@ export function AppLayout() {
     <div className={cn('app-surface min-h-screen text-foreground', usesPracticeTheme && 'practice-shell', isLiveScenario && 'live-practice-shell')}>
       <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-6">
-          <Link to="/dashboard" className="flex items-center gap-2.5">
+          <Link to="/dashboard" className="flex items-center gap-2.5 text-(--habla-brand-navy)">
+            <AudioLines aria-hidden="true" className="size-6 shrink-0" />
             <span
-              aria-hidden
-              className="flex size-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-primary to-[var(--atlas-petrol-light)] text-white shadow-[0_2px_12px_color-mix(in_srgb,var(--atlas-petrol)_28%,transparent)]"
-            >
-              <MessageCircle className="size-4" />
-            </span>
-            <span
-              className="text-[24px] font-bold tracking-[-0.5px] text-foreground"
+              className="text-[24px] font-bold tracking-[-0.5px]"
               style={{ fontFamily: "var(--habla-heading-font)" }}
             >
               habla
@@ -127,10 +122,6 @@ export function AppLayout() {
                   <DropdownMenuLabel className="truncate text-xs font-medium text-[color-mix(in_srgb,var(--atlas-ink-soft)_62%,transparent)]">
                     {displayName}
                   </DropdownMenuLabel>
-                  <DropdownMenuItem onClick={() => navigate('/profile')}>
-                    <UserRound />
-                    Profile & preferences
-                  </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>

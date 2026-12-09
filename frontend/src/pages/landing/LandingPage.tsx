@@ -1,4 +1,4 @@
-import { ArrowRight, CirclePlay, MessageCircle } from 'lucide-react'
+import { ArrowRight, AudioLines, CirclePlay } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cities } from '@/pages/cities/cities'
 import '@/pages/cities/postcardArtwork.css'
@@ -27,7 +27,7 @@ export function LandingPage() {
       <header className="lp-header">
         <nav className="lp-container lp-header-inner" aria-label="Primary navigation">
           <Link className="lp-brand" to="/" aria-label="Habla home">
-            <span className="lp-brand-icon"><MessageCircle aria-hidden="true" /></span>
+            <AudioLines className="lp-brand-icon" aria-hidden="true" />
             habla
           </Link>
           <div className="lp-nav-links">
@@ -92,13 +92,6 @@ export function LandingPage() {
           </div>
         </section>
       </main>
-
-      <footer className="lp-footer">
-        <div className="lp-container lp-footer-inner">
-          <Link className="lp-brand" to="/" aria-label="Habla home">habla</Link>
-          <Link to="/login">Sign in</Link>
-        </div>
-      </footer>
     </div>
   )
 }

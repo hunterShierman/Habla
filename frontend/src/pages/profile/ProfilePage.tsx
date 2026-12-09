@@ -82,7 +82,6 @@ function PracticeProfile({ profile }: { profile: Profile }) {
           <h1>Your Profile</h1>
           <p>Keep a steady rhythm. Short, regular conversations add up.</p>
         </div>
-        <ButtonLink className="profile-action" to="/dashboard">Start a conversation</ButtonLink>
       </header>
 
       <AccountSettings profile={profile} />

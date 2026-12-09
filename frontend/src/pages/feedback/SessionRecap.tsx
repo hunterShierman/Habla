@@ -158,7 +158,6 @@ export function XpRewardView({
 
   return <div className={`${recapLayout} practice-xp-page max-w-[720px]`}>
     <header className={recapHeader}>
-      {session?.status === 'completed' && <p className="text-sm font-semibold text-(--atlas-ink-soft)">Conversation complete</p>}
       <h1>{scenarioTitle(session?.scenario_title ?? 'Practice XP')}</h1>
     </header>
     {sessionError && <div className={recapState} role="alert">
@@ -256,7 +255,7 @@ function RecapView({
       <div className="recap-meta flex flex-wrap gap-2 text-[.875rem]">
         {date && <time dateTime={date}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))}</time>}
         {feedback && <span>Scenario difficulty · {feedback.assessment_cefr_level}</span>}
-        {award > 0 && rewardPath && <Link to={rewardPath} className="recap-text-button">+{award} XP</Link>}
+        {award > 0 && rewardPath && <Link to={rewardPath} className="recap-text-button recap-xp-link">+{award} XP</Link>}
       </div>
     </header>
     {sessionError && <div className={recapState} role="alert"><p>{sessionError}</p><Button onClick={onRetrySession}>Try again</Button></div>}

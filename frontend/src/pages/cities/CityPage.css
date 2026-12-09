@@ -1,6 +1,5 @@
 .dash-panel.city-itinerary {
   min-width: 0;
-  border-top: 3px solid var(--city-accent);
 }
 
 .city-itinerary-stop {

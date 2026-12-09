@@ -92,7 +92,7 @@
 }
 
 .dash-featured-action:hover { background: #b83d29; }
-.dash-featured-action:focus-visible, .dash-filter:focus-visible {
+.dash-featured-action:focus-visible {
   outline: 2px solid var(--dash-ink);
   outline-offset: 3px;
 }
@@ -144,29 +144,6 @@
 .dash-week-bar[data-state='practiced'] { height: var(--day-height); min-height: 6px; background: var(--dash-orange); }
 .dash-week-bar[data-state='future'] { height: 100%; border: 1px dashed #9cb3c1; background: transparent; }
 .dash-week-days > li:nth-child(-n + 5) .dash-week-bar { width: 70%; margin-inline: auto; }
-
-.dash-filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  border: 1px solid var(--dash-edge);
-  border-radius: 999px;
-  background: var(--dash-cloud);
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 600;
-}
-.dash-filter:hover { border-color: #8faabd; }
-.dash-filter[aria-pressed='true'] { font-weight: 700; }
-.dash-filter[aria-pressed='true']::before {
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--dash-orange);
-  content: '';
-}
 
 .dash-scenario-card {
   display: flex;

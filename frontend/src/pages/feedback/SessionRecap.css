@@ -6,6 +6,7 @@
 .session-recap h2 { font-size: clamp(24px, 3vw, 30px); margin-bottom: 14px; line-height: 1.15; }
 .session-recap h3 { font-size: 1.125rem; font-weight: 600; }
 .recap-header > a, .recap-text-button { color: var(--dash-ink); text-decoration: underline; text-underline-offset: 3px; }
+.recap-meta .recap-xp-link { color: #007d14; }
 .session-recap :is(a, button, summary):focus-visible { outline: 2px solid var(--dash-ink); outline-offset: 4px; }
 .session-recap .recap-secondary-action {
   min-height: 40px;

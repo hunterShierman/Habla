@@ -53,6 +53,7 @@
     --dashboard-surface: #f7f9fb;
     --atlas-ink: #20262d;
     --atlas-petrol: #245965;
+    --habla-brand-navy: #193446;
     --atlas-wash: #e3eeeb;
     --atlas-ochre: #b8853e;
     --atlas-paper-raised: #fff;
@@ -158,7 +159,7 @@
     cursor: pointer;
 
     @media (prefers-reduced-motion: no-preference) {
-      &:not(:active, .maplibregl-marker) {
+      &:not(:active, .maplibregl-marker, [aria-haspopup='menu'], [aria-haspopup='listbox'], summary, button.recap-text-button) {
         animation: button-hover 150ms ease-out both;
       }
     }
