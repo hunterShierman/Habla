@@ -124,10 +124,6 @@
   font: 700 17px var(--font-heading);
 }
 .dash-level-marker + .dash-level-marker { right: 3%; top: 36%; left: auto; color: var(--dash-ink); font-size: 14px; }
-.dash-level-progress { appearance: none; background: var(--dash-chip); accent-color: var(--dash-orange); }
-.dash-level-progress::-webkit-progress-bar { background: var(--dash-chip); }
-.dash-level-progress::-webkit-progress-value { background: var(--dash-orange); border-radius: 999px; }
-.dash-level-progress::-moz-progress-bar { background: var(--dash-orange); border-radius: 999px; }
 
 .dash-week { --week-paper-edge: #d6e4ec; }
 .dash-week-content {

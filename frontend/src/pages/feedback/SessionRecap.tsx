@@ -34,12 +34,12 @@ interface Transcript extends RecapSession {
   turns: { id: string; role: 'user' | 'assistant'; content: string; partial: boolean }[]
 }
 
-export function SessionRecap() {
+export function SessionRecap({ reward = false }: { reward?: boolean }) {
   const { sessionId } = useParams()
-  return sessionId ? <SessionRecapContent key={sessionId} sessionId={sessionId} /> : null
+  return sessionId ? <SessionRecapContent key={`${sessionId}:${reward}`} sessionId={sessionId} reward={reward} /> : null
 }
 
-function SessionRecapContent({ sessionId }: { sessionId: string }) {
+function SessionRecapContent({ sessionId, reward }: { sessionId: string; reward: boolean }) {
   const { pathname, state } = useLocation()
   const navigate = useNavigate()
   const [recap, setRecap] = useState<Awaited<ReturnType<typeof requestRecap>>>()
@@ -48,7 +48,7 @@ function SessionRecapContent({ sessionId }: { sessionId: string }) {
   const [feedbackError, setFeedbackError] = useState('')
   const [recapAttempt, setRecapAttempt] = useState(0)
   const [generationAttempt, setGenerationAttempt] = useState(state?.generateFeedback === true ? 1 : 0)
-  const [playXpReward] = useState(state?.generateFeedback === true)
+  const [playXpReward] = useState(reward && state?.generateFeedback === true)
   const [transcriptAttempt, setTranscriptAttempt] = useState(0)
   const [turns, setTurns] = useState<Transcript['turns']>()
   const [transcriptError, setTranscriptError] = useState('')
@@ -107,14 +107,25 @@ function SessionRecapContent({ sessionId }: { sessionId: string }) {
     return () => controller.abort()
   }, [sessionId, transcriptAttempt])
 
+  const generating = canGenerate && generationAttempt > 0 && !feedbackError
+  const retryRecap = () => { setSessionError(''); setRecapAttempt(value => value + 1) }
+  if (reward) return <XpRewardView
+    session={recap}
+    feedbackPath={`/sessions/${sessionId}`}
+    playXpReward={playXpReward && Boolean(recap?.feedback)}
+    sessionError={sessionError}
+    onRetrySession={retryRecap}
+    generating={generating}
+  />
+
   return <RecapView
     session={recap}
-    playXpReward={playXpReward && Boolean(recap?.feedback)}
+    rewardPath={`/sessions/${sessionId}/xp`}
     feedback={savedFeedback}
     sessionError={sessionError}
     feedbackError={feedbackError}
-    generating={canGenerate && generationAttempt > 0 && !feedbackError}
-    onRetrySession={() => { setSessionError(''); setRecapAttempt(value => value + 1) }}
+    generating={generating}
+    onRetrySession={retryRecap}
     onGenerate={canGenerate ? () => { setFeedbackError(''); setGenerationAttempt(value => value + 1) } : undefined}
     turns={turns}
     transcriptError={transcriptError}
@@ -123,9 +134,54 @@ function SessionRecapContent({ sessionId }: { sessionId: string }) {
   />
 }
 
+export function XpRewardView({ session, feedbackPath, practicePath, playXpReward, generating, sessionError, onRetrySession }: {
+  session?: RecapSession
+  feedbackPath: string
+  practicePath?: string
+  playXpReward?: boolean
+  generating?: boolean
+  sessionError?: string
+  onRetrySession?: () => void
+}) {
+  const award = session?.xp_earned ?? 0
+  const scoreBonus = session?.xp_score_bonus
+  const total = session?.xp_total_after
+  const nextPractice = practicePath ?? (session?.scenario_id ? `/scenarios/${session.scenario_id}/live` : undefined)
+
+  return <div className={`${recapLayout} practice-xp-page max-w-[720px]`}>
+    <header className={recapHeader}>
+      {session?.status === 'completed' && <p className="text-sm font-semibold text-(--atlas-ink-soft)">Conversation complete</p>}
+      <h1>{scenarioTitle(session?.scenario_title ?? 'Practice XP')}</h1>
+    </header>
+    {sessionError && <div className={recapState} role="alert">
+      <p>{sessionError}</p>
+      <Button onClick={onRetrySession}>Try again</Button>
+    </div>}
+    {!session && !sessionError && <p role="status">Loading your XP…</p>}
+    {award > 0 && total != null && total >= award && <PracticeXpReward
+      key={playXpReward ? 'animated' : 'static'}
+      award={award}
+      total={total}
+      scoreBonus={scoreBonus}
+      animate={Boolean(playXpReward)}
+    />}
+    {award > 0 && (total == null || total < award) && <p className="practice-xp-gain">+{award} XP</p>}
+    {session && award === 0 && <p>No XP earned for this session.</p>}
+    {generating && <p role="status">Preparing your feedback…</p>}
+    <nav className={recapActions} aria-label="After your session">
+      <Link to={feedbackPath} state={generating ? { generateFeedback: true } : undefined} className={buttonVariants({ size: 'lg', className: 'practice-xp-primary' })}>
+        View feedback
+      </Link>
+      {nextPractice && <Link to={nextPractice} className={buttonVariants({ size: 'lg', variant: 'outline' })}>
+        Practice again
+      </Link>}
+    </nav>
+  </div>
+}
+
 interface RecapViewProps {
   session?: RecapSession
-  playXpReward?: boolean
+  rewardPath?: string
   feedback?: SessionFeedback
   sessionError?: string
   feedbackError?: string
@@ -139,16 +195,13 @@ interface RecapViewProps {
 }
 
 function RecapView({
-  session, playXpReward, feedback, sessionError, feedbackError, generating, onRetrySession, onGenerate,
+  session, rewardPath, feedback, sessionError, feedbackError, generating, onRetrySession, onGenerate,
   turns, transcriptError, transcriptLoading, onLoadTranscript,
 }: RecapViewProps) {
   const transcriptRef = useRef<HTMLDetailsElement>(null)
   const [targetTurn, setTargetTurn] = useState<string>()
   const date = session?.started_at
   const award = session?.xp_earned ?? 0
-  const scoreBonus = session?.xp_score_bonus
-  const xpTotal = session?.xp_total_after
-  const showXpReward = playXpReward && award > 0 && xpTotal != null && xpTotal >= award
 
   useEffect(() => {
     if (!targetTurn || !turns) return
@@ -189,14 +242,9 @@ function RecapView({
       <div className="recap-meta flex flex-wrap gap-2 text-[.875rem]">
         {date && <time dateTime={date}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))}</time>}
         {feedback && <span>Scenario difficulty · {feedback.assessment_cefr_level}</span>}
-        {award > 0 && !showXpReward && <span>+{award} XP</span>}
-        {scoreBonus != null && <span>
-          {award - scoreBonus} XP for completing the conversation
-          {scoreBonus > 0 && ` + ${scoreBonus} XP score bonus`}
-        </span>}
+        {award > 0 && rewardPath && <Link to={rewardPath} className="recap-text-button">+{award} XP</Link>}
       </div>
     </header>
-    {showXpReward && <PracticeXpReward award={award} total={xpTotal} />}
     {sessionError && <div className={recapState} role="alert"><p>{sessionError}</p><Button onClick={onRetrySession}>Try again</Button></div>}
     {((!session && !sessionError) || generating) && <div className={`${recapState} grid min-h-[180px] place-content-center justify-items-center gap-3 text-center`} role="status">
       <span className="aspect-square w-8 rounded-full border-[3px] border-(--atlas-paper-edge) border-t-(--atlas-petrol) motion-safe:animate-[spin_800ms_linear_infinite]" aria-hidden="true" />
@@ -342,7 +390,9 @@ export function SessionRecapPreview() {
         <option value="xp">XP earned</option><option value="level-up">Level up</option>
       </select>
     </div>
-    <RecapView key={xpTotal} session={transcript} playXpReward={xpTotal !== undefined} turns={transcript.turns} generating={state === 'loading'} feedback={state === 'loading' || state === 'error' ? undefined : feedback}
-      feedbackError={state === 'error' ? 'Feedback could not be generated. Try again.' : ''} onGenerate={() => setState('ready')} />
+    {xpTotal !== undefined
+      ? <XpRewardView key={xpTotal} session={transcript} feedbackPath="/sessions/preview" playXpReward />
+      : <RecapView session={transcript} turns={transcript.turns} generating={state === 'loading'} feedback={state === 'loading' || state === 'error' ? undefined : feedback}
+        feedbackError={state === 'error' ? 'Feedback could not be generated. Try again.' : ''} onGenerate={() => setState('ready')} />}
   </>
 }

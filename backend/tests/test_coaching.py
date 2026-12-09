@@ -23,6 +23,7 @@ OTHER = "00000000-0000-4000-8000-000000000002"
 ])
 def test_generation_retry_and_reuse(scenario_id, failure):
     scene = SCENARIOS[str(scenario_id)]
+    server_key = "sb_secret_test" if failure == "demo limit" else "demo-key"
     state = {"result": None, "claim": None, "calls": 0, "failure": failure}
     quota_calls = []
     status = "completed"
@@ -74,7 +75,8 @@ def test_generation_retry_and_reuse(scenario_id, failure):
             return httpx.Response(200, json=[{"id": "one", "role": "user", "content": "Un café"}])
         body = json.loads(request.content)
         if path.endswith("/reserve_demo_usage"):
-            assert request.headers["Authorization"] == "Bearer demo-key"
+            assert request.headers["apikey"] == server_key
+            assert "Authorization" not in request.headers
             assert body["p_user_id"] == OWNER and body["p_operation"] == "feedback"
             quota_calls.append(body["p_operation"])
             if state["failure"] == "demo limit":
@@ -86,7 +88,8 @@ def test_generation_retry_and_reuse(scenario_id, failure):
             state["claim"] = body["p_claim_id"]
             return httpx.Response(200, json=True)
         assert path.endswith("/finish_session_feedback")
-        assert request.headers["Authorization"] == "Bearer demo-key"
+        assert request.headers["apikey"] == server_key
+        assert request.headers.get("Authorization") == (None if failure == "demo limit" else "Bearer demo-key")
         assert body["p_user_id"] == OWNER
         assert body["p_claim_id"] == state["claim"]
         state.update(result=body["p_result"], claim=None)
@@ -94,7 +97,7 @@ def test_generation_retry_and_reuse(scenario_id, failure):
 
     app = create_app(Settings(_env_file=None, supabase_url="https://supabase.test",
                              supabase_publishable_key="key", gemini_api_key="test",
-                             demo_usage_enabled=failure == "demo limit", supabase_demo_service_role_key="demo-key"),
+                             demo_usage_enabled=failure == "demo limit", supabase_demo_service_role_key=server_key),
                      auth_transport=httpx.MockTransport(upstream))
     path = f"/api/sessions/{SESSION}/feedback"
     recap_path = f"/api/sessions/{SESSION}/recap"

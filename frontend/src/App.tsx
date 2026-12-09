@@ -54,6 +54,7 @@ function AppRoutes() {
         <Route path="/scenarios/:id" element={<ScenarioDetailPage />} />
         <Route path="/scenarios/:id/live" element={<ConversationPage />} />
         <Route path="/sessions/:sessionId" element={<SessionRecap />} />
+        <Route path="/sessions/:sessionId/xp" element={<SessionRecap reward />} />
         <Route path="/feedback/:conversationId" element={<FeedbackPage />} />
         <Route path="/profile" element={<ProfilePage />} />
       </Route>

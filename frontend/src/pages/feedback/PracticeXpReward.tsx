@@ -1,31 +1,35 @@
 import { useEffect, useState } from 'react'
-import type { CSSProperties } from 'react'
 import { getPracticeLevel } from '@/lib/practiceLevel'
 import './PracticeXpReward.css'
 
 const FILL_MS = 650
 const LEVEL_UP_HOLD_MS = 850
+const ROUTE_RESET_MS = 180
 const CARRYOVER_MS = 320
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
-const CONFETTI = [
-  [12, 57], [38, 69], [65, 60], [92, 72], [122, 59], [150, 68], [179, 57],
-  [205, 70], [230, 58], [255, 71], [279, 59], [307, 70], [332, 57], [351, 68],
-]
+const ROUTE = 'M56 150 C130 150, 150 52, 235 58 S335 150, 405 140 S470 70, 504 64'
 
 function fill(elapsed: number, duration: number) {
   return 1 - (1 - Math.min(elapsed / duration, 1)) ** 3
 }
 
-export function PracticeXpReward({ award, total }: { award: number; total: number }) {
+export function PracticeXpReward({ award, total, scoreBonus, animate = true }: {
+  award: number
+  total: number
+  scoreBonus?: number | null
+  animate?: boolean
+}) {
   const before = getPracticeLevel(total - award)
   const after = getPracticeLevel(total)
   const leveledUp = after.level > before.level
-  const duration = FILL_MS + (leveledUp ? LEVEL_UP_HOLD_MS + CARRYOVER_MS : 0)
+  const resetAt = FILL_MS + LEVEL_UP_HOLD_MS
+  const duration = leveledUp ? resetAt + ROUTE_RESET_MS + CARRYOVER_MS : FILL_MS
   const [elapsed, setElapsed] = useState(() =>
-    window.matchMedia(REDUCED_MOTION).matches ? duration : 0,
+    !animate || window.matchMedia(REDUCED_MOTION).matches ? duration : 0,
   )
 
   useEffect(() => {
+    if (!animate) return
     const preference = window.matchMedia(REDUCED_MOTION)
     let frame = 0
     let started: number | undefined
@@ -49,47 +53,62 @@ export function PracticeXpReward({ award, total }: { award: number; total: numbe
       cancelAnimationFrame(frame)
       preference.removeEventListener('change', stopForReducedMotion)
     }
-  }, [duration])
+  }, [animate, duration])
 
-  const reachedNewLevel = leveledUp && elapsed >= FILL_MS + LEVEL_UP_HOLD_MS
-  const celebrating = leveledUp && elapsed >= FILL_MS && !reachedNewLevel
+  const time = animate ? elapsed : duration
+  const reachedNewLevel = leveledUp && time >= resetAt
+  const celebrating = leveledUp && time >= FILL_MS && !reachedNewLevel
+  const routeOpacity = leveledUp ? Math.min(1, Math.abs(time - resetAt) / ROUTE_RESET_MS) : 1
   const target = leveledUp ? before.threshold : after.progress
   const progress = reachedNewLevel
-    ? after.progress * fill(elapsed - FILL_MS - LEVEL_UP_HOLD_MS, CARRYOVER_MS)
-    : before.progress + (target - before.progress) * fill(elapsed, FILL_MS)
+    ? after.progress * fill(Math.max(0, time - resetAt - ROUTE_RESET_MS), CARRYOVER_MS)
+    : before.progress + (target - before.progress) * fill(time, FILL_MS)
   const threshold = reachedNewLevel ? after.threshold : before.threshold
   const level = celebrating || reachedNewLevel ? after.level : before.level
-  const heading = celebrating || reachedNewLevel ? 'Level up!' : 'Practice XP'
+  const routeLevel = reachedNewLevel ? after.level : before.level
+  const completed = Math.floor(progress)
+  const percent = 100 * progress / threshold
 
-  return <section className="practice-xp-reward rounded-[18px] border border-(--xp-track) bg-(--xp-surface) px-[clamp(16px,4vw,32px)] py-4 text-(--xp-accent)" data-celebrating={celebrating}>
+  return <section className="practice-xp-reward">
     <p className="sr-only" role="status">
       {leveledUp ? `Level up! You reached Level ${after.level}.` : `Level ${after.level}.`}
       {' '}{award} XP earned. {after.progress} of {after.threshold} XP toward Level {after.level + 1}.
     </p>
-    <div className="flex items-center gap-[clamp(14px,4vw,28px)]" aria-hidden="true">
-      <div className="practice-xp-ring relative isolate grid aspect-square w-[clamp(84px,16vw,112px)] shrink-0 place-items-center rounded-full tabular-nums" style={{
-        '--xp-progress': `${100 * progress / threshold}%`,
-        '--xp-celebration-duration': `${LEVEL_UP_HOLD_MS}ms`,
-      } as CSSProperties}>
-        <strong className="practice-xp-award">+{award} XP</strong>
-        {celebrating && <div className="practice-xp-celebration">
-          <div className="practice-xp-celebration-ring" />
-          <div className="practice-xp-wave" />
-          <div className="practice-xp-wave" />
-          <strong className="practice-xp-unlocked">Level {after.level}</strong>
-          {CONFETTI.map(([angle, distance]) => (
-            <span key={angle} className="practice-xp-confetti" style={{
-              '--xp-angle': `${angle}deg`,
-              '--xp-distance': `${distance}px`,
-            } as CSSProperties} />
-          ))}
-        </div>}
+    <div className="practice-xp-heading" aria-hidden="true">
+      <div className="practice-xp-level">
+        <strong>Level {level}</strong>
+        {leveledUp && time >= FILL_MS && <span className="practice-xp-level-up">Level up</span>}
       </div>
-      <div className="practice-xp-details">
-        <h2>{heading}</h2>
-        <strong className="block text-[1.55rem] leading-[1.25]">Level {level}</strong>
-        <p className="text-[.85rem] tabular-nums">{Math.floor(progress)} / {threshold} XP</p>
-      </div>
+      <span className="practice-xp-total practice-xp-gain">+{award} XP</span>
     </div>
+    <svg className="practice-xp-map" viewBox="0 0 560 220" aria-hidden="true">
+      <g opacity={routeOpacity}>
+        {percent > 0 && <path d={ROUTE} pathLength="100" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${percent} 100`} />}
+        <rect x="463" y="78" width="82" height="26" rx="13" fill="white" />
+        <text x="504" y="96" textAnchor="middle">Level {routeLevel + 1}</text>
+        <rect x="15" y="163" width="82" height="28" rx="14" fill="white" />
+        <text x="56" y="182" textAnchor="middle">Level {routeLevel}</text>
+        <circle r="8" fill="currentColor" stroke="white" strokeWidth="3" style={{
+          offsetPath: `path("${ROUTE}")`, offsetDistance: `${percent}%`,
+        }} />
+      </g>
+      {celebrating && <g className="practice-xp-burst" transform="translate(504 45)" fill="none" stroke="currentColor">
+        <circle className="practice-xp-ripple" r="20" strokeWidth="2" />
+        <circle className="practice-xp-ripple practice-xp-ripple-late" r="20" strokeWidth="1.5" />
+        <path className="practice-xp-rays" d="M0-24V-30M0 24V30M-24 0H-30M24 0H30M-17-17L-21-21M17 17L21 21M-17 17L-21 21M17-17L21-21" strokeWidth="2.5" strokeLinecap="round" />
+      </g>}
+      <g transform="translate(504 64)">
+        <path d="M0 0C-4-5-10-12-10-19a10 10 0 0 1 20 0C10-12 4-5 0 0Z" fill="currentColor" stroke="white" strokeWidth="1.75" strokeLinejoin="round" />
+        <circle cy="-19" r="3.5" fill="white" />
+      </g>
+    </svg>
+    <div className="practice-xp-progress-label" aria-hidden="true">
+      <strong>{threshold - completed} XP to level {routeLevel + 1}</strong>
+      <span>{completed} / {threshold} XP</span>
+    </div>
+    {scoreBonus != null && <dl className="practice-xp-breakdown">
+      <div><dt>Completed the conversation</dt><dd className="practice-xp-gain">+{award - scoreBonus} XP</dd></div>
+      <div><dt>Score bonus</dt><dd className="practice-xp-gain">+{scoreBonus} XP</dd></div>
+    </dl>}
   </section>
 }

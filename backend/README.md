@@ -79,8 +79,9 @@ microphone access.
 Sign in, open **Order lunch at a café** on the dashboard, and select **Start
 conversation**. React streams audio directly to Gemini using a single-use
 token from FastAPI. Supabase stores the transcript and session outcome.
-Set the server-only `HABLA_SUPABASE_DEMO_SERVICE_ROLE_KEY` to enable saving
-feedback and awarding score bonuses, including when demo limits are disabled.
+Set the server-only `HABLA_SUPABASE_DEMO_SERVICE_ROLE_KEY` to your project's
+Supabase secret key (`sb_secret_...`) to enable saving feedback and awarding
+score bonuses, including when demo limits are disabled.
 
 ## Tests
 
@@ -116,9 +117,8 @@ some are set.
 
 Apply the demo usage migration before setting `HABLA_DEMO_USAGE_ENABLED=true`.
 Enable email confirmation in the Supabase project used for the public demo.
-Set `HABLA_SUPABASE_DEMO_SERVICE_ROLE_KEY` to the project's legacy service-role
-key in the backend environment only. This credential calls the quota RPCs.
-Ordinary session, practice, and feedback reads and writes use the signed-in
+The server-only Supabase secret key configured above also calls the quota RPCs.
+Ordinary session operations, practice reads, and feedback reads use the signed-in
 user's token. Existing environments can leave demo mode disabled.
 
 Each account gets five voice starts. A credit is spent when the backend issues

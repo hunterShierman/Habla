@@ -1,4 +1,4 @@
-"""PostgREST transport scoped to the authenticated user's credentials."""
+"""PostgREST transport for user-scoped and server-only requests."""
 
 import httpx
 
@@ -6,10 +6,12 @@ from app.errors import StorageUnavailable
 
 
 class Postgrest:
-    def __init__(self, client: httpx.AsyncClient, supabase_url: str, key: str, token: str):
+    def __init__(self, client: httpx.AsyncClient, supabase_url: str, key: str, token: str | None):
         self.client = client
         self.url = f"{supabase_url}/rest/v1"
-        self.headers = {"apikey": key, "Authorization": f"Bearer {token}"}
+        self.headers = {"apikey": key}
+        if token is not None:
+            self.headers["Authorization"] = f"Bearer {token}"
 
     async def call(self, method: str, resource: str, *, prefer: str = "", **kwargs):
         try:

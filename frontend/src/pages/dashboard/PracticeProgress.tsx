@@ -42,7 +42,6 @@ export function LevelProgress({ profile }: { profile: Profile }) {
         <strong className="font-heading text-[23px] leading-tight">{threshold - progress} XP to level {level + 1}</strong>
         <span className="text-[11px] text-(--dash-muted)">{progress} / {threshold} XP</span>
       </div>
-      <progress className="dash-level-progress block h-[7px] w-full overflow-hidden rounded-full border-0" value={progress} max={threshold} aria-label="XP toward next level" />
     </section>
   )
 }

@@ -48,18 +48,17 @@ export function AppLayout() {
 
   const displayName = profile?.username?.trim() || user?.email || 'Account'
   const initial = Array.from(displayName)[0]?.toLocaleUpperCase() ?? '?'
+  const isSessionPage = /^\/sessions\/[^/]+(?:\/xp)?\/?$/i.test(location.pathname)
   const isPracticeActive =
     location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/scenarios') ||
-    location.pathname.startsWith('/cities/')
+    location.pathname.startsWith('/cities/') || isSessionPage
   const isProfileActive = location.pathname.startsWith('/profile')
   const isDashboard = /^\/dashboard\/?$/i.test(location.pathname)
   const isScenarioDetail = /^\/scenarios\/[^/]+\/?$/i.test(location.pathname) &&
     !(import.meta.env.DEV && /^\/scenarios\/preview\/?$/i.test(location.pathname))
   const isLiveScenario = /^\/scenarios\/[^/]+\/live\/?$/i.test(location.pathname) ||
     (import.meta.env.DEV && /^\/scenarios\/preview\/?$/i.test(location.pathname))
-  const isSessionFeedback = /^\/sessions\/[^/]+\/?$/i.test(location.pathname) &&
-    !(import.meta.env.DEV && /^\/sessions\/xp-preview\/?$/i.test(location.pathname))
-  const usesPracticeTheme = isDashboard || isProfileActive || isScenarioDetail || isSessionFeedback ||
+  const usesPracticeTheme = isDashboard || isProfileActive || isScenarioDetail || isSessionPage ||
     /^\/(?:cities|feedback)\/[^/]+\/?$/i.test(location.pathname)
 
   return (

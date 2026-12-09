@@ -121,9 +121,10 @@ function LiveAttempt({ scenario }: { scenario: LiveScenario }) {
       await persistEnd(attempt)
       if (attempt.cancelled) return
       active.current = null
-      navigate(`/sessions/${attempt.id}`, {
+      const completed = attempt.ended?.status === 'completed'
+      navigate(`/sessions/${attempt.id}${completed ? '/xp' : ''}`, {
         replace: true,
-        state: { generateFeedback: attempt.ended?.status === 'completed' },
+        state: { generateFeedback: completed },
       })
     } catch {
       if (!attempt.cancelled) {

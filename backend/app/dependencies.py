@@ -43,13 +43,23 @@ def get_session_repository(rest: SupabaseRest, user: User) -> SessionRepository:
 Sessions = Annotated[SessionRepository, Depends(get_session_repository)]
 
 
-def get_demo_usage(request: Request, user: User) -> DemoUsage | None:
+def get_server_postgrest(request: Request) -> Postgrest | None:
     settings = request.app.state.settings
-    if not settings.demo_usage_enabled:
+    if not settings.supabase_demo_service_role_key:
         return None
     key = settings.supabase_demo_service_role_key.get_secret_value()
-    rest = Postgrest(request.app.state.supabase_auth_client, settings.supabase_url, key, key)
-    return DemoUsage(rest, user.id, settings.demo_daily_voice_cap)
+    token = None if key.startswith("sb_secret_") else key
+    return Postgrest(request.app.state.supabase_auth_client, settings.supabase_url, key, token)
+
+
+ServerRest = Annotated[Postgrest | None, Depends(get_server_postgrest)]
+
+
+def get_demo_usage(request: Request, user: User, writer: ServerRest) -> DemoUsage | None:
+    settings = request.app.state.settings
+    if not settings.demo_usage_enabled or writer is None:
+        return None
+    return DemoUsage(writer, user.id, settings.demo_daily_voice_cap)
 
 
 Demo = Annotated[DemoUsage | None, Depends(get_demo_usage)]
@@ -61,12 +71,10 @@ def get_live_session_service(request: Request, sessions: Sessions, demo: Demo) -
     )
 
 
-def get_coaching_service(request: Request, sessions: Sessions, rest: SupabaseRest, demo: Demo) -> CoachingService:
+def get_coaching_service(
+    request: Request, sessions: Sessions, rest: SupabaseRest, demo: Demo, writer: ServerRest,
+) -> CoachingService:
     settings = request.app.state.settings
-    writer = None
-    if settings.supabase_demo_service_role_key:
-        key = settings.supabase_demo_service_role_key.get_secret_value()
-        writer = Postgrest(request.app.state.supabase_auth_client, settings.supabase_url, key, key)
     return CoachingService(
         sessions, FeedbackRepository(rest, sessions.user_id, writer),
         settings, request.app.state.supabase_auth_client, demo,
