@@ -33,7 +33,6 @@ export class GeminiLive {
   private inputText = ''
   private outputText = ''
   private outputComplete = false
-  private playedOutput = false
   private endingCallId?: string
   private closed = false
   private ready = false
@@ -114,7 +113,7 @@ export class GeminiLive {
       const functionResponses = message.toolCall.functionCalls.map(({ id, name }) => {
         if (name !== 'end_scenario') return { id, name, response: { error: 'Unknown tool' } }
         this.endingCallId = id
-        return { id, name, response: { instruction: 'Say your brief final farewell aloud now.' } }
+        return { id, name, response: { completed: true } }
       })
       this.send({ toolResponse: { functionResponses } })
     }
@@ -148,14 +147,13 @@ export class GeminiLive {
     else {
       this.outputText = ''
       this.outputComplete = false
-      this.playedOutput = false
     }
     if (text.trim()) this.callbacks.turn(role, text.trim(), partial)
   }
 
   private finishOutput() {
     if (!this.outputComplete || this.output.size) return
-    const completed = this.endingCallId && this.playedOutput && this.outputText.trim()
+    const completed = this.endingCallId !== undefined
     this.flush('assistant', false)
     if (completed) {
       this.endingCallId = undefined
@@ -177,7 +175,6 @@ export class GeminiLive {
     source.connect(this.audio.destination)
     const wasSilent = this.output.size === 0
     this.output.add(source)
-    this.playedOutput = true
     source.onended = () => {
       this.output.delete(source)
       source.disconnect()

@@ -63,8 +63,8 @@ def scenario_setup(scenario: Scenario, model: str) -> dict:
         "tools": [{"functionDeclarations": [{
             "name": "end_scenario",
             "description": (
-                "Signal that the scenario's ending condition has been met. "
-                "Call before speaking the final farewell."
+                "Signal that the scenario is complete. Call only after speaking the full "
+                "in-character goodbye aloud. Remain silent after the tool responds."
             ),
         }]}],
         "inputAudioTranscription": {},
