@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuthStore } from '@/store/authStore'
 import { MOCK_MODE, supabase } from '@/lib/supabase'
 import { useLiveScenarios } from '@/lib/useLiveScenarios'
@@ -10,6 +10,7 @@ import { LevelProgress, TodaysStop } from './PracticeProgress'
 import { WeeklyPractice } from './WeeklyPractice'
 import { ScenarioPreviews } from './ScenarioPreviews'
 import { CityPostcards } from './CityPostcards'
+import { localDayNumber, pickDailyScenario } from './dailyScenario'
 import './DashboardPage.css'
 
 const overviewGrid = 'dash-overview-grid'
@@ -29,8 +30,28 @@ function DashboardContent({ profile }: { profile: Profile }) {
   const profileId = profile.id
   const { scenarios, loading, error, retry, settled: scenariosSettled } = useLiveScenarios()
   const weekly = useWeeklyPractice(profileId)
-  const featured = scenarios.find(scenario => scenario.featured)
+  const [day, setDay] = useState(() => localDayNumber(new Date()))
+  const todaysScenario = pickDailyScenario(scenarios, day, profileId)
   const cardsReady = scenariosSettled && weekly.settled
+
+  useEffect(() => {
+    let timer: number
+
+    function updateDay() {
+      window.clearTimeout(timer)
+      const now = new Date()
+      setDay(localDayNumber(now))
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+      timer = window.setTimeout(updateDay, midnight.getTime() - now.getTime())
+    }
+
+    updateDay()
+    window.addEventListener('focus', updateDay)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('focus', updateDay)
+    }
+  }, [])
 
   useEffect(() => {
     if (MOCK_MODE) return
@@ -63,7 +84,7 @@ function DashboardContent({ profile }: { profile: Profile }) {
         </section>
         {cardsReady ? <div className="dash-top-cards-ready dash-stack">
           <div className={overviewGrid}>
-            {featured && <TodaysStop scenario={featured} />}
+            {todaysScenario && <TodaysStop scenario={todaysScenario} />}
             {loading && <Skeleton className="h-72 rounded-[18px]" role="status" aria-label="Loading scenarios" />}
             {error && <div className="dash-panel"><p role="alert">{error}</p><Button onClick={retry}>Try again</Button></div>}
             <LevelProgress profile={profile} />

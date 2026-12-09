@@ -39,6 +39,7 @@ export const cities: City[] = [
       { scenarioId: '9b844aed-1282-4b62-8891-05c391979864', coordinates: [-75.57, 6.209] },
       { scenarioId: '9a14c8ba-1ebe-4ef6-b690-628a24e4a956', coordinates: [-75.589, 6.244] },
       { scenarioId: '04ec162f-654f-4f66-9fb3-d588e221ddd6', coordinates: [-75.568, 6.214] },
+      { scenarioId: '5147fd2e-e4af-4a3c-8b43-a2be7c60e48f', coordinates: [-75.573, 6.229] },
     ],
   },
   {
@@ -50,6 +51,7 @@ export const cities: City[] = [
       { scenarioId: '4587a72c-5858-4941-8648-7726fae1997b', coordinates: [2.164, 41.396] },
       { scenarioId: 'b8f727ea-f9eb-4995-9acd-8e0233c87179', coordinates: [2.174, 41.381] },
       { scenarioId: 'f700664e-f480-4dc7-97b0-d367664a19a4', coordinates: [2.151, 41.401] },
+      { scenarioId: '8723cc31-29ea-42a5-8f55-fc93dcdd6db1', coordinates: [2.168, 41.387] },
     ],
   },
 ]

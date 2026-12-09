@@ -110,6 +110,8 @@ def test_provider_failure_does_not_create_voice_session(failure, detail, retry_a
     (UUID("cccc02aa-d048-4550-91c9-c84bfbac8208"), "Charon", "Use everyday Rioplatense Spanish"),
     (UUID("9a14c8ba-1ebe-4ef6-b690-628a24e4a956"), "Aoede", "Use everyday Colombian Spanish"),
     (UUID("04ec162f-654f-4f66-9fb3-d588e221ddd6"), "Achird", "Use everyday Colombian Spanish"),
+    (UUID("8723cc31-29ea-42a5-8f55-fc93dcdd6db1"), "Aoede", "Use everyday Spanish from Spain"),
+    (UUID("5147fd2e-e4af-4a3c-8b43-a2be7c60e48f"), "Kore", "Use everyday Colombian Spanish"),
 ])
 def test_live_session_start_finish_and_owner_scope(scenario_id, voice, spanish_variety):
     session = {}

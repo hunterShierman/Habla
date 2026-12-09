@@ -19,7 +19,7 @@ export function LevelProgress({ profile }: { profile: Profile }) {
         <span className="text-[11px] whitespace-nowrap text-(--dash-muted)">{xp} total XP</span>
       </div>
       <div className="dash-level-map">
-        <svg className="dash-level-route" viewBox="0 0 560 220" preserveAspectRatio="none" aria-hidden="true">
+        <svg className="dash-level-route" viewBox="0 0 560 220" aria-hidden="true">
           {routeProgress > 0 && (
             <path d={practiceRoute} pathLength={100} strokeWidth={6} strokeDasharray={`${routeProgress} 100`} />
           )}
@@ -31,8 +31,8 @@ export function LevelProgress({ profile }: { profile: Profile }) {
             </>
           )}
           <g transform="translate(504 64)">
-            <path className="dash-level-destination" d="M0 0C-5-8-15-14-15-23a15 12 0 0 1 30 0C15-14 5-8 0 0Z" stroke="white" strokeWidth={2} />
-            <circle cy={-23} r={4} fill="white" />
+            <path className="dash-level-destination" d="M0 0C-4-5-10-12-10-19a10 10 0 0 1 20 0C10-12 4-5 0 0Z" stroke="white" strokeWidth={1.75} strokeLinejoin="round" />
+            <circle cy={-19} r={3.5} fill="white" />
           </g>
         </svg>
         <strong className="dash-level-marker">Level {level}</strong>
