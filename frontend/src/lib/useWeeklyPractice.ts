@@ -3,12 +3,14 @@ import { MOCK_MODE } from '@/lib/supabase'
 import { requestWeeklyPractice } from '@/lib/weeklyPractice'
 import type { WeeklyPracticeSummary } from '@/lib/weeklyPractice'
 import { useAuthStore } from '@/store/authStore'
+import { GUEST_MODE, guestWeeklyPractice } from '@/lib/guest'
 
 export function useWeeklyPractice(profileId: string) {
   const [summary, setSummary] = useState<WeeklyPracticeSummary>()
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [settled, setSettled] = useState(false)
+  const guestGoal = useAuthStore(state => state.profile?.weekly_goal_minutes ?? 30)
 
   useEffect(() => {
     if (MOCK_MODE) return
@@ -28,7 +30,7 @@ export function useWeeklyPractice(profileId: string) {
   }, [attempt, profileId])
 
   return {
-    summary,
+    summary: GUEST_MODE ? guestWeeklyPractice(guestGoal) : summary,
     failed,
     settled: MOCK_MODE || settled,
     retry() {

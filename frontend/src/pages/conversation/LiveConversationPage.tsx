@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { GeminiLive } from '@/lib/geminiLive'
 import { liveRequest, scenarioAsset } from '@/lib/liveSessions'
+import { GUEST_MODE, guestRemaining } from '@/lib/guest'
 import type { LiveScenario, LiveSession, LiveTurn } from '@/lib/liveSessions'
 import { scenarioTitle } from '@/lib/scenarioTitle'
 import { useLiveScenarios } from '@/lib/useLiveScenarios'
@@ -142,6 +143,10 @@ function LiveAttempt({ scenario }: { scenario: LiveScenario }) {
 
   async function start() {
     if (active.current) return
+    if (GUEST_MODE && !guestRemaining()) {
+      setNotice('You’ve used both guest conversations.')
+      return
+    }
     setNotice('')
     setTurns([])
     setLiveCaption('')
@@ -183,7 +188,17 @@ function LiveAttempt({ scenario }: { scenario: LiveScenario }) {
         }
         queueTurn(attempt, turn)
       },
-      disconnected() { finish(attempt, 'abandoned') },
+      disconnected(atCapacity) {
+        if (GUEST_MODE && atCapacity && !attempt.cancelled && !attempt.ended) {
+          stop(attempt, 'abandoned')
+          void persistEnd(attempt).catch(() => undefined)
+          active.current = null
+          setPhase('idle')
+          setNotice('The live demo is at capacity. Please try again later.')
+          return
+        }
+        finish(attempt, 'abandoned')
+      },
       completed() { finish(attempt, 'completed') },
     })
     const attempt: Attempt = {

@@ -6,6 +6,7 @@ import { scenarioAsset } from '@/lib/liveSessions'
 import { MOCK_SCENARIOS } from '@/lib/mockData'
 import { scenarioTitle } from '@/lib/scenarioTitle'
 import { MOCK_MODE } from '@/lib/supabase'
+import { GUEST_MODE } from '@/lib/guest'
 import { useLiveScenarios } from '@/lib/useLiveScenarios'
 import { cities, type City } from './cities'
 import { CityMap } from './CityMap'
@@ -18,7 +19,7 @@ function CityScenarios({ city }: { city: City }) {
   const handlePreviewChange = useCallback((scenarioId: string, open: boolean) => {
     setActiveScenarioId(current => open ? scenarioId : current === scenarioId ? undefined : current)
   }, [])
-  const catalog = MOCK_MODE ? MOCK_SCENARIOS : scenarios
+  const catalog = MOCK_MODE && !GUEST_MODE ? MOCK_SCENARIOS : scenarios
   const pins = useMemo(() => {
     return city.pins.flatMap(pin => {
       const scenario = catalog.find(item => item.id === pin.scenarioId)

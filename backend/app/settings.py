@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     gemini_live_model: str = "gemini-3.8-live"
     gemini_coach_model: str = "gemini-3.8-flash"
+    guest_mode: bool = False
+    guest_signing_key: SecretStr | None = None
     demo_usage_enabled: bool = False
     demo_daily_voice_cap: int = Field(default=50, ge=1)
     supabase_demo_service_role_key: SecretStr | None = None
@@ -34,6 +36,10 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_supabase_configuration(self) -> "Settings":
         """Require Supabase URL and publishable key together when configured."""
+        if self.guest_mode and (
+            not self.guest_signing_key or len(self.guest_signing_key.get_secret_value()) < 32
+        ):
+            raise ValueError("Guest mode requires HABLA_GUEST_SIGNING_KEY of at least 32 characters.")
         if bool(self.supabase_url) != (self.supabase_publishable_key is not None):
             raise ValueError(
                 "HABLA_SUPABASE_URL and HABLA_SUPABASE_PUBLISHABLE_KEY "

@@ -9,7 +9,7 @@ from time import monotonic
 
 import httpx
 
-from app.errors import Unavailable
+from app.errors import RateLimited, Unavailable
 from app.schemas.feedback import CoachFeedback, EvidenceTurn
 from app.scenarios import Scenario
 from app.settings import Settings
@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 async def _provider_json(
     client: httpx.AsyncClient, url: str, *, key: str, feature: str, timeout: float, payload: dict,
-    operation: str, model: str, retry_unavailable: bool = False,
+    operation: str, model: str, retry_unavailable: bool = False, guest: bool = False,
 ):
     started = monotonic()
     request_headers = {"x-goog-api-key": key}
@@ -58,6 +58,8 @@ async def _provider_json(
             "Gemini HTTP error operation=%s model=%s upstream_status=%d elapsed_ms=%d retry_after_s=%s",
             operation, model, status, (monotonic() - started) * 1000, headers and retry_after,
         )
+        if status == 429 and guest:
+            raise RateLimited("The live demo is at capacity. Please try again later.", headers=headers) from error
         detail = (
             f"{feature} is busy. Wait a moment and try again."
             if status == 429 else f"{feature} is temporarily unavailable. Try again."
@@ -123,12 +125,12 @@ def scenario_setup(scenario: Scenario, model: str) -> dict:
     }
 
 
-async def mint_token(client: httpx.AsyncClient, key: str, setup: dict, duration: int) -> str:
+async def mint_token(client: httpx.AsyncClient, key: str, setup: dict, duration: int, *, guest: bool = False) -> str:
     now = datetime.now(UTC)
     result = await _provider_json(
         client, "https://generativelanguage.googleapis.com/v1beta/auth_tokens",
         key=key, feature="Voice practice", timeout=5,
-        operation="mint_live_token", model=setup["model"],
+        operation="mint_live_token", model=setup["model"], guest=guest,
         payload={
             "uses": 1,
             "newSessionExpireTime": (now + timedelta(seconds=45)).isoformat(),
@@ -162,6 +164,7 @@ async def grade(
         f"https://generativelanguage.googleapis.com/v1beta/models/{settings.gemini_coach_model}:generateContent",
         key=settings.gemini_api_key.get_secret_value(), feature="Feedback", timeout=60,
         operation="generate_feedback", model=settings.gemini_coach_model, retry_unavailable=True,
+        guest=settings.guest_mode,
         payload={
             "systemInstruction": {"parts": [{"text": instruction}]},
             "contents": [{"role": "user", "parts": [{"text": json.dumps({

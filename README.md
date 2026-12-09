@@ -4,6 +4,35 @@ Habla helps learners with a foundation in Spanish practice speaking alongside
 a class or independent study. Learners choose a short roleplay, speak with an
 AI character, and review feedback on that conversation.
 
+## Deploy the guest demo on Vercel
+
+Import this repository as two Vercel projects, one with root directory
+`backend/` (FastAPI) and one with root directory `frontend/` (Vite). The guest
+demo starts at the landing page. **Start speaking** opens the practice dashboard.
+The current tab keeps the guest’s history, profile preferences, transcript, and
+feedback. Guests get two voice starts per tab, including across refreshes.
+Gemini's project quota limits total provider usage.
+
+Set these backend environment variables, then deploy and check `/health`:
+
+| Variable | Value |
+| --- | --- |
+| `HABLA_GUEST_MODE` | `true` |
+| `HABLA_APP_ENV` | `production` |
+| `HABLA_GUEST_SIGNING_KEY` | A random secret of at least 32 characters |
+| `HABLA_GEMINI_API_KEY` | Key from the Gemini Free Tier project with billing disabled |
+| `HABLA_CORS_ORIGINS` | JSON array with the frontend origin, such as `["https://habla-guest.vercel.app"]` |
+
+Set `VITE_HABLA_GUEST_MODE=true` and `VITE_API_URL` to the backend HTTPS origin in
+the frontend project. Deploy the frontend. If its actual origin differs from the
+one in `HABLA_CORS_ORIGINS`, update that variable and redeploy the backend. The
+Vite project includes the rewrite needed for refreshing dashboard and recap URLs.
+
+The guest deployment uses Gemini and browser storage. Keep both guest mode flags
+off to run the authenticated Supabase app. Its authentication and database setup
+are described below. Before sharing the site, test microphone access, one complete
+conversation, and generated feedback from a private browser window.
+
 ## Product scope
 
 Each practice session follows three steps:

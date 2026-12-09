@@ -9,6 +9,7 @@ import { MOCK_SCENARIOS } from '@/lib/mockData'
 import { listLiveScenarios, scenarioAsset } from '@/lib/liveSessions'
 import type { LiveScenario } from '@/lib/liveSessions'
 import { useTrialBalance } from '@/lib/useTrialBalance'
+import { GUEST_MODE, guestHistory } from '@/lib/guest'
 import type { Scenario } from '@/types'
 import './ScenarioDetailPage.css'
 
@@ -39,6 +40,20 @@ export function ScenarioDetailPage() {
     setLoading(true)
     setError('')
     async function load() {
+      if (GUEST_MODE) {
+        try {
+          const scenes = await listLiveScenarios(controller.signal)
+          if (controller.signal.aborted) return
+          setScenario(scenes.find(item => item.id === id))
+          setAttempts(guestHistory().filter(item => item.scenario_id === id && item.ended_at)
+            .map(item => ({ ...item, session_feedback: item.feedback ? { result: item.feedback } : null })))
+        } catch (failure) {
+          if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'Could not load this scenario.')
+        } finally {
+          if (!controller.signal.aborted) setLoading(false)
+        }
+        return
+      }
       if (MOCK_MODE) {
         setScenario(MOCK_SCENARIOS.find(item => item.id === id))
         setAttempts([])

@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { GUEST_MODE, guestFeedback, guestRecap } from '@/lib/guest'
 
 export const dimensionLabels = {
   staying_in_role: 'Staying in Role',
@@ -66,11 +67,13 @@ interface SavedRecap extends RecapSession {
   can_generate_feedback: boolean
 }
 
-export function requestRecap(sessionId: string, signal: AbortSignal) {
+export async function requestRecap(sessionId: string, signal: AbortSignal): Promise<SavedRecap> {
+  if (GUEST_MODE) return guestRecap(sessionId)
   return sessionRequest<SavedRecap>(sessionId, 'recap', 'GET', signal, 12_000)
 }
 
 export function requestFeedback(sessionId: string, signal: AbortSignal) {
+  if (GUEST_MODE) return guestFeedback(sessionId)
   return sessionRequest<SessionFeedback>(sessionId, 'feedback', 'POST', signal, 90_000)
 }
 

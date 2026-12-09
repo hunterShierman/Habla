@@ -2,6 +2,7 @@ import { scenarioTitle } from '@/lib/scenarioTitle'
 import { useCallback, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { MOCK_MODE } from '@/lib/supabase'
+import { GUEST_MODE } from '@/lib/guest'
 import { MOCK_SCENARIOS } from '@/lib/mockData'
 import { useConversationStore } from '@/store/conversationStore'
 import { SESSION_DURATION_SECONDS } from '@/types'
@@ -20,7 +21,7 @@ const demoButton = 'conv-btn inline-flex cursor-pointer items-center gap-2 round
  */
 export function ConversationPage() {
   const { id } = useParams()
-  if (!MOCK_MODE) return <LiveConversationPage key={id} />
+  if (GUEST_MODE || !MOCK_MODE) return <LiveConversationPage key={id} />
   return <DemoConversationPage key={id} />
 }
 

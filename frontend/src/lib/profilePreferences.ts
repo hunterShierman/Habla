@@ -1,6 +1,7 @@
 import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
 import type { Profile } from '@/types'
+import { GUEST_MODE, saveGuestProfile } from '@/lib/guest'
 
 export type PracticePreferencesUpdate = Pick<Profile, 'weekly_goal_minutes'>
 
@@ -26,6 +27,7 @@ export async function savePracticePreferences(
 
   const { profile, setProfile } = useAuthStore.getState()
   const nextProfile: Profile = { ...(profile?.id === currentProfile.id ? profile : currentProfile), ...updates }
+  if (GUEST_MODE) saveGuestProfile(nextProfile)
   if (profile?.id === currentProfile.id) setProfile(nextProfile)
   return nextProfile
 }

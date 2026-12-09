@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { listLiveScenarios } from '@/lib/liveSessions'
 import type { LiveScenario } from '@/lib/liveSessions'
 import { MOCK_MODE } from '@/lib/supabase'
+import { GUEST_MODE } from '@/lib/guest'
+
+const useMockScenarios = MOCK_MODE && !GUEST_MODE
 
 export function useLiveScenarios() {
   const [scenarios, setScenarios] = useState<LiveScenario[]>()
@@ -10,7 +13,7 @@ export function useLiveScenarios() {
   const [settled, setSettled] = useState(false)
 
   useEffect(() => {
-    if (MOCK_MODE) return
+    if (useMockScenarios) return
     const controller = new AbortController()
     listLiveScenarios(controller.signal).then(results => {
       if (!controller.signal.aborted) setScenarios(results)
@@ -24,8 +27,8 @@ export function useLiveScenarios() {
 
   return {
     scenarios: scenarios ?? [],
-    settled: MOCK_MODE || settled,
-    loading: !MOCK_MODE && !scenarios && !error,
+    settled: useMockScenarios || settled,
+    loading: !useMockScenarios && !scenarios && !error,
     error,
     retry() {
       setError('')

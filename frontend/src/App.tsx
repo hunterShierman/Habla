@@ -16,6 +16,7 @@ import { ScenarioDetailPage } from '@/pages/conversation/ScenarioDetailPage'
 import { LiveConversationPreview } from '@/pages/conversation/LiveConversationPage'
 import { FeedbackPage } from '@/pages/feedback/FeedbackPage'
 import { ProfilePage } from '@/pages/profile/ProfilePage'
+import { GUEST_MODE } from '@/lib/guest'
 
 const CityPage = lazy(() => import('@/pages/cities/CityPage'))
 
@@ -32,9 +33,11 @@ function AppRoutes() {
     <Routes>
       {/* Public */}
       <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      {GUEST_MODE ? <Route path="/login" element={<Navigate to="/dashboard" replace />} /> : <>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+      </>}
       {import.meta.env.DEV && <Route element={<AppLayout />}>
         <Route path="/scenarios/preview" element={<LiveConversationPreview />} />
         <Route path="/sessions/preview" element={<SessionRecapPreview />} />
@@ -60,7 +63,7 @@ function AppRoutes() {
       </Route>
 
       {/* Fallback */}
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<Navigate to={GUEST_MODE ? '/' : '/login'} replace />} />
     </Routes>
   )
 }

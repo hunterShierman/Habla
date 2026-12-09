@@ -4,6 +4,7 @@ import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
 import { MOCK_PROFILE } from '@/lib/mockData'
 import type { Profile } from '@/types'
+import { GUEST_MODE, guestProfile } from '@/lib/guest'
 
 /**
  * Initializes mock or Supabase authentication and subscribes to auth changes.
@@ -49,6 +50,13 @@ export function useAuthInit() {
   useEffect(() => {
     // MOCK_MODE: skip Supabase and inject a fake logged-in user
     if (MOCK_MODE) {
+      if (GUEST_MODE) {
+        const profile = guestProfile({ ...MOCK_PROFILE, id: 'guest', username: null, total_xp: 0, level: 1, conversations_used: 0 })
+        setUser({ id: profile.id } as never)
+        setProfile(profile)
+        setLoading(false)
+        return
+      }
       setUser({ id: MOCK_PROFILE.id, email: 'demo@habla.app' } as never)
       setProfile(MOCK_PROFILE)
       setLoading(false)

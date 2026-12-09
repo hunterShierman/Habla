@@ -15,6 +15,7 @@ from app.errors import (
     TrialExhausted, Unavailable,
 )
 from app.routes.coaching import router as coaching_router
+from app.routes.guest import router as guest_router
 from app.routes.live_sessions import router as live_sessions_router
 from app.routes.practice import router as practice_router
 from app.schemas.auth import AuthenticatedUser
@@ -86,10 +87,13 @@ def create_app(
         """Return the identity associated with a verified Supabase token."""
         return user
 
-    app.include_router(api_router)
-    app.include_router(live_sessions_router, prefix="/api")
-    app.include_router(coaching_router, prefix="/api")
-    app.include_router(practice_router, prefix="/api")
+    if app_settings.guest_mode:
+        app.include_router(guest_router, prefix="/api")
+    else:
+        app.include_router(api_router)
+        app.include_router(live_sessions_router, prefix="/api")
+        app.include_router(coaching_router, prefix="/api")
+        app.include_router(practice_router, prefix="/api")
 
     @app.exception_handler(BackendError)
     async def handle_backend_error(request: Request, error: BackendError) -> JSONResponse:

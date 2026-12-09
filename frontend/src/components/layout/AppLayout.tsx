@@ -3,6 +3,7 @@ import { AudioLines, ChevronDown, LogOut } from 'lucide-react'
 import { toast } from 'sonner'
 import { supabase, MOCK_MODE } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
+import { GUEST_MODE } from '@/lib/guest'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -32,6 +33,10 @@ export function AppLayout() {
    * @returns A promise that resolves after sign-out handling completes.
    */
   async function handleSignOut() {
+    if (GUEST_MODE) {
+      navigate('/')
+      return
+    }
     if (MOCK_MODE) {
       reset()
       navigate('/login')
@@ -46,7 +51,7 @@ export function AppLayout() {
     navigate('/login')
   }
 
-  const displayName = profile?.username?.trim() || user?.email || 'Account'
+  const displayName = profile?.username?.trim() || user?.email || (GUEST_MODE ? 'Guest' : 'Account')
   const initial = Array.from(displayName)[0]?.toLocaleUpperCase() ?? '?'
   const isSessionPage = /^\/sessions\/[^/]+(?:\/xp)?\/?$/i.test(location.pathname)
   const isPracticeActive =
@@ -127,7 +132,7 @@ export function AppLayout() {
                 <DropdownMenuGroup>
                   <DropdownMenuItem variant="destructive" onClick={handleSignOut}>
                     <LogOut />
-                    Sign out
+                    {GUEST_MODE ? 'Back to home' : 'Sign out'}
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>

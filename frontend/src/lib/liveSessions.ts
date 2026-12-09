@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { GUEST_MODE, guestLiveRequest } from '@/lib/guest'
 
 export interface LiveScenario {
   id: string
@@ -44,6 +45,7 @@ export async function liveRequest<T = void>(
   path = '',
   options: RequestInit = {},
 ): Promise<T> {
+  if (GUEST_MODE) return await guestLiveRequest(path, options) as T
   const { data } = await supabase.auth.getSession()
   if (!data.session) throw new Error('Sign in again to continue.')
   const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')

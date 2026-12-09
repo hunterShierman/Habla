@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { scenarioAsset } from '@/lib/liveSessions'
 import type { LiveScenario } from '@/lib/liveSessions'
 import { MOCK_MODE } from '@/lib/supabase'
+import { GUEST_MODE } from '@/lib/guest'
 import { useTrialBalance } from '@/lib/useTrialBalance'
 import { cn } from '@/lib/utils'
 
@@ -76,7 +77,7 @@ export function ScenarioPreviews({ scenarios }: { scenarios: LiveScenario[] }) {
   }))
   const cards = [
     ...liveCards.filter(card => card.featured),
-    ...(MOCK_MODE ? [{ id: undefined, image: 'images/scenario-1.png', scenario: cafePreview }] : []),
+    ...(MOCK_MODE && !GUEST_MODE ? [{ id: undefined, image: 'images/scenario-1.png', scenario: cafePreview }] : []),
     ...liveCards.filter(card => !card.featured),
   ]
   const topicOptions = [allTopics, ...new Set(cards.map(card => card.scenario.category))]

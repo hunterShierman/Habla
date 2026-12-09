@@ -11,6 +11,7 @@ import { MOCK_CONVERSATIONS, MOCK_FEEDBACK, MOCK_SCENARIOS } from '@/lib/mockDat
 import { savePracticePreferences } from '@/lib/profilePreferences'
 import { scenarioTitle } from '@/lib/scenarioTitle'
 import { useAuthStore } from '@/store/authStore'
+import { GUEST_MODE, guestHistory, saveGuestProfile } from '@/lib/guest'
 import type { Profile, Session } from '@/types'
 import './ProfilePage.css'
 
@@ -32,7 +33,9 @@ export function ProfilePage() {
 }
 
 function PracticeProfile({ profile }: { profile: Profile }) {
-  const [sessions, setSessions] = useState<RecentSession[] | null>(MOCK_MODE ? demoSessions : null)
+  const [sessions, setSessions] = useState<RecentSession[] | null>(() => GUEST_MODE
+    ? guestHistory().map(session => ({ ...session, scenarios: { title: session.scenario_title } }))
+    : MOCK_MODE ? demoSessions : null)
   const [sessionsFailed, setSessionsFailed] = useState(false)
   const [draft, setDraft] = useState<string>()
   const [saving, setSaving] = useState(false)
@@ -152,7 +155,7 @@ function PracticeProfile({ profile }: { profile: Profile }) {
                     const title = session.scenarios ? scenarioTitle(session.scenarios.title) : null
                     const date = sessionDate.format(new Date(session.started_at))
                     const feedbackUrl = session.status !== 'completed' ? null
-                      : !MOCK_MODE ? '/sessions/' + session.id
+                      : GUEST_MODE || !MOCK_MODE ? '/sessions/' + session.id
                       : session.id === MOCK_FEEDBACK.conversation_id ? '/feedback/' + session.id : null
 
                     return <tr key={session.id}>
@@ -195,7 +198,9 @@ function AccountSettings({ profile }: { profile: Profile }) {
       }
       const { profile: current, setProfile } = useAuthStore.getState()
       if (current?.id === profile.id) {
-        setProfile({ ...current, username })
+        const updated = { ...current, username }
+        if (GUEST_MODE) saveGuestProfile(updated)
+        setProfile(updated)
         setDraft(undefined)
         toast.success(username ? 'Display name saved.' : 'Display name cleared.')
       }
@@ -253,7 +258,7 @@ function AccountSettings({ profile }: { profile: Profile }) {
           onClick={handleSignOut}
           disabled={saving || signingOut}
         >
-          {signingOut ? 'Signing out…' : 'Sign out'}
+          {GUEST_MODE ? 'Back to home' : signingOut ? 'Signing out…' : 'Sign out'}
         </Button>
       </div>
     </section>

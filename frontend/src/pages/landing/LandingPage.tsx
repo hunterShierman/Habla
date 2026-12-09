@@ -1,5 +1,6 @@
 import { ArrowRight, AudioLines, CirclePlay } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { GUEST_MODE } from '@/lib/guest'
 import { cities } from '@/pages/cities/cities'
 import '@/pages/cities/postcardArtwork.css'
 import './LandingPage.css'
@@ -32,7 +33,7 @@ export function LandingPage() {
           </Link>
           <div className="lp-nav-links">
             <a href="#how-it-works">How it works</a>
-            <Link to="/login">Sign in</Link>
+            {!GUEST_MODE && <Link to="/login">Sign in</Link>}
           </div>
         </nav>
       </header>
@@ -49,7 +50,7 @@ export function LandingPage() {
                 Practice real conversations with an AI partner and build confidence one conversation at a time.
               </p>
               <div className="lp-hero-actions">
-                <Link className="lp-btn-primary" to="/login">
+                <Link className="lp-btn-primary" to={GUEST_MODE ? '/dashboard' : '/login'}>
                   Start speaking
                   <ArrowRight aria-hidden="true" />
                 </Link>

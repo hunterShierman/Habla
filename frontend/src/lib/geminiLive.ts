@@ -17,7 +17,7 @@ interface LiveCallbacks {
   speaking: (value: boolean) => void
   caption?: (text: string) => void
   turn: (role: 'assistant' | 'user', text: string, partial: boolean) => void
-  disconnected: () => void
+  disconnected: (atCapacity?: boolean) => void
   completed: () => void
 }
 
@@ -95,19 +95,19 @@ export class GeminiLive {
         disconnect('message_handling_error')
       }
     }
-    const disconnect = (event: string, closeCode?: number) => {
+    const disconnect = (event: string, closeCode?: number, reason = '') => {
       if (this.closed) return
       report(event, closeCode)
-      this.callbacks.disconnected()
+      this.callbacks.disconnected(closeCode === 1013 || /quota|resource.exhausted|rate limit/i.test(reason))
     }
     socket.onerror = () => {
       if (this.closed) return
       socketErrored = true
       disconnect('socket_error')
     }
-    socket.onclose = ({ code }) => {
+    socket.onclose = ({ code, reason }) => {
       if (socketErrored && this.closed) report('socket_closed_after_error', code)
-      else disconnect('socket_closed', code)
+      else disconnect('socket_closed', code, reason)
     }
     this.setupTimeout = setTimeout(() => disconnect('setup_timeout'), 15_000)
   }
