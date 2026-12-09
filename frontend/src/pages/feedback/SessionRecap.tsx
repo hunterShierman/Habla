@@ -47,7 +47,7 @@ function SessionRecapContent({ sessionId, reward }: { sessionId: string; reward:
   const [sessionError, setSessionError] = useState('')
   const [feedbackError, setFeedbackError] = useState('')
   const [recapAttempt, setRecapAttempt] = useState(0)
-  const [generationAttempt, setGenerationAttempt] = useState(state?.generateFeedback === true ? 1 : 0)
+  const [generationAttempt, setGenerationAttempt] = useState(reward || state?.generateFeedback === true ? 1 : 0)
   const [playXpReward] = useState(reward && state?.generateFeedback === true)
   const [transcriptAttempt, setTranscriptAttempt] = useState(0)
   const [turns, setTurns] = useState<Transcript['turns']>()
@@ -109,13 +109,16 @@ function SessionRecapContent({ sessionId, reward }: { sessionId: string; reward:
 
   const generating = canGenerate && generationAttempt > 0 && !feedbackError
   const retryRecap = () => { setSessionError(''); setRecapAttempt(value => value + 1) }
+  const onGenerate = canGenerate ? () => { setFeedbackError(''); setGenerationAttempt(value => value + 1) } : undefined
   if (reward) return <XpRewardView
     session={recap}
     feedbackPath={`/sessions/${sessionId}`}
-    playXpReward={playXpReward && Boolean(recap?.feedback)}
+    playXpReward={Boolean(recap?.feedback && (playXpReward || feedback))}
     sessionError={sessionError}
     onRetrySession={retryRecap}
-    generating={generating}
+    feedbackError={feedbackError}
+    onRetryFeedback={onGenerate}
+    generating={!sessionError && (!recap || generating || Boolean(feedback && !recap.feedback))}
   />
 
   return <RecapView
@@ -126,7 +129,7 @@ function SessionRecapContent({ sessionId, reward }: { sessionId: string; reward:
     feedbackError={feedbackError}
     generating={generating}
     onRetrySession={retryRecap}
-    onGenerate={canGenerate ? () => { setFeedbackError(''); setGenerationAttempt(value => value + 1) } : undefined}
+    onGenerate={onGenerate}
     turns={turns}
     transcriptError={transcriptError}
     onLoadTranscript={() => { setTranscriptError(''); setTranscriptAttempt(value => value + 1) }}
@@ -134,7 +137,10 @@ function SessionRecapContent({ sessionId, reward }: { sessionId: string; reward:
   />
 }
 
-export function XpRewardView({ session, feedbackPath, practicePath, playXpReward, generating, sessionError, onRetrySession }: {
+export function XpRewardView({
+  session, feedbackPath, practicePath, playXpReward, generating, sessionError, onRetrySession,
+  feedbackError, onRetryFeedback,
+}: {
   session?: RecapSession
   feedbackPath: string
   practicePath?: string
@@ -142,6 +148,8 @@ export function XpRewardView({ session, feedbackPath, practicePath, playXpReward
   generating?: boolean
   sessionError?: string
   onRetrySession?: () => void
+  feedbackError?: string
+  onRetryFeedback?: () => void
 }) {
   const award = session?.xp_earned ?? 0
   const scoreBonus = session?.xp_score_bonus
@@ -157,25 +165,31 @@ export function XpRewardView({ session, feedbackPath, practicePath, playXpReward
       <p>{sessionError}</p>
       <Button onClick={onRetrySession}>Try again</Button>
     </div>}
-    {!session && !sessionError && <p role="status">Loading your XP…</p>}
-    {award > 0 && total != null && total >= award && <PracticeXpReward
-      key={playXpReward ? 'animated' : 'static'}
-      award={award}
-      total={total}
-      scoreBonus={scoreBonus}
-      animate={Boolean(playXpReward)}
-    />}
-    {award > 0 && (total == null || total < award) && <p className="practice-xp-gain">+{award} XP</p>}
-    {session && award === 0 && <p>No XP earned for this session.</p>}
-    {generating && <p role="status">Preparing your feedback…</p>}
-    <nav className={recapActions} aria-label="After your session">
-      <Link to={feedbackPath} state={generating ? { generateFeedback: true } : undefined} className={buttonVariants({ size: 'lg', className: 'practice-xp-primary' })}>
-        View feedback
-      </Link>
-      {nextPractice && <Link to={nextPractice} className={buttonVariants({ size: 'lg', variant: 'outline' })}>
-        Practice again
-      </Link>}
-    </nav>
+    {generating ? <div className="grid min-h-[280px] place-content-center justify-items-center gap-3 text-center" role="status">
+      <span className="size-8 rounded-full border-[3px] border-(--atlas-paper-edge) border-t-(--xp-highlight) motion-safe:animate-[spin_800ms_linear_infinite]" aria-hidden="true" />
+      <p>Calculating your score…</p>
+    </div> : <>
+      {award > 0 && total != null && total >= award && !feedbackError && !sessionError
+        ? <PracticeXpReward
+          award={award}
+          total={total}
+          scoreBonus={scoreBonus}
+          animate={Boolean(playXpReward)}
+        />
+        : award > 0 && <p className="practice-xp-gain">+{award} XP</p>}
+      {session && award === 0 && <p>No XP earned for this session.</p>}
+      {feedbackError && <p role="alert">{feedbackError}</p>}
+      <nav className={recapActions} aria-label="After your session">
+        {feedbackError && onRetryFeedback
+          ? <Button size="lg" className="practice-xp-primary" onClick={onRetryFeedback}>Retry feedback</Button>
+          : <Link to={feedbackPath} className={buttonVariants({ size: 'lg', className: 'practice-xp-primary' })}>
+            View feedback
+          </Link>}
+        {nextPractice && <Link to={nextPractice} className={buttonVariants({ size: 'lg', variant: 'outline' })}>
+          Practice again
+        </Link>}
+      </nav>
+    </>}
   </div>
 }
 

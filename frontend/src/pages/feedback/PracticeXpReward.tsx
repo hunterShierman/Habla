@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { getPracticeLevel } from '@/lib/practiceLevel'
 import './PracticeXpReward.css'
 
+const START_DELAY_MS = 500
 const FILL_MS = 650
-const LEVEL_UP_HOLD_MS = 850
-const ROUTE_RESET_MS = 180
-const CARRYOVER_MS = 320
+const LEVEL_UP_HOLD_MS = 1_000
+const NEXT_LEVEL_HOLD_MS = 1_000
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 const ROUTE = 'M56 150 C130 150, 150 52, 235 58 S335 150, 405 140 S470 70, 504 64'
 
@@ -22,8 +22,10 @@ export function PracticeXpReward({ award, total, scoreBonus, animate = true }: {
   const before = getPracticeLevel(total - award)
   const after = getPracticeLevel(total)
   const leveledUp = after.level > before.level
-  const resetAt = FILL_MS + LEVEL_UP_HOLD_MS
-  const duration = leveledUp ? resetAt + ROUTE_RESET_MS + CARRYOVER_MS : FILL_MS
+  const arrivedAt = START_DELAY_MS + FILL_MS
+  const resetAt = arrivedAt + LEVEL_UP_HOLD_MS
+  const carryoverAt = resetAt + NEXT_LEVEL_HOLD_MS
+  const duration = leveledUp ? carryoverAt + (after.progress > 0 ? FILL_MS : 0) : arrivedAt
   const [elapsed, setElapsed] = useState(() =>
     !animate || window.matchMedia(REDUCED_MOTION).matches ? duration : 0,
   )
@@ -41,53 +43,53 @@ export function PracticeXpReward({ award, total, scoreBonus, animate = true }: {
       if (time < duration) frame = requestAnimationFrame(tick)
     }
 
-    function stopForReducedMotion() {
+    function finishForReducedMotion() {
       if (!preference.matches) return
       cancelAnimationFrame(frame)
       setElapsed(duration)
     }
 
     if (!preference.matches) frame = requestAnimationFrame(tick)
-    preference.addEventListener('change', stopForReducedMotion)
+    preference.addEventListener('change', finishForReducedMotion)
     return () => {
       cancelAnimationFrame(frame)
-      preference.removeEventListener('change', stopForReducedMotion)
+      preference.removeEventListener('change', finishForReducedMotion)
     }
   }, [animate, duration])
 
   const time = animate ? elapsed : duration
-  const reachedNewLevel = leveledUp && time >= resetAt
-  const celebrating = leveledUp && time >= FILL_MS && !reachedNewLevel
-  const routeOpacity = leveledUp ? Math.min(1, Math.abs(time - resetAt) / ROUTE_RESET_MS) : 1
+  const reachedNewLevel = leveledUp && time >= arrivedAt
+  const nextRoute = leveledUp && time >= resetAt
+  const celebrating = reachedNewLevel && !nextRoute
   const target = leveledUp ? before.threshold : after.progress
-  const progress = reachedNewLevel
-    ? after.progress * fill(Math.max(0, time - resetAt - ROUTE_RESET_MS), CARRYOVER_MS)
-    : before.progress + (target - before.progress) * fill(time, FILL_MS)
-  const threshold = reachedNewLevel ? after.threshold : before.threshold
-  const level = celebrating || reachedNewLevel ? after.level : before.level
-  const routeLevel = reachedNewLevel ? after.level : before.level
-  const completed = Math.floor(progress)
-  const percent = 100 * progress / threshold
+  const routeProgress = nextRoute
+    ? after.progress * fill(Math.max(0, time - carryoverAt), FILL_MS)
+    : before.progress + (target - before.progress) * fill(Math.max(0, time - START_DELAY_MS), FILL_MS)
+  const route = nextRoute ? after : before
+  const percent = 100 * routeProgress / route.threshold
+  const level = reachedNewLevel ? after.level : before.level
+  const completed = Math.floor(routeProgress)
 
-  return <section className="practice-xp-reward">
+  return <section className="practice-xp-reward" data-animate={animate}>
     <p className="sr-only" role="status">
       {leveledUp ? `Level up! You reached Level ${after.level}.` : `Level ${after.level}.`}
       {' '}{award} XP earned. {after.progress} of {after.threshold} XP toward Level {after.level + 1}.
     </p>
-    <div className="practice-xp-heading" aria-hidden="true">
-      <div className="practice-xp-level">
-        <strong>Level {level}</strong>
-        {leveledUp && time >= FILL_MS && <span className="practice-xp-level-up">Level up</span>}
-      </div>
-      <span className="practice-xp-total practice-xp-gain">+{award} XP</span>
+    <div className="practice-xp-level" aria-hidden="true">
+      <strong>Level {level}</strong>
+      {leveledUp && <span
+        className="practice-xp-congrats"
+        data-visible={reachedNewLevel}
+        data-animate={animate}
+      >Congrats, you leveled up!</span>}
     </div>
     <svg className="practice-xp-map" viewBox="0 0 560 220" aria-hidden="true">
-      <g opacity={routeOpacity}>
+      <g>
         {percent > 0 && <path d={ROUTE} pathLength="100" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${percent} 100`} />}
         <rect x="463" y="78" width="82" height="26" rx="13" fill="white" />
-        <text x="504" y="96" textAnchor="middle">Level {routeLevel + 1}</text>
+        <text x="504" y="96" textAnchor="middle">Level {route.level + 1}</text>
         <rect x="15" y="163" width="82" height="28" rx="14" fill="white" />
-        <text x="56" y="182" textAnchor="middle">Level {routeLevel}</text>
+        <text x="56" y="182" textAnchor="middle">Level {route.level}</text>
         <circle r="8" fill="currentColor" stroke="white" strokeWidth="3" style={{
           offsetPath: `path("${ROUTE}")`, offsetDistance: `${percent}%`,
         }} />
@@ -103,12 +105,15 @@ export function PracticeXpReward({ award, total, scoreBonus, animate = true }: {
       </g>
     </svg>
     <div className="practice-xp-progress-label" aria-hidden="true">
-      <strong>{threshold - completed} XP to level {routeLevel + 1}</strong>
-      <span>{completed} / {threshold} XP</span>
+      <strong>{route.threshold - completed} XP to level {route.level + 1}</strong>
+      <span>{completed} / {route.threshold} XP</span>
     </div>
-    {scoreBonus != null && <dl className="practice-xp-breakdown">
-      <div><dt>Completed the conversation</dt><dd className="practice-xp-gain">+{award - scoreBonus} XP</dd></div>
-      <div><dt>Score bonus</dt><dd className="practice-xp-gain">+{scoreBonus} XP</dd></div>
-    </dl>}
+    <dl className="practice-xp-breakdown">
+      {scoreBonus != null && <>
+        <div><dt>Completed the conversation</dt><dd className="practice-xp-gain">+{award - scoreBonus} XP</dd></div>
+        <div><dt>Score bonus</dt><dd className="practice-xp-gain">+{scoreBonus} XP</dd></div>
+      </>}
+      <div className="practice-xp-breakdown-total"><dt>Total</dt><dd className="practice-xp-gain">+{award} XP</dd></div>
+    </dl>
   </section>
 }

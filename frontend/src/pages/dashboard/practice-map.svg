@@ -29,6 +29,7 @@
 <path d="M-20 70 L580 160" fill="none" stroke="#fbe9b8" stroke-width="10" stroke-linecap="round" />
 <path d="M-10 207 C100 190, 200 218, 320 205 S490 190, 570 202" fill="none" stroke="#a9ced6" stroke-width="30" stroke-linecap="round" />
 <path d="M-10 207 C100 190, 200 218, 320 205 S490 190, 570 202" fill="none" stroke="#c4e2e8" stroke-width="26" stroke-linecap="round" />
+<path d="M-10 207 C100 190, 200 218, 320 205 S490 190, 570 202 V220 H-10 Z" fill="#c4e2e8" />
 <g transform="translate(28 26)">
 <circle r="14" fill="#ffffff" stroke="#c8d9d3" stroke-width="2" />
 <path d="M0 -10 L3 0 L0 10 L-3 0Z" fill="#1f4e5a" />

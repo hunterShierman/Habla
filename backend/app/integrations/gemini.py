@@ -2,6 +2,7 @@
 
 import json
 import logging
+from asyncio import sleep
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from time import monotonic
@@ -19,11 +20,27 @@ logger = logging.getLogger(__name__)
 
 async def _provider_json(
     client: httpx.AsyncClient, url: str, *, key: str, feature: str, timeout: float, payload: dict,
-    operation: str, model: str,
+    operation: str, model: str, retry_unavailable: bool = False,
 ):
     started = monotonic()
+    request_headers = {"x-goog-api-key": key}
     try:
-        response = await client.post(url, headers={"x-goog-api-key": key}, timeout=timeout, json=payload)
+        response = await client.post(url, headers=request_headers, timeout=timeout, json=payload)
+        if retry_unavailable and response.status_code == 503:
+            retry_after = response.headers.get("Retry-After", "").strip()
+            delay = 0.75
+            if retry_after:
+                # Retry in place only when the provider permits a short wait.
+                delay = max(delay, float(retry_after)) if retry_after.isascii() and retry_after.isdecimal() else 3
+            if delay <= 2 and monotonic() - started + delay < timeout:
+                logger.warning(
+                    "Retrying Gemini request operation=%s model=%s upstream_status=503 delay_s=%.2f",
+                    operation, model, delay,
+                )
+                await sleep(delay)
+                remaining = timeout - (monotonic() - started)
+                if remaining > 0:
+                    response = await client.post(url, headers=request_headers, timeout=remaining, json=payload)
         response.raise_for_status()
     except httpx.TimeoutException as error:
         logger.warning(
@@ -144,7 +161,7 @@ async def grade(
         client,
         f"https://generativelanguage.googleapis.com/v1beta/models/{settings.gemini_coach_model}:generateContent",
         key=settings.gemini_api_key.get_secret_value(), feature="Feedback", timeout=60,
-        operation="generate_feedback", model=settings.gemini_coach_model,
+        operation="generate_feedback", model=settings.gemini_coach_model, retry_unavailable=True,
         payload={
             "systemInstruction": {"parts": [{"text": instruction}]},
             "contents": [{"role": "user", "parts": [{"text": json.dumps({

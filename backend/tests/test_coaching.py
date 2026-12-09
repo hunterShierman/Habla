@@ -18,12 +18,14 @@ OTHER = "00000000-0000-4000-8000-000000000002"
 
 @pytest.mark.parametrize(("scenario_id", "failure"), [
     (CAFE_ID, None), (CAFE_ID, "timeout"), (CAFE_ID, "json"), (CAFE_ID, "quote"),
-    (CAFE_ID, "rate limit"), (CAFE_ID, "outage"), (CAFE_ID, "incomplete"), (CAFE_ID, "demo limit"),
+    (CAFE_ID, "rate limit"), (CAFE_ID, "outage"), (CAFE_ID, "transient outage"),
+    (CAFE_ID, "long retry-after"), (CAFE_ID, "incomplete"), (CAFE_ID, "demo limit"),
     (CAFE_ID, "empty"), (CANTINA_ID, None), (OAXACA_MARKET_ID, None), (MEDELLIN_RENTAL_ID, None),
 ])
 def test_generation_retry_and_reuse(scenario_id, failure):
     scene = SCENARIOS[str(scenario_id)]
-    server_key = "sb_secret_test" if failure == "demo limit" else "demo-key"
+    demo_enabled = failure in {"demo limit", "transient outage"}
+    server_key = "sb_secret_test" if demo_enabled else "demo-key"
     state = {"result": None, "claim": None, "calls": 0, "failure": failure}
     quota_calls = []
     status = "completed"
@@ -49,6 +51,10 @@ def test_generation_retry_and_reuse(scenario_id, failure):
                 return httpx.Response(429, headers={"Retry-After": "20"}, text="provider diagnostic")
             if state["failure"] == "outage":
                 return httpx.Response(503, text="provider diagnostic")
+            if state["failure"] == "transient outage" and state["calls"] == 1:
+                return httpx.Response(503, text="provider diagnostic")
+            if state["failure"] == "long retry-after":
+                return httpx.Response(503, headers={"Retry-After": "20"})
             if state["failure"] == "incomplete":
                 return httpx.Response(200, json={"candidates": [{"finishReason": "MAX_TOKENS"}]})
             output = dict(payload)
@@ -89,7 +95,7 @@ def test_generation_retry_and_reuse(scenario_id, failure):
             return httpx.Response(200, json=True)
         assert path.endswith("/finish_session_feedback")
         assert request.headers["apikey"] == server_key
-        assert request.headers.get("Authorization") == (None if failure == "demo limit" else "Bearer demo-key")
+        assert request.headers.get("Authorization") == (None if demo_enabled else "Bearer demo-key")
         assert body["p_user_id"] == OWNER
         assert body["p_claim_id"] == state["claim"]
         state.update(result=body["p_result"], claim=None)
@@ -97,7 +103,7 @@ def test_generation_retry_and_reuse(scenario_id, failure):
 
     app = create_app(Settings(_env_file=None, supabase_url="https://supabase.test",
                              supabase_publishable_key="key", gemini_api_key="test",
-                             demo_usage_enabled=failure == "demo limit", supabase_demo_service_role_key=server_key),
+                             demo_usage_enabled=demo_enabled, supabase_demo_service_role_key=server_key),
                      auth_transport=httpx.MockTransport(upstream))
     path = f"/api/sessions/{SESSION}/feedback"
     recap_path = f"/api/sessions/{SESSION}/recap"
@@ -134,15 +140,16 @@ def test_generation_retry_and_reuse(scenario_id, failure):
             "quote": "Feedback could not be generated. Try again.",
             "rate limit": "Feedback is busy. Wait a moment and try again.",
             "outage": "Feedback is temporarily unavailable. Try again.",
+            "long retry-after": "Feedback is temporarily unavailable. Try again.",
             "incomplete": "Feedback was incomplete or unreadable. Try generating it again.",
         }
         if failure in expected_errors:
             failed = client.post(path, headers=headers)
             assert failed.status_code == 503
             assert failed.json() == {"detail": expected_errors[failure]}
-            assert failed.headers.get("Retry-After") == ("20" if failure == "rate limit" else None)
+            assert failed.headers.get("Retry-After") == ("20" if failure in {"rate limit", "long retry-after"} else None)
             assert state["result"] is None and state["claim"] is None
-            assert state["calls"] == 1
+            assert state["calls"] == (2 if failure == "outage" else 1)
             assert client.get(recap_path, headers=headers).json()["can_generate_feedback"] is True
             state["failure"] = None
         result = client.post(path, headers=headers)
@@ -150,6 +157,8 @@ def test_generation_retry_and_reuse(scenario_id, failure):
         assert result.json()["overall_score"] == (None if failure == "empty" else 100)
         if failure == "empty":
             assert state["calls"] == 0
+        if failure == "transient outage":
+            assert state["calls"] == 2
         calls = state["calls"]
         recap = client.get(recap_path, headers=headers).json()
         assert recap["scenario_title"] == scene.title
@@ -166,4 +175,4 @@ def test_generation_retry_and_reuse(scenario_id, failure):
         assert client.get(path, headers=headers).status_code == 404
         assert client.post(path, headers=headers).status_code == 422
         assert state["calls"] == calls and state["claim"] is None
-        assert len(quota_calls) == (2 if failure == "demo limit" else 0)
+        assert len(quota_calls) == {"demo limit": 2, "transient outage": 1}.get(failure, 0)

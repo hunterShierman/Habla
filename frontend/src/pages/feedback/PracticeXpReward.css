@@ -12,8 +12,6 @@
   background: var(--atlas-paper-raised);
 }
 
-.practice-xp-heading,
-.practice-xp-level,
 .practice-xp-progress-label,
 .practice-xp-breakdown div {
   display: flex;
@@ -21,14 +19,16 @@
   gap: 12px;
 }
 
-.practice-xp-heading,
 .practice-xp-progress-label,
 .practice-xp-breakdown div {
   justify-content: space-between;
 }
 
 .practice-xp-level {
-  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .practice-xp-level strong,
@@ -40,29 +40,22 @@
 
 .practice-xp-level strong {
   font-size: clamp(1.75rem, 5vw, 2.5rem);
-}
-
-.practice-xp-level-up,
-.practice-xp-total {
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-weight: 700;
   white-space: nowrap;
 }
 
-.practice-xp-level-up {
-  color: #a2301a;
-  background: #fde3dc;
-  font-size: .75rem;
+.practice-xp-congrats {
+  color: #176b42;
+  font-size: clamp(.875rem, 2.5vw, 1.125rem);
+  font-weight: 700;
+  text-align: right;
+}
+
+.practice-xp-congrats[data-visible='false'] {
+  visibility: hidden;
 }
 
 .practice-xp-gain {
   color: #00843b;
-}
-
-.practice-xp-total {
-  background: #e6f8eb;
-  font-size: .9375rem;
 }
 
 .practice-xp-map {
@@ -114,12 +107,39 @@
   white-space: nowrap;
 }
 
+.practice-xp-breakdown-total {
+  font-weight: 700;
+}
+
+.practice-xp-breakdown-total:not(:first-child) {
+  padding-top: 8px;
+  border-top: 1px solid var(--atlas-paper-edge);
+}
+
 .practice-xp-burst {
   display: none;
   pointer-events: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .practice-xp-reward[data-animate='true'] {
+    animation: practice-xp-card-in 380ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  @keyframes practice-xp-card-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .practice-xp-congrats[data-visible='true'][data-animate='true'] {
+    animation: practice-xp-congrats-in 380ms ease-out both;
+  }
+
+  @keyframes practice-xp-congrats-in {
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   .practice-xp-burst {
     display: inline;
   }
