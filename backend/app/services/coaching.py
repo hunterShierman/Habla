@@ -41,6 +41,7 @@ class CoachingService:
             **session_metadata(session),
             "xp_earned": session["xp_earned"],
             "xp_total_after": session["xp_total_after"],
+            "xp_score_bonus": session["xp_score_bonus"],
             "feedback": SessionFeedback.model_validate_json(json.dumps(result)) if result is not None else None,
             "can_generate_feedback": completed and session["scenario_id"] in SCENARIOS,
         }
@@ -70,6 +71,7 @@ class CoachingService:
         scenario = SCENARIOS.get(session["scenario_id"])
         if scenario is None:
             raise Conflict("Feedback is unavailable for this scenario.")
+        self.feedback.require_writer()
 
         claim_id = uuid4()
         if not await self.feedback.claim(session_id, claim_id):

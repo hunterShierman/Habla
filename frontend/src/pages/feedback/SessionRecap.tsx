@@ -78,7 +78,10 @@ function SessionRecapContent({ sessionId }: { sessionId: string }) {
     async function generate() {
       try {
         const result = await requestFeedback(sessionId, controller.signal)
-        if (!controller.signal.aborted) setFeedback(result)
+        if (!controller.signal.aborted) {
+          setFeedback(result)
+          setRecapAttempt(value => value + 1)
+        }
       } catch (error) {
         if (controller.signal.aborted) return
         if (error instanceof FeedbackRequestError && error.status === 409 && Date.now() - started < 120_000) {
@@ -106,7 +109,7 @@ function SessionRecapContent({ sessionId }: { sessionId: string }) {
 
   return <RecapView
     session={recap}
-    playXpReward={playXpReward}
+    playXpReward={playXpReward && Boolean(recap?.feedback)}
     feedback={savedFeedback}
     sessionError={sessionError}
     feedbackError={feedbackError}
@@ -143,6 +146,7 @@ function RecapView({
   const [targetTurn, setTargetTurn] = useState<string>()
   const date = session?.started_at
   const award = session?.xp_earned ?? 0
+  const scoreBonus = session?.xp_score_bonus
   const xpTotal = session?.xp_total_after
   const showXpReward = playXpReward && award > 0 && xpTotal != null && xpTotal >= award
 
@@ -186,6 +190,10 @@ function RecapView({
         {date && <time dateTime={date}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))}</time>}
         {feedback && <span>Scenario difficulty · {feedback.assessment_cefr_level}</span>}
         {award > 0 && !showXpReward && <span>+{award} XP</span>}
+        {scoreBonus != null && <span>
+          {award - scoreBonus} XP for completing the conversation
+          {scoreBonus > 0 && ` + ${scoreBonus} XP score bonus`}
+        </span>}
       </div>
     </header>
     {showXpReward && <PracticeXpReward award={award} total={xpTotal} />}
@@ -286,7 +294,8 @@ export function SessionRecapPreview() {
   const xpTotal = state === 'level-up' ? 100 : state === 'xp' ? 50 : undefined
   const transcript: Transcript = {
     partner_name: 'Waiter',
-    xp_earned: xpTotal === undefined ? 0 : 50,
+    xp_earned: xpTotal === undefined ? 0 : 45,
+    xp_score_bonus: xpTotal === undefined ? null : 15,
     xp_total_after: xpTotal,
     status: 'completed', started_at: '2026-12-04T15:00:00Z', scenario_title: 'Order lunch at a café',
     turns: [

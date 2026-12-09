@@ -92,9 +92,16 @@ def create_app(
     app.include_router(practice_router, prefix="/api")
 
     @app.exception_handler(BackendError)
-    async def handle_backend_error(_: Request, error: BackendError) -> JSONResponse:
+    async def handle_backend_error(request: Request, error: BackendError) -> JSONResponse:
+        status = ERROR_STATUS[type(error)]
+        if status == 503:
+            route = request.scope.get("route")
+            logger.warning(
+                "Habla API unavailable method=%s route=%s error_type=%s",
+                request.method, getattr(route, "path", "unknown"), type(error).__name__,
+            )
         return JSONResponse(
-            status_code=ERROR_STATUS[type(error)],
+            status_code=status,
             content={"detail": str(error)},
             headers=error.headers,
         )

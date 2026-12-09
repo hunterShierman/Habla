@@ -62,9 +62,14 @@ def get_live_session_service(request: Request, sessions: Sessions, demo: Demo) -
 
 
 def get_coaching_service(request: Request, sessions: Sessions, rest: SupabaseRest, demo: Demo) -> CoachingService:
+    settings = request.app.state.settings
+    writer = None
+    if settings.supabase_demo_service_role_key:
+        key = settings.supabase_demo_service_role_key.get_secret_value()
+        writer = Postgrest(request.app.state.supabase_auth_client, settings.supabase_url, key, key)
     return CoachingService(
-        sessions, FeedbackRepository(rest),
-        request.app.state.settings, request.app.state.supabase_auth_client, demo,
+        sessions, FeedbackRepository(rest, sessions.user_id, writer),
+        settings, request.app.state.supabase_auth_client, demo,
     )
 
 

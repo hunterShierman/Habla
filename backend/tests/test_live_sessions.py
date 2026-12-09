@@ -44,6 +44,7 @@ def test_storage_failure_keeps_bearer_token_private(caplog):
     assert response.json() == {"detail": "Session storage is unavailable."}
     assert token not in str(response.headers)
     assert token not in caplog.text
+    assert "error_type=StorageUnavailable" in caplog.text
 
 
 @pytest.mark.parametrize(("failure", "detail", "retry_after"), [
@@ -52,7 +53,7 @@ def test_storage_failure_keeps_bearer_token_private(caplog):
     ("timeout", "Voice practice took too long. Try again.", None),
     ("malformed", "Voice practice returned an unexpected response. Try again.", None),
 ])
-def test_provider_failure_does_not_create_voice_session(failure, detail, retry_after):
+def test_provider_failure_does_not_create_voice_session(failure, detail, retry_after, caplog):
     def upstream(request: httpx.Request):
         path = request.url.path
         if path == "/auth/v1/user":
@@ -83,6 +84,15 @@ def test_provider_failure_does_not_create_voice_session(failure, detail, retry_a
     assert response.status_code == 503
     assert response.json() == {"detail": detail}
     assert response.headers.get("Retry-After") == retry_after
+    expected_log = {
+        "rate limit": "upstream_status=429",
+        "outage": "upstream_status=503",
+        "timeout": "error_type=ReadTimeout",
+        "malformed": "Gemini response missing live token",
+    }
+    assert expected_log[failure] in caplog.text
+    assert "provider diagnostic" not in caplog.text
+    assert "test-key" not in caplog.text
 
 
 @pytest.mark.parametrize(("scenario_id", "voice", "spanish_variety"), [

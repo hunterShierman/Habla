@@ -79,6 +79,8 @@ microphone access.
 Sign in, open **Order lunch at a café** on the dashboard, and select **Start
 conversation**. React streams audio directly to Gemini using a single-use
 token from FastAPI. Supabase stores the transcript and session outcome.
+Set the server-only `HABLA_SUPABASE_DEMO_SERVICE_ROLE_KEY` to enable saving
+feedback and awarding score bonuses, including when demo limits are disabled.
 
 ## Tests
 
@@ -101,6 +103,7 @@ these environment variables in the shell that runs pytest:
 - `HABLA_TEST_SUPABASE_URL` and `HABLA_TEST_SUPABASE_PUBLISHABLE_KEY`
 - `HABLA_TEST_SUPABASE_OWNER_EMAIL` and `HABLA_TEST_SUPABASE_OWNER_PASSWORD`
 - `HABLA_TEST_SUPABASE_OTHER_EMAIL` and `HABLA_TEST_SUPABASE_OTHER_PASSWORD`
+- `HABLA_TEST_SUPABASE_SERVICE_ROLE_KEY`
 
 From `backend/`, run `python -m pytest -m supabase`. These tests sign in through
 real Supabase Auth and verify session, transcript, and feedback persistence

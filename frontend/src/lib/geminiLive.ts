@@ -74,27 +74,49 @@ export class GeminiLive {
     if (this.closed) return
     const socket = new WebSocket(`${endpoint}?access_token=${encodeURIComponent(token)}`)
     this.socket = socket
+    const connectingSince = performance.now()
+    let socketErrored = false
+    const report = (event: string, closeCode?: number) => {
+      console.warn('[Habla] Gemini Live connection failure', {
+        event,
+        model,
+        stage: this.ready ? 'active' : 'setup',
+        elapsedMs: Math.round(performance.now() - connectingSince),
+        closeCode,
+      })
+    }
     socket.binaryType = 'arraybuffer'
     socket.onopen = () => this.send({ setup: { model } })
     socket.onmessage = ({ data }) => {
       try {
         const json = typeof data === 'string' ? data : new TextDecoder().decode(data)
-        this.receive(JSON.parse(json))
+        this.receive(JSON.parse(json), disconnect)
       } catch {
-        this.callbacks.disconnected()
+        disconnect('message_handling_error')
       }
     }
-    socket.onerror = socket.onclose = () => {
-      if (!this.closed) this.callbacks.disconnected()
+    const disconnect = (event: string, closeCode?: number) => {
+      if (this.closed) return
+      report(event, closeCode)
+      this.callbacks.disconnected()
     }
-    this.setupTimeout = setTimeout(() => this.callbacks.disconnected(), 15_000)
+    socket.onerror = () => {
+      if (this.closed) return
+      socketErrored = true
+      disconnect('socket_error')
+    }
+    socket.onclose = ({ code }) => {
+      if (socketErrored && this.closed) report('socket_closed_after_error', code)
+      else disconnect('socket_closed', code)
+    }
+    this.setupTimeout = setTimeout(() => disconnect('setup_timeout'), 15_000)
   }
 
   private send(message: object) {
     if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(message))
   }
 
-  private receive(message: ServerMessage) {
+  private receive(message: ServerMessage, disconnect: (event: string) => void) {
     if (this.closed) return
     if (message.setupComplete && !this.ready) {
       clearTimeout(this.setupTimeout)
@@ -103,7 +125,7 @@ export class GeminiLive {
       this.send({ realtimeInput: { text: 'Empieza la conversación con el saludo indicado para este escenario.' } })
     }
     if (message.goAway) {
-      this.callbacks.disconnected()
+      disconnect('server_go_away')
       return
     }
     if (message.toolCallCancellation?.ids.includes(this.endingCallId ?? '')) {

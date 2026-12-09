@@ -64,6 +64,7 @@ def test_generation_retry_and_reuse(scenario_id, failure):
                 session["session_feedback"] = {"result": state["result"]} if state["result"] else None
                 session["xp_earned"] = 50 if status == "completed" else 0
                 session["xp_total_after"] = 150 if status == "completed" else None
+                session["xp_score_bonus"] = None
             return httpx.Response(200, json=[session] if allowed else [])
         if path.endswith("/session_feedback"):
             return httpx.Response(200, json=[{"result": state["result"]}])
@@ -85,6 +86,8 @@ def test_generation_retry_and_reuse(scenario_id, failure):
             state["claim"] = body["p_claim_id"]
             return httpx.Response(200, json=True)
         assert path.endswith("/finish_session_feedback")
+        assert request.headers["Authorization"] == "Bearer demo-key"
+        assert body["p_user_id"] == OWNER
         assert body["p_claim_id"] == state["claim"]
         state.update(result=body["p_result"], claim=None)
         return httpx.Response(200, json=True)

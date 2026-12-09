@@ -19,6 +19,7 @@ pytestmark = pytest.mark.supabase
 
 CONFIG = (
     "URL", "PUBLISHABLE_KEY", "OWNER_EMAIL", "OWNER_PASSWORD", "OTHER_EMAIL", "OTHER_PASSWORD",
+    "SERVICE_ROLE_KEY",
 )
 
 
@@ -70,6 +71,7 @@ def project():
     settings = Settings(
         _env_file=None, app_env="test", supabase_url=config["URL"].rstrip("/"),
         supabase_publishable_key=config["PUBLISHABLE_KEY"], gemini_api_key="synthetic-key",
+        supabase_demo_service_role_key=config["SERVICE_ROLE_KEY"],
     )
     with httpx.Client(base_url=settings.supabase_url, headers={"apikey": config["PUBLISHABLE_KEY"]}) as db:
         accounts = []
@@ -83,7 +85,7 @@ def project():
 
 
 @pytest.mark.parametrize(("scenario_id", "outcome", "final_turns", "award"), [
-    (CAFE_ID, "completed", 2, 50),
+    (CAFE_ID, "completed", 2, 30),
     (CAFE_ID, "completed", 1, 0),
     (CANTINA_ID, "abandoned", 2, 0),
 ])
@@ -166,9 +168,14 @@ def test_session_persistence_and_isolation(project, scenario_id, outcome, final_
             assert pending["feedback"] is None and "turns" not in pending
             assert pending["can_generate_feedback"] == (outcome == "completed")
             assert pending["xp_earned"] == award
+            assert pending["xp_score_bonus"] == (0 if award else None)
             assert pending["xp_total_after"] == (initial_xp + award if award else None)
             assert rows("profiles", "id", owner_id, owner)[0]["total_xp"] == initial_xp + award
             assert calls == []
+            expect(db.post("/rest/v1/rpc/finish_session_feedback", headers=owner, json={
+                "p_session_id": session_id, "p_claim_id": str(uuid4()),
+                "p_result": {"overall_score": 100}, "p_user_id": owner_id,
+            }), 403)
             saved = None
             if outcome == "completed":
                 saved = expect(api.post(feedback, headers=owner), 200).json()
@@ -181,7 +188,12 @@ def test_session_persistence_and_isolation(project, scenario_id, outcome, final_
             assert session["scenario_id"] == str(scenario_id) and session["status"] == outcome
             assert session["turns"] == [{key: value for key, value in turn.items() if key != "sequence"} for turn in turns]
             assert rows("sessions", "id", session_id, owner)[0]["duration_seconds"] == 20
-            assert expect(fresh_api.get(recap, headers=owner), 200).json()["feedback"] == saved
+            persisted_recap = expect(fresh_api.get(recap, headers=owner), 200).json()
+            assert persisted_recap["feedback"] == saved
+            bonus = 10 if award else 0
+            assert persisted_recap["xp_earned"] == award + bonus
+            assert persisted_recap["xp_score_bonus"] == (bonus if award else None)
+            assert persisted_recap["xp_total_after"] == (initial_xp + award + bonus if award else None)
             assert rows("session_feedback", "session_id", session_id, other) == []
             expect(fresh_api.get(feedback, headers=other), 404)
             if saved:
@@ -191,7 +203,7 @@ def test_session_persistence_and_isolation(project, scenario_id, outcome, final_
             else:
                 assert rows("session_feedback", "session_id", session_id, owner) == []
                 assert calls == []
-            assert rows("profiles", "id", owner_id, owner)[0]["total_xp"] == initial_xp + award
+            assert rows("profiles", "id", owner_id, owner)[0]["total_xp"] == initial_xp + award + bonus
     finally:
         if session_id:
             expect(db.delete("/rest/v1/sessions", params={"id": f"eq.{session_id}"}, headers=owner), 204)
@@ -297,10 +309,10 @@ def test_concurrent_session_completions_add_both_awards(project):
             list(pool.map(finish, [*session_ids, session_ids[0]]))
 
         profile, = expect(db.get(profile_path, params={"id": f"eq.{owner_id}"}, headers=owner), 200).json()
-        assert profile["total_xp"] == initial_xp + 100
+        assert profile["total_xp"] == initial_xp + 60
         sessions = expect(db.get(sessions_path, params={"id": f"in.({','.join(session_ids)})"},
                                  headers=owner), 200).json()
-        assert sorted(session["xp_total_after"] for session in sessions) == [initial_xp + 50, initial_xp + 100]
+        assert sorted(session["xp_total_after"] for session in sessions) == [initial_xp + 30, initial_xp + 60]
     finally:
         for session_id in session_ids:
             expect(db.delete(sessions_path, params={"id": f"eq.{session_id}"}, headers=owner), 204)

@@ -46,7 +46,8 @@ class SessionRepository:
 
     async def get_owned_recap(self, session_id: UUID) -> dict:
         return await self._get_owned(
-            session_id, "status,started_at,ended_at,scenario_id,xp_earned,xp_total_after,session_feedback(result)",
+            session_id,
+            "status,started_at,ended_at,scenario_id,xp_earned,xp_total_after,xp_score_bonus,session_feedback(result)",
         )
 
     async def _get_owned(self, session_id: UUID, select: str) -> dict:
