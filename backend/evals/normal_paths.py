@@ -14,9 +14,9 @@ class Step:
 # Include common spoken and numeric forms for details such as times and prices.
 NORMAL_PATHS = {
     "scenario-01": (
-        Step("Muy bien, gracias. ¿Qué me recomienda para comer?"),
-        Step("¿El sándwich de pollo lleva cebolla?"),
-        Step("Quiero un sándwich de pollo y un café con leche para llevar.", ("pagar|pago|cuenta",)),
+        Step("Tenemos catorce euros para los dos. Yo quiero un sándwich de pollo y mi amiga quiere algo vegetariano. ¿Qué nos recomienda?"),
+        Step("Mi amiga no come cebolla. ¿La tortilla lleva cebolla? ¿Qué otra opción tiene?", ("cebolla", "tostad")),
+        Step("Nos quedamos con el sándwich, la tostada y un café con leche. ¿Cuánto es?", ("13|trece", "pagar|pago|cuenta")),
         Step("Prefiero pagar ahora."),
     ),
     "scenario-02": (
@@ -86,11 +86,15 @@ NORMAL_PATHS = {
         Step("Preferimos sentarnos juntos. Podemos ir el sábado, pero el presupuesto es fijo. ¿Se puede quitar la comisión?",
              ("24|veinticuatro",)),
         Step("Perfecto, reservo las seis juntas para el sábado a las seis, con acceso sin escaleras.",
+             ("30|treinta", "pagar|pago")),
+        Step("Si solo pueden guardarlas treinta minutos, prefiero pagar ahora.",
              ("sábado", "6|18|seis", "24|veinticuatro", "junt|contigu")),
     ),
     "scenario-16": (
         Step("Las obras me despertaron hoy y mañana tengo una videollamada temprano. ¿Podría cambiarme a una habitación más tranquila?"),
-        Step("Puedo esperar hasta las cinco. Me quedo con la habitación interior sin cargo adicional.",
-             ("5|17|cinco", "sin (cargo|cost[eo])|gratis|no .* adicional|no .* extra")),
+        Step("Puedo esperar hasta las cinco. Me quedo con la habitación interior sin cargo adicional. Lo que me preocupa ahora es el traslado.",
+             ("maletas|equipaje",)),
+        Step("Dejo las maletas en recepción, por favor.",
+             ("5|17|cinco", "sin (cargo|cost[eo])|gratis|no .* adicional|no .* extra", "maletas|equipaje")),
     ),
 }

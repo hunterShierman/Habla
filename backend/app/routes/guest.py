@@ -79,7 +79,10 @@ async def feedback(session_id: UUID, body: GuestFeedback, request: Request) -> S
         result = await grade(request.app.state.supabase_auth_client, settings, transcript, scenario)
     else:
         result = insufficient_feedback()
-    return build_session_feedback(
-        result, transcript, session_id=session_id,
-        assessment_cefr_level=scenario.cefr_level, generated_at=datetime.now(UTC),
-    )
+    try:
+        return build_session_feedback(
+            result, transcript, session_id=session_id,
+            assessment_cefr_level=scenario.cefr_level, generated_at=datetime.now(UTC),
+        )
+    except ValueError as error:
+        raise Unavailable("Feedback could not be generated. Try again.") from error

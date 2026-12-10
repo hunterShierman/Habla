@@ -105,6 +105,7 @@ def test_theater_accepts_a_farewell_specific_to_the_scene():
         spoken("Buenas tardes, ¿en qué puedo ayudarle?"), DONE,
         spoken("Tengo dos grupos de tres para el viernes."), DONE,
         spoken("Puedo quitar la comisión. Quedaría en veinticuatro euros."), DONE,
+        spoken("¿Prefiere pagar ahora o que se las guarde treinta minutos?"), DONE,
         spoken("Seis plazas juntas para el sábado a las seis, a veinticuatro euros. ¡Que disfruten de la función!"),
         END, DONE,
     ], NORMAL_PATHS["scenario-15"])

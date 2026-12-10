@@ -2,7 +2,7 @@ import { conversationContent, conversationControls, conversationFrame, conversat
 import { cn } from '@/lib/utils'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, Ref } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { GeminiLive } from '@/lib/geminiLive'
 import { liveRequest, scenarioAsset } from '@/lib/liveSessions'
@@ -10,6 +10,7 @@ import { GUEST_MODE, guestRemaining } from '@/lib/guest'
 import type { LiveScenario, LiveSession, LiveTurn } from '@/lib/liveSessions'
 import { scenarioTitle } from '@/lib/scenarioTitle'
 import { useLiveScenarios } from '@/lib/useLiveScenarios'
+import './ScenarioDetailPage.css'
 
 type Phase = 'idle' | 'connecting' | 'active' | 'saving' | 'ended'
 type Outcome = 'completed' | 'abandoned'
@@ -236,27 +237,34 @@ function LiveAttempt({ scenario }: { scenario: LiveScenario }) {
     : phase === 'active' ? (speaking ? `${scenario.partner_name} speaking` : muted ? 'Mic off' : 'Listening')
     : phase === 'saving' ? 'Saving your transcript…' : ''
 
-  return <LiveConversationView scenario={scenario} remaining={remaining} status={status} speaking={phase === 'active' && speaking} notice={notice} turns={turns} liveCaption={liveCaption}>
-    {phase === 'idle' && <Button className="conv-live-primary" onClick={() => void start()}>Start conversation</Button>}
-    {phase === 'active' && <LiveControls muted={muted} onToggleMute={() => {
-      active.current?.live.setMuted(!muted)
-      setMuted(!muted)
-    }} onEnd={() => {
-      if (active.current) finish(active.current, 'abandoned')
-    }} />}
-    {phase === 'connecting' && <Button variant="outline" onClick={() => {
-      const attempt = active.current
-      if (!attempt) return
-      attempt.cancelled = true
-      stop(attempt, 'abandoned')
-      void persistEnd(attempt).catch(() => undefined)
-      active.current = null
-      setPhase('idle')
-    }}>Cancel</Button>}
-    {phase === 'ended' && <Button className="conv-live-primary" onClick={() => {
-      if (active.current) void save(active.current)
-    }}>Retry save</Button>}
-  </LiveConversationView>
+  return <>
+    {phase === 'idle' && (
+      <Link to={`/scenarios/${scenario.id}`} className="scenario-back mb-4 inline-block text-(--dash-ink)">
+        <span aria-hidden="true">←</span> Back to scenario
+      </Link>
+    )}
+    <LiveConversationView scenario={scenario} remaining={remaining} status={status} speaking={phase === 'active' && speaking} notice={notice} turns={turns} liveCaption={liveCaption}>
+      {phase === 'idle' && <Button className="conv-live-primary" onClick={() => void start()}>Start conversation</Button>}
+      {phase === 'active' && <LiveControls muted={muted} onToggleMute={() => {
+        active.current?.live.setMuted(!muted)
+        setMuted(!muted)
+      }} onEnd={() => {
+        if (active.current) finish(active.current, 'abandoned')
+      }} />}
+      {phase === 'connecting' && <Button variant="outline" onClick={() => {
+        const attempt = active.current
+        if (!attempt) return
+        attempt.cancelled = true
+        stop(attempt, 'abandoned')
+        void persistEnd(attempt).catch(() => undefined)
+        active.current = null
+        setPhase('idle')
+      }}>Cancel</Button>}
+      {phase === 'ended' && <Button className="conv-live-primary" onClick={() => {
+        if (active.current) void save(active.current)
+      }}>Retry save</Button>}
+    </LiveConversationView>
+  </>
 }
 
 interface LiveConversationViewProps {

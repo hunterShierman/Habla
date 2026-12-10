@@ -48,9 +48,9 @@ SCENARIOS = {
     str(CAFE_ID): Scenario(
         id=CAFE_ID,
         title="Order lunch at a café",
-        description="Ask for a recommendation, check an ingredient, and place your order.",
-        introduction="Step into a neighborhood café and chat with a friendly waiter. Order something you like and let the conversation unfold.",
-        role_description="You're a customer at a neighborhood café in Madrid.",
+        description="Order lunch for two within a shared budget.",
+        introduction="You have €14 for lunch for two. You’d like a chicken sandwich, and your friend wants something vegetarian without onion. Ask the waiter what fits.",
+        role_description="You're ordering lunch for yourself and a friend at a neighborhood café in Madrid.",
         city="Madrid, Spain",
         cefr_level="B1",
         background="scenario backgrounds/cafe background.jpg",

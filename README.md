@@ -1,5 +1,7 @@
 # Habla
 
+[Try the live Habla guest demo](https://habla-guest.vercel.app)
+
 Habla helps learners with a foundation in Spanish practice speaking alongside
 a class or independent study. Learners choose a short roleplay, speak with an
 AI character, and review feedback on that conversation.
@@ -7,7 +9,9 @@ AI character, and review feedback on that conversation.
 ## Deploy the guest demo on Vercel
 
 Import this repository as two Vercel projects, one with root directory
-`backend/` (FastAPI) and one with root directory `frontend/` (Vite). The guest
+`backend/` (FastAPI) and one with root directory `frontend/` (Vite). Enable
+**Include source files outside of the Root Directory** for the Vite project so
+it can build with the shared coaching rubric. The guest
 demo starts at the landing page. **Start speaking** opens the practice dashboard.
 The current tab keeps the guest’s history, profile preferences, transcript, and
 feedback. Guests get two voice starts per tab, including across refreshes.
