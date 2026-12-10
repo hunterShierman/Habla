@@ -1,187 +1,83 @@
-# Habla
+﻿# Habla
 
-[Try the live Habla guest demo](https://habla-guest.vercel.app)
+## What Habla is
 
-Habla helps learners with a foundation in Spanish practice speaking alongside
-a class or independent study. Learners choose a short roleplay, speak with an
-AI character, and review feedback on that conversation.
+Habla is a Spanish speaking practice app for learners who already know some Spanish and want to feel more comfortable using it out loud. It puts you in everyday situations across the Spanish-speaking world, from ordering lunch at a café in Madrid to asking for a quieter hotel room in Medellín.
 
-## Deploy the guest demo on Vercel
+## Why I built it
 
-Import this repository as two Vercel projects, one with root directory
-`backend/` (FastAPI) and one with root directory `frontend/` (Vite). Enable
-**Include source files outside of the Root Directory** for the Vite project so
-it can build with the shared coaching rubric. The guest
-demo starts at the landing page. **Start speaking** opens the practice dashboard.
-The current tab keeps the guest’s history, profile preferences, transcript, and
-feedback. Guests get two voice starts per tab, including across refreshes.
-Gemini's project quota limits total provider usage.
+Ask anyone who's ever tried to learn a new language, the hardest part is always learning to speak. This is because even after you learn the grammer, using it in real time is completly different.
 
-Set these backend environment variables, then deploy and check `/health`:
+When I started my Spanish minor in university three years ago, speaking was the hardest part for me. Reading, writing, and listening came more easily because I could practice on my own and at my own pace. To get comfortable speaking, I needed practice with other people, and even a basic conversation felt like a big leap. I had translate their words, think of my response, and conjugate my words all while someone was waiting for me to respond. It felt like I made a mistake every other sentence, and when someone corrected me in the middle of a thought, I’d lose my train of thought and feel embarrassed to keep going. That made it harder to get the practice I needed to feel more confident.
 
-| Variable | Value |
-| --- | --- |
-| `HABLA_GUEST_MODE` | `true` |
-| `HABLA_APP_ENV` | `production` |
-| `HABLA_GUEST_SIGNING_KEY` | A random secret of at least 32 characters |
-| `HABLA_GEMINI_API_KEY` | Key from the Gemini Free Tier project with billing disabled |
-| `HABLA_CORS_ORIGINS` | JSON array with the frontend origin, such as `["https://habla-guest.vercel.app"]` |
+To get over that, I started using Claude every day to roleplay everyday situations in Spanish. I could take my time, finish what I was trying to say, and ask for feedback that worked for me afterward. Doing it every day gave me the repetition I needed to get more comfortable speaking. Fast forward to today, and I can confidently speak Spanish in real-life situations.
 
-Set `VITE_HABLA_GUEST_MODE=true` and `VITE_API_URL` to the backend HTTPS origin in
-the frontend project. Deploy the frontend. If its actual origin differs from the
-one in `HABLA_CORS_ORIGINS`, update that variable and redeploy the backend. The
-Vite project includes the rewrite needed for refreshing dashboard and recap URLs.
+I built Habla to give other Spanish learners the kind of practice that helped me. If you're somewhere between beginner and intermediate and still feel awkward speaking, you can pick a situation you'd actually run into, talk it through at your own pace, and get feedback afterward. The idea is to get enough practice that the next time you're in a real conversation, speaking feels more natural.
 
-The guest deployment uses Gemini and browser storage. Keep both guest mode flags
-off to run the authenticated Supabase app. Its authentication and database setup
-are described below. Before sharing the site, test microphone access, one complete
-conversation, and generated feedback from a private browser window.
+## How it works
 
-## Product scope
+1. **Pick a scenario.** Choose an everyday situation and use its CEFR level to find a comfortable challenge.
+2. **Speak out loud in Spanish.** An AI partner plays the other person and responds to what you say in real time.
+3. **Review your feedback.** See what went well and get suggestions for clearer, more natural Spanish.
 
-Each practice session follows three steps:
+Learners can revisit past attempts, earn XP for completing conversations, and get bonus XP based on their feedback score. The practice dashboard shows their XP level and progress toward a weekly practice goal.
 
-1. Choose a scenario. Its CEFR label indicates the conversation difficulty.
-2. Have a live spoken Spanish conversation in a roleplay scenario.
-3. Review feedback on natural phrasing, grammar, register, and vocabulary.
+## Try it out
 
-The user-facing conversation is spoken. Text transcripts may support session
-history and post-session coaching. Payments, XP and level tracking, streaks,
-and other gamification are deferred until after the core spoken experience is
-working well.
+Click the link and select **Start speaking** to try Habla as a guest. [Open the live Habla demo](https://habla-guest.vercel.app)
 
-## Current status
+## Tech stack
 
-The repository currently contains a React UI prototype, including a landing
-page, authentication screens, dashboard, conversation screen, feedback screen,
-and profile.
+- **Frontend** — React, TypeScript, Vite, and Tailwind CSS.
+- **Backend** — Python and FastAPI for session management and AI requests.
+- **Voice and feedback** — Gemini Live for spoken conversations and Gemini for post-session feedback.
+- **Accounts and storage** — Supabase Auth and Postgres for signed-in learners. The guest demo keeps practice history in the browser tab.
+- **Hosting** — Separate frontend and backend projects on Vercel.
 
-When Supabase isn't configured, the app uses mock profile, scenario, conversation,
-and feedback data so the screens can be explored locally.
+## Architecture
 
-The initial Supabase schema migration is in the repository and has been applied
-to the development project. A five-minute B1 café roleplay and transcript recap
-are available once the café migration and Gemini credentials are configured.
-See the [backend setup](./backend/README.md#first-live-café-session).
+The C4 container diagram shows how Habla's browser app and FastAPI backend connect to Gemini, Supabase, and OpenFreeMap.
 
-## Planned architecture
+![Habla C4 container diagram showing the learner, web app, API, and external services](./c2%20diagram.svg)
 
-- **Frontend (`frontend/`):** React, TypeScript, Vite, and Tailwind CSS.
-- **Authentication and database:** Supabase Auth and Postgres with Row Level
-  Security (RLS).
-- **Custom backend (`backend/`):** FastAPI service for authenticated session APIs, AI
-  orchestration, session authorization, and session persistence.
-- **Supabase (`supabase/`):** Shared database migrations and security tests,
-  kept at the repository root.
-- **Live conversation:** The browser captures the learner's speech and plays
-  Gemini's spoken replies via the Gemini Live WebSocket.
-- **Session and coaching flow:** The backend verifies the Supabase access
-  token and safely authorizes the session. Provider credentials remain
-  server-side. The browser receives a short-lived session credential. Session
-  transcripts are saved for review and a future post-session coaching pass.
+## Live voice sessions
 
-### Live speech architecture decision
+FastAPI requests a short-lived Gemini credential when the learner starts a conversation. The browser uses it to stream microphone audio to Gemini Live over a WebSocket and play the character's spoken replies as they arrive. The Gemini API key stays on the backend.
 
-The five-minute B1 café roleplay uses Gemini Live for speech-to-speech. The
-browser streams microphone audio and receives spoken replies over a direct
-WebSocket. This keeps FastAPI out of the audio path and avoids an extra relay
-hop during the conversation.
+## Scenario design
 
-The browser sends its Supabase access token to FastAPI to start a session.
-FastAPI verifies the user and mints a short-lived, single-use Gemini credential
-for the browser. The long-lived Gemini API key stays on the server.
+Each [scenario prompt](./backend/system-prompts/scenarios) defines the setting, the characters' roles, the target CEFR level, and facts the AI partner should keep consistent, such as prices, availability, and times. It also guides how the partner responds to an unexpected request, helps a learner who gets stuck, and decides when the conversation is ready to end.
 
-The browser sends transcript turns and session updates to the authenticated
-API. Supabase Postgres stores the session status and transcript under the
-learner's account, with row-level security enforcing ownership.
+The prompts give learners practical decisions to talk through. At the theater, for example, a group needs six seats together, step-free access, and tickets within budget. Once they find seats that work, they can pay or ask the box office to hold them. The conversation can close in the same turn if the learner settles both decisions up front.
 
-## Development setup
+## How I built the city maps
 
-Requirements: Node.js and npm.
+I built the interactive city maps with MapLibre GL and used OpenFreeMap's Positron style as the base. I customized the colors for parks, water, buildings, and roads to fit Habla's design. Each city has a set of map bounds and coordinates for its scenario pins. Selecting a pin opens a preview with the scenario's title and difficulty, and learners can also browse the same scenarios as an itinerary.
 
-```bash
-npm --prefix frontend install
-npm --prefix frontend run dev
-```
+## LLM judge
 
-Vite prints the local URL when the development server starts.
+After a completed conversation, the backend sends the finalized transcript, scenario context, and target CEFR level to a separate Gemini evaluation request. The judge uses a shared [scoring rubric](./backend/system-prompts/rubric.md) to rate five dimensions from 0 to 4: staying in role, clarity and interaction, grammar, vocabulary and phrasing, and situational language.
 
-After creating `backend/.venv` and installing the backend dependencies, run
-`npm run dev:all` from the repository root to start Vite and FastAPI together.
-On Windows, FastAPI opens in its own PowerShell window so backend reloads can
-run in a separate console. Stop Vite with Ctrl+C in the original terminal and
-close the FastAPI window when you’re done.
-Press Ctrl+C to stop both.
+The judge returns structured feedback with reasons and references to the learner's transcript turns. The recap highlights a strength and a change to try next when the transcript supports them. The backend validates the response and calculates a weighted score out of 100 when all five dimensions have enough evidence. With a shorter exchange, learners can still get feedback on the skills they demonstrated. The judge works from the transcript, so it skips pronunciation, accent, and speech rate.
 
-To run the FastAPI service, follow the setup instructions in
-[`backend/README.md`](./backend/README.md). It can run independently from the
-frontend; its health endpoint works without Supabase, while protected API
-routes require Supabase configuration. AI-provider credentials are not needed
-for this scaffold.
+## How XP works
 
-To explore the UI without a backend, leave Supabase unconfigured. The app enters
-mock mode when `VITE_SUPABASE_URL` or `VITE_SUPABASE_PUBLISHABLE_KEY` is missing or the
-URL is the placeholder value.
+Finishing a conversation with at least two finalized learner turns earns **30 XP**. The overall score from the LLM judge can add up to **20 bonus XP**, bringing the total to **50 XP** for a single conversation.
 
-The frontend Supabase variables, when needed, belong in
-`frontend/.env.local`:
+| Feedback score | Bonus XP | Total XP |
+| --- | ---: | ---: |
+| 90–100 | 20 | 50 |
+| 80–89 | 15 | 45 |
+| 70–79 | 10 | 40 |
+| 50–69 | 5 | 35 |
+| Below 50 or no overall score | 0 | 30 |
 
-```dotenv
-VITE_SUPABASE_URL=
-VITE_SUPABASE_PUBLISHABLE_KEY=
-```
+XP adds up across completed conversations and determines your practice level. Each feedback score reflects your performance in that particular scenario.
 
-`VITE_` variables are included in browser code. Use only the Supabase
-publishable key here; never put a secret/service-role key or AI provider key in a
-frontend environment variable. Database access must be protected by RLS.
+## How practice streaks work
 
-## Supabase project setup
+A day counts toward your streak when you complete at least one conversation that earns XP. Multiple qualifying conversations on the same day count as one streak day, and the app uses your local calendar to group them. Your current streak counts consecutive practice days through today or yesterday, so you have the rest of today to keep it going. Your best streak is your longest run so far.
 
-For a new Supabase project, run the SQL files in
-[`supabase/migrations`](./supabase/migrations) in filename order in the SQL
-Editor. For an existing project, apply only the migrations it has yet to run.
+## Accounts and session history
 
-Edit playable scenario metadata in [`backend/app/scenarios.py`](./backend/app/scenarios.py)
-and roleplay prompts in [`backend/system-prompts/scenarios`](./backend/system-prompts/scenarios).
-The API serves catalog entries whose matching Supabase scenario rows are active.
-Keep the row IDs stable so previous attempts stay linked when content changes.
-
-Signing up creates a profile. Learners can change their weekly practice goal
-in Profile. The dashboard shows their numbered practice level based on XP.
-
-For an existing deployment, release the updated frontend before applying the
-migrations that drop the retired profile preferences. Older open tabs need to reload
-before saving practice preferences.
-
-For local authentication, enable email confirmations in Supabase Auth and use
-the default Confirm signup email template, which sends a confirmation link.
-The app returns users to `/login` after they click it; the auth listener then
-signs them in and redirects them to the dashboard. No custom SMTP or email
-template is required for this flow. Configure the Password Recovery email
-template to link through Supabase's `{{ .ConfirmationURL }}`. Set the Supabase
-Site URL to `http://localhost:5173` and add
-`http://localhost:5173/login` and `http://localhost:5173/reset-password` to the
-project's allowed redirect URLs. Add the equivalent URLs for the deployed
-frontend before production. Then set the project URL and publishable key in
-`frontend/.env.local` as shown above. Real auth and RLS behavior must be verified
-against the new project before considering Phase 1 complete.
-
-## Available scripts
-
-```bash
-npm run dev:all                     # Start Vite and FastAPI together
-npm --prefix frontend run dev       # Start the Vite development server
-npm --prefix frontend run build     # Type-check and create a production build
-npm --prefix frontend run lint      # Run ESLint
-npm --prefix frontend run preview   # Preview the production build locally
-```
-
-## Project phases
-
-1. Define the spoken MVP and retain the existing landing page.
-2. Create the Supabase schema, RLS policies, profile defaults, and real auth flow.
-3. Build the FastAPI service and authenticated API foundation.
-4. Implement live spoken roleplay, session persistence, and structured coaching.
-5. Test authorization and AI behavior, then deploy the MVP.
-6. Add optional speech controls and additional retention features after the
-   core learning loop.
+Supabase Auth handles sign-in. For signed-in learners, Postgres stores practice history, transcripts, and feedback, with row-level security restricting access to each learner's own data. The live guest demo lets visitors practice without an account and keeps their history in the current browser tab.
