@@ -8,15 +8,15 @@ Habla is a Spanish speaking practice app for learners who already know some Span
 
 Ask anyone who's ever tried to learn a new language, the hardest part is always learning to speak. This is because even after you learn the grammer, using it in real time is completly different.
 
-When I started my Spanish minor in university three years ago, speaking was the hardest part for me. Reading, writing, and listening came more easily because I could practice on my own and at my own pace. To get comfortable speaking, I needed practice with other people, and even a basic conversation felt like a big leap. I had translate their words, think of my response, and conjugate my words all while someone was waiting for me to respond. It felt like I made a mistake every other sentence, and when someone corrected me in the middle of a thought, I’d lose my train of thought and feel embarrassed to keep going. That made it harder to get the practice I needed to feel more confident.
+When I started my Spanish minor in university three years ago, reading, writing, and listening came easy, but I struggled with speaking. To get comfortable speaking, I needed practice with other people, and even a basic conversation felt like a big leap. I had to translate their words, think of my response, and conjugate the verbs all while someone was waiting for me to respond. It felt like I made a mistake every other sentence, and when someone corrected me in the middle of a thought, I’d lose my train of thought and feel embarrassed to keep going. That made it harder to get the practice I needed to feel more confident.
 
-To get over that, I started using Claude every day to roleplay everyday situations in Spanish. I could take my time, finish what I was trying to say, and ask for feedback that worked for me afterward. Doing it every day gave me the repetition I needed to get more comfortable speaking. Fast forward to today, and I can confidently speak Spanish in real-life situations.
+To get over that, I started using Claude daily to roleplay everyday situations in Spanish. I could take my time, finish what I was trying to say, and ask for feedback that worked for me afterward. Doing it every day gave me the repetition I needed to get more comfortable speaking. Fast forward to today, and I can confidently speak Spanish in real-life situations.
 
 I built Habla to give other Spanish learners the kind of practice that helped me. If you're somewhere between beginner and intermediate and still feel awkward speaking, you can pick a situation you'd actually run into, talk it through at your own pace, and get feedback afterward. The idea is to get enough practice that the next time you're in a real conversation, speaking feels more natural.
 
 ## How it works
 
-1. **Pick a scenario.** Choose an everyday situation and use its CEFR level to find a comfortable challenge.
+1. **Pick a scenario.** Choose an everyday situation with a CEFR level that matches your Spanish.
 2. **Speak out loud in Spanish.** An AI partner plays the other person and responds to what you say in real time.
 3. **Review your feedback.** See what went well and get suggestions for clearer, more natural Spanish.
 
@@ -56,13 +56,13 @@ I built the interactive city maps with MapLibre GL and used OpenFreeMap's Positr
 
 ## LLM judge
 
-After a completed conversation, the backend sends the finalized transcript, scenario context, and target CEFR level to a separate Gemini evaluation request. The judge uses a shared [scoring rubric](./backend/system-prompts/rubric.md) to rate five dimensions from 0 to 4: staying in role, clarity and interaction, grammar, vocabulary and phrasing, and situational language.
+After a completed conversation, the backend sends the finalized transcript, scenario context, and target CEFR level to Gemini in a separate request. The judge uses a shared [scoring rubric](./backend/system-prompts/rubric.md) to rate five dimensions from 0 to 4: staying in role, clarity and interaction, grammar, vocabulary and phrasing, and situational language.
 
 The judge returns structured feedback with reasons and references to the learner's transcript turns. The recap highlights a strength and a change to try next when the transcript supports them. The backend validates the response and calculates a weighted score out of 100 when all five dimensions have enough evidence. With a shorter exchange, learners can still get feedback on the skills they demonstrated. The judge works from the transcript, so it skips pronunciation, accent, and speech rate.
 
 ## How XP works
 
-Finishing a conversation with at least two finalized learner turns earns **30 XP**. The overall score from the LLM judge can add up to **20 bonus XP**, bringing the total to **50 XP** for a single conversation.
+Finishing a conversation with at least two finalized learner turns earns **30 XP**. Learners can earn up to **20 bonus XP** based on their overall score from the LLM judge, bringing the total to **50 XP** for a single conversation.
 
 | Feedback score | Bonus XP | Total XP |
 | --- | ---: | ---: |
@@ -76,7 +76,7 @@ XP adds up across completed conversations and determines your practice level. Ea
 
 ## How practice streaks work
 
-A day counts toward your streak when you complete at least one conversation that earns XP. Multiple qualifying conversations on the same day count as one streak day, and the app uses your local calendar to group them. Your current streak counts consecutive practice days through today or yesterday, so you have the rest of today to keep it going. Your best streak is your longest run so far.
+A day counts toward your streak when you complete at least one conversation that earns XP. Multiple qualifying conversations on the same day count as one streak day, and the app uses your local calendar to group them. Your streak stays active if you practiced yesterday, and earning XP today extends it. Your best streak is your longest run so far.
 
 ## Accounts and session history
 
