@@ -81,3 +81,5 @@ A day counts toward your streak when you complete at least one conversation that
 ## Accounts and session history
 
 Supabase Auth handles sign-in. For signed-in learners, Postgres stores practice history, transcripts, and feedback, with row-level security restricting access to each learner's own data. The live guest demo lets visitors practice without an account and keeps their history in the current browser tab.
+
+Supabase pauses free projects after a period of low database activity. If the demo relied on Supabase, visitors could open the link and find that they couldn't start a conversation until I manually resumed the project. I wanted anyone to be able to try Habla right away while keeping hosting costs low, so I made the guest demo independent of Supabase and stored guest progress in the browser. Guests can refresh the page and pick up where they left off in the same tab. [Supabase project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)
